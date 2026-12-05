@@ -19,13 +19,54 @@ const PERMS = {
   apagar: 'Apagar entregas',
   marcar: 'Marcar entregue / problema e passar de dia',
   verValores: 'Ver valores de frete',
-  pasta: 'Pôr e tirar fotos na pasta de notas'
+  pasta: 'Pôr e tirar fotos na pasta de notas',
+  lixeira: 'Mandar entregas para a lixeira (com o motivo) e tirar de lá',
+  consultar: 'Usar o 🔎 Consultar (ver entregas de datas antigas)'
 };
+// explicação de cada permissão (aparece no painel)
+const PERMS_AJUDA = {
+  lancar: 'Mostra o botão "+ Nova entrega". Pode editar só as entregas que ela mesma lançou.',
+  editarTodas: 'Pode editar qualquer entrega, de qualquer pessoa (inclusive tirar ou pôr prioridade e liberar nota do caminhão).',
+  apagar: 'Pode apagar entregas DE VEZ (na lixeira, "Apagar de vez"). Sem isso, a pessoa só manda para a lixeira.',
+  marcar: 'Pode marcar Entregue / Problema, escolher "Quem carregou" e passar a entrega para o dia anterior ou seguinte.',
+  verValores: 'Vê o valor de cada frete no cartão. O total do dia continua só para você.',
+  pasta: 'Pode pôr, tirar fotos e arquivar na pasta "Produtos que vão com outras notas".',
+  lixeira: 'Mostra "🗑️ Mandar para a lixeira" (pede o motivo) e o botão "🗑️ Lixeira", onde dá para ver e restaurar.',
+  consultar: 'Mostra o botão "🔎 Consultar" para abrir o mural numa data antiga.'
+};
+// permissões novas que ainda não estavam gravadas na pessoa seguem o jeito antigo
+function permsComPadrao(p, nome, carregadores) {
+  const o = { ...(p || {}) };
+  if (o.lixeira === undefined) o.lixeira = o.lancar === true;
+  if (o.consultar === undefined) { const pn = t => semAcento(String(t || '').split(' ')[0]).replace(/^th/, 't'); o.consultar = (carregadores || []).some(c => pn(c) === pn(nome)); }
+  return o;
+}
 const FUNCOES = {
-  gerente: { nome: 'Gerente', perms: { lancar: true, editarTodas: true, apagar: true, marcar: true, verValores: true, pasta: true } },
-  vendedor: { nome: 'Vendedor', perms: { lancar: true, editarTodas: false, apagar: false, marcar: false, verValores: true, pasta: true } },
-  entregador: { nome: 'Entregador', perms: { lancar: false, editarTodas: false, apagar: false, marcar: true, verValores: false, pasta: false } }
+  gerente: { nome: 'Gerente', perms: { lancar: true, editarTodas: true, apagar: true, marcar: true, verValores: true, pasta: true, lixeira: true, consultar: true } },
+  vendedor: { nome: 'Vendedor', perms: { lancar: true, editarTodas: false, apagar: false, marcar: false, verValores: true, pasta: true, lixeira: true, consultar: false } },
+  entregador: { nome: 'Entregador', perms: { lancar: false, editarTodas: false, apagar: false, marcar: true, verValores: false, pasta: false, lixeira: false, consultar: true } }
 };
+// funções que o Bruno cria/edita no painel (config/funcoes {lista:[{id,nome,perms,naLista}]}); sem nada salvo = FUNCOES
+function funcoesDe(d) {
+  const l = d && Array.isArray(d.lista) && d.lista.length ? d.lista : Object.entries(FUNCOES).map(([id, f]) => ({ id, nome: f.nome, perms: f.perms, naLista: id !== 'entregador' }));
+  return l.map(f => ({ id: String(f.id), nome: String(f.nome || f.id), naLista: f.naLista !== false,
+    perms: Object.fromEntries(Object.keys(PERMS).map(k => [k, !!(f.perms || {})[k]])) }));
+}
+// lixeira: as entregas excluídas ficam até o fim do mês; no mês seguinte são apagadas de vez (o Bruno abre o mural/painel)
+function inicioDoMes() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); }
+async function limparLixeira() {
+  const k = 'freterapido_lixeira', hojeTxt = new Date().toDateString();
+  try { if (localStorage.getItem(k) === hojeTxt) return 0; } catch {}
+  const snap = await db.collection('entregas').where('lixeira.em', '<', inicioDoMes()).get(); contarSnap(snap);
+  let n = 0;
+  for (const d of snap.docs) {
+    const e = d.data(); if (!e.lixeira) continue;
+    await d.ref.delete(); contarGravacao(1); n++;
+    for (const f of [d.id, ...Array.from({ length: +e.fotosExtras || 0 }, (_, i) => d.id + '__' + (i + 1))]) db.collection('fotos').doc(f).delete().catch(() => {});
+  }
+  try { localStorage.setItem(k, hojeTxt); } catch {}
+  return n;
+}
 // motivos de problema: o Bruno cadastra mais no mural ou no painel (config/motivos)
 const MOTIVOS_PADRAO = ['Cliente ausente', 'Endereço errado', 'Produto faltando', 'Produto avariado', 'Não coube no carro', 'Remarcar'];
 // Tabela de fretes por localidade (valor null = consultar). O Bruno muda no painel (config/fretes).

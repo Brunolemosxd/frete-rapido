@@ -26,8 +26,22 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
 4. Painel: só abre com o e-mail do Bruno (tela + regras do servidor).
 
 ## Como funciona (resumo do que foi combinado)
-- Pessoas (`usuarios/{gmail}`): funções gerente, vendedor, entregador ou personalizado; permissões lancar, editarTodas,
-  apagar, marcar, verValores, pasta. Nomes ativos com "naLista" vão para `config/equipe`.
+- Pessoas (`usuarios/{gmail}`): função + permissões lancar, editarTodas, apagar (= apagar DE VEZ), marcar, verValores, pasta,
+  lixeira, consultar (`PERMS` + explicação `PERMS_AJUDA` no comum.js). Nomes ativos com "naLista" vão para `config/equipe`.
+  Permissão nova ainda não gravada na pessoa (`permsComPadrao`): lixeira = igual a lancar; consultar = está em "Quem carrega".
+  FUNÇÕES EDITÁVEIS (05/12): painel → Pessoas → "🧑‍💼 Funções e permissões" (`config/funcoes` {lista:[{id,nome,perms,naLista}]},
+  `funcoesDe`; sem nada salvo = FUNCOES do comum.js). Criar/editar/apagar função; ao salvar pergunta se aplica as permissões a
+  quem tem a função (atualiza `usuarios`). Apagar função = as pessoas viram "Personalizado" com as mesmas permissões.
+- 🗑️ LIXEIRA (05/12): "🗑️ Mandar para a lixeira" no menu da entrega (perm lixeira ou apagar) pede o motivo (chips + texto) e grava
+  `lixeira:{por,porEmail,uid,em,motivo}` na entrega; o mural tira da lista (`lixo` x `entregas`) e mostra o botão "🗑️ Lixeira (n)"
+  no topo: quem excluiu, quando, motivo, "↩ Tirar da lixeira" (lixeira:null) e "Apagar de vez" (só perm apagar). Fim do mês:
+  `limparLixeira()` (comum.js, quando o Bruno abre mural/painel, 1x por dia) apaga de vez o que foi para a lixeira ANTES do dia 1º do
+  mês atual (+ fotos). Painel → Acerto/Valores ignoram a lixeira. Robô: entrega na lixeira apaga os eventos da Agenda.
+  Regra nova: `podeOu('lixeira','lancar') && mudou().hasOnly(['lixeira','atualizadoEm'])`.
+- Freteiro trocando entrega de outro (05/12): escolher "Quem carregou" numa entrega que já está com outro nome pergunta antes
+  ("Esta entrega já está com Bruno para fazer. Trocar para Tiago?"); e um freteiro (nome em "Quem carrega") tocando em WhatsApp
+  ou Maps/Waze de entrega que está com OUTRO freteiro vê o mesmo aviso antes de abrir (`confirmar()`, ouvinte de clique em links).
+- Botão 🔎 Consultar = permissão `consultar` (antes: só quem está em "Quem carrega").
 - Nova entrega: foto da nota OPCIONAL (desde 18/11; cartão sem foto mostra "sem foto") + fotos extras; contagem de notas na loja/depósito
   (mínimo 1); prioridade (cartão vermelho no topo); dia padrão Hoje; turno padrão "Qualquer turno";
   nome e sobrenome como na nota (obrigatórios); telefone com DDD; contatos extras; bloqueia mesmo telefone no mesmo dia.

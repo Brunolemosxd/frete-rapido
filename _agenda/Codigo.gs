@@ -69,6 +69,11 @@ function verificar() {
 // ---------- uma entrega que mudou ----------
 function tratarEntrega(cal, cfg, e, reg) {
   if (!e.data) return;
+  // 🗑️ mandada para a lixeira no mural: tira os eventos da agenda e não avisa mais nada dela
+  if (e.lixeira) {
+    [reg.ev, reg.pev].forEach(id => { const ev = id ? cal.getEventById(id) : null; if (ev) ev.deleteEvent(); });
+    delete reg.ev; delete reg.pev; reg.visto = true; reg.st = 'lixeira'; reg.d = e.data; return;
+  }
   const ontem = Utilities.formatDate(new Date(Date.now() - 864e5), 'America/Sao_Paulo', 'yyyy-MM-dd');
   const primeiraVez = !reg.visto;
   reg.visto = true; reg.d = e.data;

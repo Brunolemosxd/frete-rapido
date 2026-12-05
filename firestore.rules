@@ -10,6 +10,8 @@ service cloud.firestore {
     function caminhoPerfil() { return /databases/$(database)/documents/usuarios/$(email()); }
     function membro() { return admin() || (logado() && exists(caminhoPerfil()) && get(caminhoPerfil()).data.ativo == true); }
     function pode(p) { return admin() || (membro() && get(caminhoPerfil()).data.perms.get(p, false) == true); }
+    // permissão nova que a pessoa ainda não tem gravada: vale o que ela tem em "q" (ex.: lixeira segue lançar)
+    function podeOu(p, q) { return admin() || (membro() && get(caminhoPerfil()).data.perms.get(p, get(caminhoPerfil()).data.perms.get(q, false)) == true); }
     function mudou() { return request.resource.data.diff(resource.data).affectedKeys(); }
 
     // Cadastro do pessoal: só o Bruno mexe; cada um pode ler o próprio
@@ -42,6 +44,7 @@ service cloud.firestore {
       allow update: if pode('editarTodas')
         || (pode('lancar') && resource.data.criadoPorUid == request.auth.uid && request.resource.data.criadoPorUid == request.auth.uid)
         || (pode('marcar') && mudou().hasOnly(['status', 'obs', 'data', 'postits', 'carregadoPor', 'carregadoEm', 'atualizadoEm']))
+        || (podeOu('lixeira', 'lancar') && mudou().hasOnly(['lixeira', 'atualizadoEm']))
         || (membro() && mudou().hasOnly(['postits', 'atualizadoEm']));
       allow delete: if pode('apagar');
     }

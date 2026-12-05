@@ -76,6 +76,12 @@ input.err{border-color:var(--bad)}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.fncard summary{display:grid;gap:2px;cursor:pointer;list-style:none}.fncard summary::-webkit-details-marker{display:none}
+.fncard summary b::after{content:' ▾';color:var(--muted)}.fncard[open] summary b::after{content:' ▴'}
+.fnrow{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.fnperms{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-width:0}.fnperms .pill{font-size:12px;white-space:normal;max-width:100%}
+.fncard,.fnrow{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.chk small{font-size:13px;line-height:1.3}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:15px}
 .chk input{width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:var(--accent)}
 .scrim{position:fixed;inset:0;background:rgba(10,16,22,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -175,6 +181,12 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
   <section id="t-pessoas" class="grid" style="display:grid;gap:12px">
     <div class="row"><h2>Pessoas</h2><span class="sp"></span><button type="button" class="btn pri" id="novaP">+ Cadastrar pessoa</button></div>
     <p class="muted" style="margin:0">Só entra no mural quem estiver aqui com o acesso liberado. Cada pessoa entra com o Gmail dela.</p>
+    <details class="card fncard" id="fncard"><summary><b>🧑‍💼 Funções e permissões</b><span class="muted">Crie e edite as funções (Gerente, Vendedor, Entregador…) e o que cada uma pode fazer</span></summary>
+      <p class="muted" style="margin:0">Cada função é um modelo de permissões. Ao cadastrar uma pessoa você escolhe a função e as permissões são marcadas sozinhas
+        (dá para ajustar uma por uma na pessoa). Ao mudar uma função, você pode aplicar a mudança a todo mundo que tem aquela função.</p>
+      <div id="listaF" style="display:grid;gap:8px"></div>
+      <div class="row"><span class="sp"></span><button type="button" class="btn" id="novaF">+ Nova função</button></div>
+    </details>
     <div id="listaP" style="display:grid;gap:10px"></div>
   </section>
 
@@ -310,7 +322,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="comum.js?v=20261118d"></script>
+<script src="comum.js?v=20261205a"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -337,12 +349,60 @@ function abrirSheet(html,onMount){const r=$('#sheetRoot');r.innerHTML=`<div clas
 function fechar(){$('#sheetRoot').innerHTML=''}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 
+/* ---------- funções (config/funcoes): modelos de permissões que o Bruno cria e edita ---------- */
+let FUNCS=funcoesDe(null),pararF=null;
+const nomeFuncao=id=>(FUNCS.find(f=>f.id===id)||{}).nome||'Personalizado';
+const permsTxt=pp=>Object.keys(PERMS).filter(k=>pp[k]).length+' de '+Object.keys(PERMS).length+' permissões';
+function renderFuncoes(){
+  $('#listaF').innerHTML=FUNCS.map(f=>{const n=pessoas.filter(p=>p.funcao===f.id).length;
+    return `<div class="fnrow"><div style="flex:1;min-width:0"><b>${esc(f.nome)}</b><div class="muted">${permsTxt(f.perms)} · ${n} pessoa${n===1?'':'s'}</div>
+      <div class="fnperms">${Object.keys(PERMS).filter(k=>f.perms[k]).map(k=>`<span class="pill p-fn">${esc(PERMS[k].split(' (')[0])}</span>`).join('')||'<span class="muted">Nenhuma permissão</span>'}</div></div>
+      <button type="button" class="btn" data-fe="${esc(f.id)}">Editar</button></div>`}).join('');
+}
+$('#listaF').addEventListener('click',e=>{const b=e.target.closest('[data-fe]');if(b)abrirFuncao(FUNCS.find(f=>f.id===b.dataset.fe))});
+$('#novaF').addEventListener('click',()=>abrirFuncao(null));
+const salvarFuncs=l=>db.collection('config').doc('funcoes').set({lista:l.map(f=>({id:f.id,nome:f.nome,perms:f.perms,naLista:f.naLista})),atualizadoEm:Date.now()});
+function abrirFuncao(ed){
+  const st=ed?{...ed,perms:{...ed.perms}}:{id:'',nome:'',naLista:true,perms:Object.fromEntries(Object.keys(PERMS).map(k=>[k,false]))};
+  const usam=ed?pessoas.filter(p=>p.funcao===ed.id):[];
+  abrirSheet(`<h2>${ed?'Editar função':'Nova função'}</h2>
+    <div class="field"><label for="fnn">Nome da função</label><input type="text" id="fnn" maxlength="30" placeholder="Ex.: Estoquista, Caixa, Freteiro extra"></div>
+    <div class="field"><span class="lbl">O que quem tem esta função pode fazer</span><div id="fnp">${Object.entries(PERMS).map(([k,t])=>`<label class="chk"><input type="checkbox" data-fp="${k}"><span><b>${esc(t)}</b><br><small class="muted">${esc(PERMS_AJUDA[k]||'')}</small></span></label>`).join('')}</div></div>
+    <div class="field"><span class="lbl">Lista de vendedores</span><label class="chk"><input type="checkbox" id="fnl"><span>Quem tem esta função aparece em "Frete por conta do vendedor"</span></label></div>
+    ${ed?`<p class="muted" style="margin:0">${usam.length?`${usam.length} pessoa${usam.length===1?'':'s'} com esta função: ${esc(usam.map(p=>p.nome).join(', '))}.`:'Ninguém tem esta função ainda.'}</p>`:''}
+    ${ed?'<button type="button" class="btn danger" id="fnrem">Apagar esta função</button>':''}
+    <div class="actions"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="fnsave">Salvar</button></div>`,
+  s=>{const q=x=>s.querySelector(x);q('#fnn').value=st.nome;q('#fnl').checked=st.naLista!==false;
+    s.querySelectorAll('[data-fp]').forEach(c=>c.checked=!!st.perms[c.dataset.fp]);
+    q('#fnp').addEventListener('change',e=>{const c=e.target.closest('[data-fp]');if(c)st.perms[c.dataset.fp]=c.checked});
+    q('#fnl').addEventListener('change',e=>st.naLista=e.target.checked);
+    q('[data-x]').addEventListener('click',fechar);
+    q('#fnrem')?.addEventListener('click',async()=>{
+      if(FUNCS.length<=1){toast('Precisa ter pelo menos uma função.');return}
+      if(!confirm(`Apagar a função "${ed.nome}"?${usam.length?` As ${usam.length} pessoas com ela continuam com as mesmas permissões, como "Personalizado".`:''}`))return;
+      try{await salvarFuncs(FUNCS.filter(f=>f.id!==ed.id));for(const p of usam)await db.collection('usuarios').doc(p.id).update({funcao:'personalizado',atualizadoEm:Date.now()});
+        fechar();toast('Função apagada')}catch(e){erro(e)}});
+    q('#fnsave').addEventListener('click',async()=>{
+      const nome=q('#fnn').value.trim().replace(/\s+/g,' ');if(!nome){q('#fnn').classList.add('err');toast('Coloque o nome da função.');return}
+      if(FUNCS.some(f=>f.id!==st.id&&f.nome.toLowerCase()===nome.toLowerCase())){toast('Já existe uma função com esse nome.');return}
+      const id=st.id||(semAcento(nome).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'funcao')+(FUNCS.some(f=>f.id===semAcento(nome).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))?'-'+Date.now().toString(36):'');
+      const nova={id,nome,naLista:st.naLista!==false,perms:Object.fromEntries(Object.keys(PERMS).map(k=>[k,!!st.perms[k]]))};
+      const l=ed?FUNCS.map(f=>f.id===id?nova:f):[...FUNCS,nova];
+      const b=q('#fnsave');b.disabled=true;b.textContent='Salvando…';
+      try{await salvarFuncs(l);
+        if(usam.length&&confirm(`Aplicar estas permissões às ${usam.length} pessoa${usam.length===1?'':'s'} com a função "${nome}" agora?\n(${usam.map(p=>p.nome).join(', ')})`)){
+          for(const p of usam)await db.collection('usuarios').doc(p.id).update({perms:nova.perms,naLista:nova.naLista,atualizadoEm:Date.now()});
+          await atualizarEquipe(pessoas.map(p=>p.funcao===id?{...p,naLista:nova.naLista}:p));
+          toast('Função salva e aplicada a '+usam.length+' pessoa'+(usam.length===1?'':'s'))}
+        else toast(ed?'Função salva':'Função criada. Agora ela aparece no cadastro de pessoas.');
+        fechar()}catch(e){erro(e);b.disabled=false;b.textContent='Salvar'}})})}
+
 /* ---------- pessoas ---------- */
 function renderPessoas(){
   const l=[...pessoas].sort((a,b)=>(b.ativo===true)-(a.ativo===true)||String(a.nome).localeCompare(String(b.nome)));
   $('#listaP').innerHTML=l.length?l.map(p=>`<div class="card"><div class="pessoa"><div style="flex:1;min-width:0">
       <div class="nm">${esc(p.nome)}</div><div class="em">${esc(p.id)}</div>
-      <div class="row" style="gap:6px;margin-top:6px"><span class="pill p-fn">${esc(FUNCOES[p.funcao]?.nome||'Personalizado')}</span><span class="pill ${p.ativo?'p-ok':'p-bad'}">${p.ativo?'Acesso liberado':'Bloqueado'}</span></div></div>
+      <div class="row" style="gap:6px;margin-top:6px"><span class="pill p-fn">${esc(nomeFuncao(p.funcao))}</span><span class="pill ${p.ativo?'p-ok':'p-bad'}">${p.ativo?'Acesso liberado':'Bloqueado'}</span></div></div>
       <button type="button" class="btn" data-ed="${esc(p.id)}">Editar</button></div></div>`).join('')
     :'<div class="card muted">Ninguém cadastrado ainda. Toque em <b>+ Cadastrar pessoa</b>.</div>';
 }
@@ -350,13 +410,14 @@ $('#listaP').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');
 $('#novaP').addEventListener('click',()=>abrirPessoa(null));
 
 function abrirPessoa(ed){
-  const st=ed?{...ed,perms:{...(ed.perms||{})}}:{id:'',nome:'',funcao:'vendedor',perms:{...FUNCOES.vendedor.perms},ativo:true,naLista:true};
+  const f0=FUNCS.find(f=>f.id==='vendedor')||FUNCS[0];
+  const st=ed?{...ed,perms:permsComPadrao(ed.perms,ed.nome,geral.carregadores)}:{id:'',nome:'',funcao:f0.id,perms:{...f0.perms},ativo:true,naLista:f0.naLista};
   abrirSheet(`<h2>${ed?'Editar pessoa':'Cadastrar pessoa'}</h2>
     <div class="field"><label for="pe">Gmail da pessoa</label><input type="email" id="pe" autocomplete="off" placeholder="nome@gmail.com" ${ed?'disabled':''}></div>
     <div class="field"><label for="pn">Nome que aparece no mural</label><input type="text" id="pn" autocomplete="off" placeholder="Ex.: Júlio"></div>
-    <div class="field"><span class="lbl">Função</span><div class="chips" id="pf">${Object.entries(FUNCOES).map(([k,f])=>`<button type="button" class="chip" data-f="${k}">${f.nome}</button>`).join('')}</div>
+    <div class="field"><span class="lbl">Função</span><div class="chips" id="pf">${FUNCS.map(f=>`<button type="button" class="chip" data-f="${esc(f.id)}">${esc(f.nome)}</button>`).join('')}<button type="button" class="chip" data-f="personalizado" disabled>Personalizado</button></div>
       <span class="muted">Escolher a função marca as permissões abaixo. Depois você pode ajustar uma por uma.</span></div>
-    <div class="field"><span class="lbl">O que pode fazer</span><div id="pp">${Object.entries(PERMS).map(([k,t])=>`<label class="chk"><input type="checkbox" data-p="${k}"><span>${t}</span></label>`).join('')}</div></div>
+    <div class="field"><span class="lbl">O que pode fazer</span><div id="pp">${Object.entries(PERMS).map(([k,t])=>`<label class="chk"><input type="checkbox" data-p="${k}"><span><b>${esc(t)}</b><br><small class="muted">${esc(PERMS_AJUDA[k]||'')}</small></span></label>`).join('')}</div></div>
     <div class="field"><span class="lbl">Lista de vendedores</span><label class="chk"><input type="checkbox" id="pl"><span>Aparece nas opções "Frete por conta do vendedor" e "Vendedor pôs a mais"</span></label></div>
     <div class="field"><span class="lbl">Acesso</span><label class="chk"><input type="checkbox" id="pa"><span>Acesso liberado (desmarque para bloquear)</span></label></div>
     ${ed?'<button type="button" class="btn danger" id="prem">Remover esta pessoa</button>':''}
@@ -369,10 +430,10 @@ function abrirPessoa(ed){
       s.querySelectorAll('#pp [data-p]').forEach(c=>c.checked=st.perms[c.dataset.p]===true);
       q('#pl').checked=st.naLista!==false;q('#pa').checked=st.ativo===true;
     };sync();
-    q('#pf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;st.funcao=b.dataset.f;st.perms={...FUNCOES[st.funcao].perms};st.naLista=st.funcao!=='entregador';sync()});
+    q('#pf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||b.disabled)return;const f=FUNCS.find(x=>x.id===b.dataset.f);if(!f)return;st.funcao=f.id;st.perms={...f.perms};st.naLista=f.naLista;sync()});
     q('#pp').addEventListener('change',e=>{const c=e.target.closest('[data-p]');if(!c)return;st.perms[c.dataset.p]=c.checked;
       // se ficou diferente do padrão da função, vira "personalizado"
-      const f=FUNCOES[st.funcao];if(f&&Object.keys(PERMS).some(k=>!!f.perms[k]!==!!st.perms[k]))st.funcao='personalizado';sync()});
+      const f=FUNCS.find(x=>x.id===st.funcao);if(f&&Object.keys(PERMS).some(k=>!!f.perms[k]!==!!st.perms[k]))st.funcao='personalizado';sync()});
     q('#pl').addEventListener('change',e=>st.naLista=e.target.checked);
     q('#pa').addEventListener('change',e=>st.ativo=e.target.checked);
     s.addEventListener('input',e=>e.target.classList?.remove('err'));
@@ -426,7 +487,7 @@ function carregarAcerto(){
   const d=$('#adia').value||hojeTxt();$('#adia').value=d;
   if(pararAcerto&&diaAcerto===d){renderAcerto();return}
   pararAcerto&&pararAcerto();diaAcerto=d;$('#acerto').innerHTML='<div class="muted">Carregando…</div>';
-  pararAcerto=db.collection('entregas').where('data','==',d).onSnapshot(snap=>{contarSnap(snap);dadosAcerto=snap.docs.map(x=>({id:x.id,status:'pendente',...x.data()}));if(aba==='acerto')renderAcerto()},
+  pararAcerto=db.collection('entregas').where('data','==',d).onSnapshot(snap=>{contarSnap(snap);dadosAcerto=snap.docs.map(x=>({id:x.id,status:'pendente',...x.data()})).filter(x=>!x.lixeira);if(aba==='acerto')renderAcerto()},
     ()=>{pararAcerto=null;diaAcerto=null;$('#acerto').innerHTML='<div class="muted">Não consegui carregar. Confira a internet.</div>'});
 }
 $('#adia').addEventListener('change',carregarAcerto);
@@ -506,7 +567,7 @@ function carregarValores(){
   pararValores&&pararValores();mesOuvido=m;dadosMes=null;
   $('#kpis').innerHTML='<div class="muted">Carregando…</div>';$('#chart').innerHTML='';$('#tabPessoas').innerHTML='';$('#tabDias').innerHTML='';
   pararValores=db.collection('entregas').where('data','>=',m+'-01').where('data','<=',m+'-'+String(fim).padStart(2,'0')).onSnapshot(snap=>{
-    contarSnap(snap);dadosMes={m,fim,l:snap.docs.map(d=>({id:d.id,status:'pendente',...d.data()}))};if(aba==='valores')renderValores();
+    contarSnap(snap);dadosMes={m,fim,l:snap.docs.map(d=>({id:d.id,status:'pendente',...d.data()})).filter(x=>!x.lixeira)};if(aba==='valores')renderValores();
   },()=>{pararValores=null;mesOuvido=null;$('#kpis').innerHTML='<div class="muted">Não consegui carregar os valores. Confira a internet.</div>'});
 }
 function renderValores(){
@@ -774,7 +835,7 @@ $('#gentrar').addEventListener('click',()=>entrarComGoogle().catch(e=>toast(e&&e
 $('#lsair').addEventListener('click',()=>auth.signOut());
 $('#usair').addEventListener('click',()=>auth.signOut());
 auth.onAuthStateChanged(u=>{
-  pararP&&pararP();pararP=null;pararT&&pararT();pararT=null;pararUso&&pararUso();pararUso=null;pararM&&pararM();pararM=null;pararValores&&pararValores();pararValores=null;mesOuvido=null;pararAcerto&&pararAcerto();pararAcerto=null;diaAcerto=null;pararHist&&pararHist();pararHist=null;histDia=null;pararTeste&&pararTeste();pararTeste=null;pararTg&&pararTg();pararTg=null;avCarregado=false;fechar();
+  pararP&&pararP();pararP=null;pararT&&pararT();pararT=null;pararUso&&pararUso();pararUso=null;pararM&&pararM();pararM=null;pararValores&&pararValores();pararValores=null;mesOuvido=null;pararAcerto&&pararAcerto();pararAcerto=null;diaAcerto=null;pararHist&&pararHist();pararHist=null;histDia=null;pararTeste&&pararTeste();pararTeste=null;pararF&&pararF();pararF=null;pararTg&&pararTg();pararTg=null;avCarregado=false;fechar();
   if(!u){telaLogin('Entre com a conta Google do administrador.');return}
   if(!ehAdmin(u)){telaLogin(`Só o administrador entra no painel. Você entrou como <b>${esc(u.email)}</b>.`,true);return}
   $('#login').hidden=true;$('#app').hidden=false;mostrarAba(aba);
@@ -785,8 +846,9 @@ auth.onAuthStateChanged(u=>{
   db.collection('config').doc('geral').get().then(d=>{geral=geralDe(d.exists?d.data():null);preencherGeral();previa()}).catch(()=>preencherGeral());
   db.collection('config').doc('mensagem').get().then(d=>renderMsg(d.exists?d.data():null)).catch(()=>renderMsg(null));
   pararM=db.collection('config').doc('motivos').onSnapshot(d=>{const l=d.exists&&d.data().lista;motivos=Array.isArray(l)?l:[...MOTIVOS_PADRAO];renderMotivos();if($('#avregras').innerHTML)renderAvisos()},()=>{});
-  pararP=db.collection('usuarios').onSnapshot(s=>{contarSnap(s);pessoas=s.docs.map(d=>({id:d.id,...d.data()}));renderPessoas();renderCadastro()},e=>erro(e));
-  limparFotosAntigas().catch(()=>{});
+  pararP=db.collection('usuarios').onSnapshot(s=>{contarSnap(s);pessoas=s.docs.map(d=>({id:d.id,...d.data()}));renderPessoas();renderCadastro();renderFuncoes()},e=>erro(e));
+  limparFotosAntigas().catch(()=>{});limparLixeira().catch(()=>{});
+  pararF=db.collection('config').doc('funcoes').onSnapshot(d=>{FUNCS=funcoesDe(d.exists?d.data():null);renderFuncoes();renderPessoas()},()=>{});
   pararUso=ouvirUso(u=>{const t=textoUso(u),el=$('#avuso');
     el.hidden=t.nivel==='ok';el.className='avuso '+t.nivel;el.textContent=t.nivel==='alto'?`⚠ Quase no limite grátis de hoje (${t.p}%). Se passar, o mural para até de madrugada.`:`Atenção: o mural já usou ${t.p}% do limite grátis de hoje.`;
     $('#usoTxt').textContent=`Leituras: ${(u.leituras||0).toLocaleString('pt-BR')} de ${LIMITE_LEITURAS.toLocaleString('pt-BR')} (${t.pl}%) · Gravações: ${(u.gravacoes||0).toLocaleString('pt-BR')} de ${LIMITE_GRAVACOES.toLocaleString('pt-BR')} (${t.pg}%)`;

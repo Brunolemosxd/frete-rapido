@@ -215,6 +215,9 @@ section.hr h3{color:#6b3fd0;font-size:14px}
 /* botão das normas destacado no topo, para todos acharem */
 .usr #unormas{background:#f4c430;color:#17212b;border-radius:99px;padding:6px 14px;font-size:15px;font-weight:800}
 .normok{background:#e3f4ea;color:#1c4532;border:1px solid #9ae6b4;border-radius:10px;padding:8px 12px;font-size:15px}
+.comfaixa{background:#fde3c8;color:#4a2400;border:2px solid #f08c2b;border-radius:12px;padding:12px 14px;font-size:18px;line-height:1.35}
+.lxitem{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:6px;font-size:16px}
+.lxpor{color:var(--bad)}.lxmot{font-size:15px}
 .normvazio{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted)}
 .domaviso.prioaviso{background:#fbe7e7;color:#5c1414;border-color:#c53030}
 .apdica{margin-top:6px;border-radius:12px;padding:10px 12px;background:#dbe8f7;color:#16324f;border:1px solid #9cbce0;font-size:15px;line-height:1.4}
@@ -392,7 +395,7 @@ input.err{border-color:var(--bad)}
 <header>
   <div class="wrap">
     <div class="top"><h1>Frete <span>Rápido</span></h1><span class="sync" id="sync">Conectando…</span></div>
-    <div class="usr"><span id="unome"></span><button type="button" id="unormas">📜 Normas</button><button type="button" id="uconsultar" hidden>🔎 Consultar</button><button type="button" id="ualerta" hidden>🌦️ Avisos</button><a href="painel.html" id="upainel" hidden>Painel</a><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div>
+    <div class="usr"><span id="unome"></span><button type="button" id="unormas">📜 Normas</button><button type="button" id="uconsultar" hidden>🔎 Consultar</button><button type="button" id="ualerta" hidden>🌦️ Avisos</button><button type="button" id="ulixo" hidden>🗑️ Lixeira</button><a href="painel.html" id="upainel" hidden>Painel</a><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div>
     <div class="days" id="days" role="tablist" aria-label="Dias"></div>
   </div>
 </header>
@@ -407,7 +410,7 @@ input.err{border-color:var(--bad)}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="comum.js?v=20261118d"></script>
+<script src="comum.js?v=20261205a"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -432,7 +435,7 @@ let MOTIVOS=[...MOTIVOS_BASE];
 let TABELA=FRETES_PADRAO.map(x=>({...x}));
 let me=null,P={},VENDEDORES=[],pararEntregas=null,pararNotas=null,notasDe=null;
 let notasJ=[],pastaAberta=false;
-let entregas=[],loaded=false,dia=ds(new Date());
+let entregas=[],lixo=[],loaded=false,dia=ds(new Date());
 let antigas=[];// entregas de datas antigas abertas pelo 🔎 Consultar (o mural só fica ouvindo os últimos 45 dias)
 // entregues ficam minimizadas; as que a pessoa abriu ficam abertas até recarregar a página
 const expandidas=new Set();
@@ -887,10 +890,13 @@ function abrirAcoes(id){
     ${podeEditar(e)?`<button class="btn ${e.prioridade?'':'bad'}" data-a="prio">${e.prioridade?'Tirar a prioridade':'⬆ Marcar como prioridade'}</button>`:''}
     ${P.marcar?'<div class="row" style="gap:8px"><button class="btn" data-a="ontem" style="flex:1">← Dia anterior</button><button class="btn" data-a="amanha" style="flex:1">Dia seguinte →</button></div>':''}
     ${podeEditar(e)?'<button class="btn" data-a="editar">Editar</button>':''}<button class="btn" data-a="ver">Ver nota e foto</button>
-    ${P.apagar?'<button class="btn danger" data-a="apagar">Apagar</button>':''}<button class="btn ghost" data-a="x">Fechar</button></div>`,
+    ${P.lixeira||P.apagar?'<button class="btn danger" data-a="lixo">🗑️ Mandar para a lixeira</button>':''}<button class="btn ghost" data-a="x">Fechar</button></div>`,
   s=>s.addEventListener('click',async ev=>{
     const cb=ev.target.closest('[data-carr]');
-    if(cb){const v=carr(e)===cb.dataset.carr?'':cb.dataset.carr;fechar();e.carregadoPor=v;render();
+    if(cb){const v=carr(e)===cb.dataset.carr?'':cb.dataset.carr;
+      // já está com outro freteiro: avisa antes de trocar (ex.: o Tiago pondo o nome numa entrega que o Bruno vai fazer)
+      if(v&&carr(e)&&carr(e)!==v&&!(await confirmar(`<div class="comfaixa">🚚 Esta entrega já está com <b>${esc(carr(e))}</b> para fazer.</div><p style="margin:0">Quer trocar para <b>${esc(v)}</b>? Combine com ${esc(carr(e))} antes.</p>`,'Sim, trocar para '+v)))return;
+      fechar();e.carregadoPor=v;render();
       if(await salvar(id,{carregadoPor:v,carregadoEm:Date.now(),atualizadoEm:Date.now()}))toast(v?'Carregada por '+v:'Tirado quem carregou');return}
     const a=ev.target.closest('[data-a]')?.dataset.a;if(!a)return;
     if(a==='entregue'||a==='pendente'){fechar();setStatus(id,a)}
@@ -903,7 +909,7 @@ function abrirAcoes(id){
     else if(a==='prio'){fechar();const v=!e.prioridade;e.prioridade=v;render();if(await salvar(id,{prioridade:v,atualizadoEm:Date.now()}))toast(v?'Marcada como prioridade':'Prioridade tirada')}
     else if(a==='editar')abrirForm(e);
     else if(a==='ver')abrirDetalhe(id);
-    else if(a==='apagar')confirmarApagar(id);
+    else if(a==='lixo')abrirMandarLixo(id);
     else fechar();
   }));
 }
@@ -925,11 +931,11 @@ function abrirProblema(id){
   }));
 }
 function confirmarApagar(id){
-  abrirSheet(`<h2>Apagar esta entrega?</h2><p style="margin:0;color:var(--muted)">Ela some do mural para todos.</p>
+  abrirSheet(`<h2>Apagar de vez?</h2><p style="margin:0;color:var(--muted)">Ela some para sempre, também da lixeira. Não dá para desfazer.</p>
     <div class="actions two"><button class="btn ghost" data-x>Cancelar</button><button class="btn bad" data-ok>Apagar</button></div>`,
   s=>s.addEventListener('click',async ev=>{
     if(ev.target.closest('[data-x]'))fechar();
-    if(ev.target.closest('[data-ok]')){fechar();try{await db.collection('entregas').doc(id).delete();const e2=entregas.find(x=>x.id===id);registrar(id,'Apagou a entrega',null,e2||{});for(const k of [id,...Array.from({length:+e2?.fotosExtras||0},(_,i)=>id+'__'+(i+1))])db.collection('fotos').doc(k).delete().catch(()=>{});toast('Entrega apagada')}catch(e){e?.code==='permission-denied'?semPermissao():toast('Não consegui apagar.')}}
+    if(ev.target.closest('[data-ok]')){fechar();try{await db.collection('entregas').doc(id).delete();const e2=entregas.find(x=>x.id===id)||lixo.find(x=>x.id===id);registrar(id,'Apagou de vez',null,e2||{});for(const k of [id,...Array.from({length:+e2?.fotosExtras||0},(_,i)=>id+'__'+(i+1))])db.collection('fotos').doc(k).delete().catch(()=>{});toast('Entrega apagada')}catch(e){e?.code==='permission-denied'?semPermissao():toast('Não consegui apagar.')}}
   }));
 }
 function abrirDetalhe(id){
@@ -944,7 +950,7 @@ function abrirDetalhe(id){
     <div class="meta"><span class="pill ${ST[e.status][1]}">${ST[e.status][0]}</span><span class="tag">${esc(nomeDia(e.data))}</span>${e.turno==='apos'?'':`<span class="tag">${esc(turnoTxt(e))}</span>`}${localTagHTML(e)}${condTag(e)}${notasTagHTML(e)}${pagTagHTML(e)}</div>
     ${src?`<div class="photo"><img id="dfoto" src="${esc(src)}" alt="Foto da nota"></div>`:''}
     ${e.fotosExtras?`<div id="dextras" style="display:grid;gap:8px"></div>`:''}
-    <div class="det">${e.endereco?`<div><span class="lbl">Endereço</span><div class="fonerow"><span style="user-select:all">${esc(e.endereco)}${e.complemento?`<br><b>${esc(e.complemento)}</b>`:''}</span><button type="button" class="btn sm" data-copiar="${esc(enderecoRua(e))}" data-msg="Endereço copiado (só rua e número). É só colar no mapa ou no WhatsApp.">📋 Copiar</button></div>
+    <div class="det" data-eid="${esc(e.id)}">${e.endereco?`<div><span class="lbl">Endereço</span><div class="fonerow"><span style="user-select:all">${esc(e.endereco)}${e.complemento?`<br><b>${esc(e.complemento)}</b>`:''}</span><button type="button" class="btn sm" data-copiar="${esc(enderecoRua(e))}" data-msg="Endereço copiado (só rua e número). É só colar no mapa ou no WhatsApp.">📋 Copiar</button></div>
       <div class="fonerow" style="margin-top:6px"><a class="btn sm mapa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoMapa(e))}" target="_blank" rel="noopener">🗺️ Google Maps</a><a class="btn sm mapa" href="https://waze.com/ul?q=${encodeURIComponent(enderecoMapa(e))}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a></div></div>`:''}
     ${e.bairro?`<div><span class="lbl">Bairro</span><br>${esc(e.bairro)}</div>`:''}
     ${e.fone?`<div><span class="lbl">Telefone</span><div class="fonerow"><span style="user-select:all">${esc(e.fone)}</span><a class="btn sm wa" href="${waLink(e.fone,e)}" target="_blank" rel="noopener">${WA_ICO} WhatsApp</a><button type="button" class="btn sm" data-a="copiar">📋 Copiar</button></div></div>`:''}
@@ -985,7 +991,62 @@ function abrirPostit(id){
 }
 
 /* ---------- 🔎 consultar uma data (só o Bruno e os freteiros da lista "Quem carrega") ---------- */
-function podeConsultar(){return !!me&&(me.admin||GERAL.carregadores.some(c=>primeiroNome(c)===primeiroNome(me.nome)))}
+function podeConsultar(){return !!me&&(me.admin||P.consultar===true)}
+/* ---------- confirmação simples (janela com Sim/Cancelar) ---------- */
+function confirmar(html,ok,nao='Cancelar'){return new Promise(res=>{let feito=false;
+  abrirSheet(`${html}<div class="actions two"><button type="button" class="btn ghost" data-n>${esc(nao)}</button><button type="button" class="btn pri" data-s>${esc(ok)}</button></div>`,
+    sh=>sh.addEventListener('click',ev=>{if(ev.target.closest('[data-n]')){feito=true;fechar();res(false)}if(ev.target.closest('[data-s]')){feito=true;fechar();res(true)}}));
+  const o=new MutationObserver(()=>{if(!document.querySelector('#sheetRoot .scrim')){o.disconnect();if(!feito)res(false)}});o.observe($('#sheetRoot'),{childList:true})})}
+
+/* ---------- WhatsApp / Maps de uma entrega que está com OUTRO freteiro: avisa antes de abrir ---------- */
+const souFreteiro=()=>!!me&&GERAL.carregadores.some(c=>primeiroNome(c)===primeiroNome(me.nome));
+document.addEventListener('click',async ev=>{
+  const a=ev.target.closest('a[href]');if(!a||a.dataset.liberado)return;
+  const h=a.getAttribute('href')||'';const tipo=/wa\.me\//.test(h)?'o WhatsApp':/google\.com\/maps|waze\.com/.test(h)?'o mapa':'';if(!tipo)return;
+  const cx=a.closest('[data-id],[data-eid]');if(!cx)return;const e=entregas.find(x=>x.id===(cx.dataset.id||cx.dataset.eid));
+  if(!e||!carr(e)||ehMinha(e)||!souFreteiro()||e.status==='entregue')return;
+  ev.preventDefault();ev.stopPropagation();
+  if(await confirmar(`<div class="comfaixa">🚚 Esta entrega está com <b>${esc(carr(e))}</b> para fazer.</div><p style="margin:0">Abrir ${tipo} mesmo assim? Combine com ${esc(carr(e))} para não irem os dois.</p>`,'Abrir mesmo assim'))
+    window.open(h,'_blank','noopener')},true);
+
+/* ---------- 🗑️ Lixeira: a entrega sai do mural, fica guardada com quem excluiu e o motivo; no mês seguinte some de vez ---------- */
+const MOTIVOS_LIXO=['Lançada em dobro','Lançada errada','Cliente desistiu','Cliente vai retirar na loja'];
+function botaoLixo(){const b=$('#ulixo');if(b)b.textContent=lixo.length?`🗑️ Lixeira (${lixo.length})`:'🗑️ Lixeira'}
+function abrirMandarLixo(id){
+  const e=entregas.find(x=>x.id===id);if(!e)return;let mot='';
+  abrirSheet(`<h2>🗑️ Mandar para a lixeira</h2><p style="margin:0"><b>${esc(e.cliente||'Entrega')}</b>${e.bairro?' · '+esc(e.bairro):''} · ${esc(nomeDia(e.data))}</p>
+    <div class="field"><span class="lbl">Por que está excluindo? *</span><div class="chips" id="lxm">${MOTIVOS_LIXO.map(m=>`<button type="button" class="chip" data-lm="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+      <textarea id="lxt" rows="2" maxlength="200" placeholder="Ou escreva o motivo"></textarea></div>
+    <p class="muted" style="margin:0">Ela sai do mural e fica na 🗑️ Lixeira até o fim do mês, com o seu nome e o motivo. No mês seguinte é apagada de vez.</p>
+    <div class="actions two"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn bad" data-ok>Mandar para a lixeira</button></div>`,
+  s=>s.addEventListener('click',async ev=>{
+    const c=ev.target.closest('[data-lm]');if(c){mot=c.dataset.lm;s.querySelectorAll('[data-lm]').forEach(b=>b.setAttribute('aria-pressed',b===c));s.querySelector('#lxt').value='';return}
+    if(ev.target.closest('[data-x]'))return fechar();
+    if(!ev.target.closest('[data-ok]'))return;
+    const t=s.querySelector('#lxt').value.trim(),motivo=t||mot;
+    if(!motivo){toast('Escolha ou escreva o motivo.');s.querySelector('#lxt').focus();return}
+    const lx={por:me.nome,porEmail:me.email,uid:me.uid,em:Date.now(),motivo};fechar();
+    try{await db.collection('entregas').doc(id).update({lixeira:lx,atualizadoEm:Date.now()});contarGravacao(1);
+      registrar(id,'Mandou para a lixeira — '+motivo,null,e);toast('Mandada para a lixeira')}
+    catch(er){er?.code==='permission-denied'?semPermissao():toast('Não consegui mandar para a lixeira. Confira a internet.')}}))}
+$('#ulixo').addEventListener('click',()=>{
+  const fmt=t=>{const d=new Date(t);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' às '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+  const tela=()=>{const l=[...lixo].sort((a,b)=>(b.lixeira.em||0)-(a.lixeira.em||0));
+    return `<h2>🗑️ Lixeira</h2><p class="muted" style="margin:0">Entregas excluídas. Ficam aqui até o fim do mês; no mês seguinte são apagadas de vez.</p>
+    ${l.length?l.map(e=>`<div class="lxitem"><div><b>${esc(e.cliente||'Entrega')}</b>${e.bairro?' · '+esc(e.bairro):''} · entrega de ${esc(e.data.split('-').reverse().slice(0,2).join('/'))}</div>
+      <div class="lxpor">🗑️ Excluída por <b>${esc(e.lixeira.por||'?')}</b> em ${esc(fmt(e.lixeira.em))}</div>
+      <div class="lxmot">Motivo: <b>${esc(e.lixeira.motivo||'—')}</b></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap">${P.lixeira||P.apagar?`<button type="button" class="btn ok sm" data-lr="${esc(e.id)}">↩ Tirar da lixeira</button>`:''}${P.apagar?`<button type="button" class="btn danger sm" data-ld="${esc(e.id)}">Apagar de vez</button>`:''}</div></div>`).join('')
+      :'<div class="normvazio">A lixeira está vazia.</div>'}
+    <button type="button" class="btn" data-x>Fechar</button>`};
+  abrirSheet(tela(),s=>s.addEventListener('click',async ev=>{
+    if(ev.target.closest('[data-x]'))return fechar();
+    const d=ev.target.closest('[data-ld]');if(d)return confirmarApagar(d.dataset.ld);
+    const rb=ev.target.closest('[data-lr]');if(!rb)return;const e=lixo.find(x=>x.id===rb.dataset.lr);if(!e)return;rb.disabled=true;
+    try{await db.collection('entregas').doc(e.id).update({lixeira:null,atualizadoEm:Date.now()});contarGravacao(1);
+      registrar(e.id,'Tirou da lixeira',null,e);lixo=lixo.filter(x=>x!==e);s.innerHTML='<div class="grab"></div>'+tela();toast('Voltou para o mural')}
+    catch(er){rb.disabled=false;er?.code==='permission-denied'?semPermissao():toast('Não consegui. Confira a internet.')}}))});
+
 /* ---------- 📜 Normas de entrega (todos veem). Aba "Site" = resumo da política do colombo.com.br; aba "Nossa loja" vem depois ---------- */
 const NORMAS_SITE=[
   ['🏠','Até onde vai a entrega',['O frete pago vale <b>até o endereço</b> (porta ou térreo).',
@@ -1051,7 +1112,7 @@ async function consultarDia(d){
   // datas antigas não estão carregadas: busca só aquele dia, uma vez
   if(d<addDays(hoje(),-45)&&!antigas.some(e=>e.data===d)){
     try{const snap=await db.collection('entregas').where('data','==',d).get();contarSnap(snap);
-      const novas=snap.docs.map(x=>({id:x.id,status:'pendente',...x.data()}));guardarServidor(novas);antigas=antigas.concat(novas);entregas=entregas.concat(novas)}
+      const novas=snap.docs.map(x=>({id:x.id,status:'pendente',...x.data()})).filter(x=>!x.lixeira);guardarServidor(novas);antigas=antigas.concat(novas);entregas=entregas.concat(novas)}
     catch(e){toast('Não consegui buscar essa data. Confira a internet.');return}
   }
   dia=d;renderDays.did=false;render();window.scrollTo(0,0);
@@ -1331,7 +1392,7 @@ $('#gentrar').addEventListener('click',()=>entrarComGoogle().catch(e=>toast(e&&e
 $('#lsair').addEventListener('click',()=>auth.signOut());
 $('#usair').addEventListener('click',()=>auth.signOut());
 let pararUso=null;
-function desligar(){pararUso&&pararUso();pararUso=null;pararAlerta&&pararAlerta();pararAlerta=null;ALERTA={};$('#avuso').hidden=true;pararEntregas&&pararEntregas();pararNotas&&pararNotas();pararEntregas=pararNotas=null;notasDe=null;entregas=[];antigas=[];notasJ=[];loaded=false;me=null;fechar()}
+function desligar(){lixo=[];pararUso&&pararUso();pararUso=null;pararAlerta&&pararAlerta();pararAlerta=null;ALERTA={};$('#avuso').hidden=true;pararEntregas&&pararEntregas();pararNotas&&pararNotas();pararEntregas=pararNotas=null;notasDe=null;entregas=[];antigas=[];notasJ=[];loaded=false;me=null;fechar()}
 auth.onAuthStateChanged(async u=>{
   desligar();
   if(!u){telaLogin('Entre com a sua conta Google para ver o mural.');return}
@@ -1345,17 +1406,19 @@ auth.onAuthStateChanged(async u=>{
   try{const tf=await db.collection('config').doc('fretes').get();const l=tf.exists&&tf.data().lista;TABELA=Array.isArray(l)&&l.length?l:FRETES_PADRAO.map(x=>({...x}))}catch{}
   try{const mg=await db.collection('config').doc('mensagem').get();MSG=mensagemDe(mg.exists?mg.data():null)}catch{}
   try{const ge=await db.collection('config').doc('geral').get();GERAL=geralDe(ge.exists?ge.data():null)}catch{}
-  $('#uconsultar').hidden=!podeConsultar();$('#ualerta').hidden=!me.admin;
+  if(!me.admin)P=permsComPadrao(perfil.perms,me.nome,GERAL.carregadores);
+  $('#uconsultar').hidden=!podeConsultar();$('#ualerta').hidden=!me.admin;$('#ulixo').hidden=!(P.lixeira||P.apagar);
   pararAlerta=db.collection('config').doc('alerta').onSnapshot(d=>{ALERTA=d.exists?d.data():{};botaoAlerta()},()=>{});
   try{const mo=await db.collection('config').doc('motivos').get();const l=mo.exists&&mo.data().lista;MOTIVOS=Array.isArray(l)&&l.length?l:[...MOTIVOS_BASE]}catch{}
   render();
   // só as entregas recentes e futuras; o histórico fica no painel
   pararEntregas=db.collection('entregas').where('data','>=',addDays(hoje(),-45)).onSnapshot(snap=>{
-    contarSnap(snap);entregas=snap.docs.map(d=>({id:d.id,status:'pendente',...d.data()})).filter(e=>e.data);guardarServidor(entregas);entregas=entregas.concat(antigas);
+    contarSnap(snap);const todas=snap.docs.map(d=>({id:d.id,status:'pendente',...d.data()})).filter(e=>e.data);guardarServidor(todas);
+    lixo=todas.filter(e=>e.lixeira);entregas=todas.filter(e=>!e.lixeira).concat(antigas);botaoLixo();
     loaded=true;$('#sync').textContent='Ao vivo';$('#sync').className='sync on';
     if(!document.querySelector('.scrim'))render();else renderDays();
   },()=>{$('#sync').textContent='Conexão perdida — recarregue';$('#sync').className='sync off';});
-  if(me.admin){limparFotosAntigas().catch(()=>{});
+  if(me.admin){limparFotosAntigas().catch(()=>{});limparLixeira().catch(()=>{});
     pararUso=ouvirUso(u=>{const t=textoUso(u),el=$('#avuso');el.hidden=t.nivel==='ok';el.className='avuso '+t.nivel;
       el.textContent=t.nivel==='alto'?`⚠ Quase no limite grátis de hoje (${t.p}%). Se passar, o mural para até de madrugada.`:`Atenção: o mural já usou ${t.p}% do limite grátis de hoje.`})}
 });
