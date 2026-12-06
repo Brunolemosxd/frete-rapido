@@ -410,7 +410,7 @@ input.err{border-color:var(--bad)}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="comum.js?v=20261205a"></script>
+<script src="comum.js?v=20261206a"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -591,10 +591,10 @@ function miniHTML(e){
 }
 function cardHTML(e){
   if(e.status==='entregue'&&!expandidas.has(e.id))return miniHTML(e);
-  const src=fotoSrc(e),nm=e.criadoPorNome,V=P.verValores;
+  const src=P.verFoto?fotoSrc(e):'',nm=e.criadoPorNome,V=P.verValores;
   const fe=e.status==='entregue';
   const pr=e.prioridade&&e.status!=='entregue',hr=e.turno==='apos'&&e.status!=='entregue';
-  const foneHTML=(f,nome,outro)=>`<div class="gfone"><span>${nome?`<span class="gsub">${esc(nome)}:</span> `:''}<b>${esc(f)}</b></span><span class="fbt"><a class="cbtn wa" href="${waLink(f,e,outro)}" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp">${WA_ICO}</a><button type="button" class="cbtn" data-copiar="${esc(soDig(f))}">📋 Copiar</button></span></div>`;
+  const foneHTML=(f,nome,outro)=>!P.verTelefone&&!P.verWhats?'':`<div class="gfone"><span>${nome?`<span class="gsub">${esc(nome)}:</span> `:''}${P.verTelefone?`<b>${esc(f)}</b>`:''}</span><span class="fbt">${P.verWhats?`<a class="cbtn wa" href="${waLink(f,e,outro)}" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp">${WA_ICO}</a>`:''}${P.verTelefone?`<button type="button" class="cbtn" data-copiar="${esc(soDig(f))}">📋 Copiar</button>`:''}</span></div>`;
   // cada produto numa linha, com o lugar (loja/depósito) bem à vista
   const itens=itensDe(e).map(i=>`<div class="gitem"><span>${esc(qtdNome(i))}</span>${locHTML(i.local)}</div>`).join('');
   return `<div class="card st-${e.status}${pr?' prio':''}${hr?' hr':''}" data-id="${esc(e.id)}">
@@ -602,7 +602,7 @@ function cardHTML(e){
     <div class="face">
       ${e.status==='problema'?`<div class="probfaixa"><span class="ic" aria-hidden="true">⚠</span><span>${esc(e.obs||'Problema na entrega')}</span></div>`:''}
       ${alertaFaixas(e)}
-      <div class="tcol"><div class="thumb" ${src?`style="background-image:url('${esc(src)}')"`:''}>${src?'':'sem foto'}${e.fotosExtras?`<span class="mais">+${e.fotosExtras}</span>`:''}</div>${e.aguardaCaminhao&&e.status!=='entregue'?'<span class="cam">🚛 Aguardar caminhão<b>Não entregar</b></span>':''}${e.soCaminhao&&e.status!=='entregue'?'<span class="cam so">🚛 Nota vem do caminhão<b>Não entregar</b></span>':''}${pagamentoDe(e)==='nota'?'<span class="fnota">🧾 Frete na nota</span>':''}${setaHTML(e)}${carr(e)?`<span class="carr">🚚 ${esc(carr(e))}${e.carregadoEm?`<small>${esc(horaCurta(e.carregadoEm))}</small>`:''}</span>`:''}</div>
+      <div class="tcol"><div class="thumb" ${src?`style="background-image:url('${esc(src)}')"`:''}>${src?'':P.verFoto?'sem foto':'📄'}${P.verFoto&&e.fotosExtras?`<span class="mais">+${e.fotosExtras}</span>`:''}</div>${e.aguardaCaminhao&&e.status!=='entregue'?'<span class="cam">🚛 Aguardar caminhão<b>Não entregar</b></span>':''}${e.soCaminhao&&e.status!=='entregue'?'<span class="cam so">🚛 Nota vem do caminhão<b>Não entregar</b></span>':''}${pagamentoDe(e)==='nota'?'<span class="fnota">🧾 Frete na nota</span>':''}${setaHTML(e)}${carr(e)?`<span class="carr">🚚 ${esc(carr(e))}${e.carregadoEm?`<small>${esc(horaCurta(e.carregadoEm))}</small>`:''}</span>`:''}</div>
       <div class="info">
         ${pr?'<div><span class="pill pprio">⬆ Prioridade</span></div>':''}
         ${hr?horaHTML(e):''}
@@ -610,8 +610,8 @@ function cardHTML(e){
         <div class="grp">
           <div class="glbl">👤 Cliente</div>
           <div class="who">${esc(e.cliente||'Sem nome')}</div>
-          ${e.endereco||e.bairro?`<div class="end">📍 ${esc(e.endereco)}${e.complemento?` · <b>${esc(e.complemento)}</b>`:''}${e.bairro?`${e.endereco?' — ':''}<span class="bai2">${esc(e.bairro)}</span>`:''}${e.condominio?' · 🏢 Condomínio':''}</div>`:''}
-          ${e.endereco?`<div class="cbtns"><button type="button" class="cbtn" data-copiar="${esc(enderecoRua(e))}" data-msg="Endereço copiado (só rua e número). É só colar no mapa ou no WhatsApp.">📋 Copiar endereço</button><a class="cbtn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoMapa(e))}" target="_blank" rel="noopener">🗺️ Maps</a></div>`:''}
+          ${(P.verEndereco&&e.endereco)||e.bairro?`<div class="end">📍 ${P.verEndereco?esc(e.endereco):''}${P.verEndereco&&e.complemento?` · <b>${esc(e.complemento)}</b>`:''}${e.bairro?`${P.verEndereco&&e.endereco?' — ':''}<span class="bai2">${esc(e.bairro)}</span>`:''}${e.condominio?' · 🏢 Condomínio':''}</div>`:''}
+          ${e.endereco&&(P.verEndereco||P.verMapa)?`<div class="cbtns">${P.verEndereco?`<button type="button" class="cbtn" data-copiar="${esc(enderecoRua(e))}" data-msg="Endereço copiado (só rua e número). É só colar no mapa ou no WhatsApp.">📋 Copiar endereço</button>`:''}${P.verMapa?`<a class="cbtn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoMapa(e))}" target="_blank" rel="noopener">🗺️ Maps</a>`:''}</div>`:''}
           ${e.fone?foneHTML(e.fone):''}${(e.contatos||[]).filter(c=>c.fone).map(c=>foneHTML(c.fone,c.nome||'Outro',true)).join('')}
         </div>
         <div class="grp">
@@ -641,7 +641,7 @@ function render(){
     ${list.length?`<span class="pill p-pend">${c('pendente')} pendente${c('pendente')===1?'':'s'}</span><span class="pill p-ok">${c('entregue')} entregue${c('entregue')===1?'':'s'}</span>${c('problema')?`<span class="pill p-bad">${c('problema')} problema</span>`:''}${me&&me.admin&&totFrete?`<span class="pill p-frete">Fretes ${real(totFrete)}</span>`:''}`:''}
   </div></div>`;
   const nj=notasDoDia(dia).filter(n=>!n.arquivada).length;
-  html+=`<button type="button" class="pasta" id="pasta"><span aria-hidden="true">📁</span>Produtos que vão com outras notas${nj?`<span class="n">${nj}</span>`:''}</button>`;
+  if(P.verPasta)html+=`<button type="button" class="pasta" id="pasta"><span aria-hidden="true">📁</span>Produtos que vão com outras notas${nj?`<span class="n">${nj}</span>`:''}</button>`;
   // as que eu marquei para carregar ficam em cima de tudo, só no meu celular (para os outros fica tudo como sempre)
   const minhas=[...atras,...list].filter(e=>e.status!=='entregue'&&ehMinha(e)).sort((a,b)=>(b.prioridade?1:0)-(a.prioridade?1:0)||ordemTurno(a)-ordemTurno(b)||porDirecao(a,b));
   if(loaded&&minhas.length)html+=`<section class="minhas"><h3>🚚 Minhas entregas — ${esc(nomeBonito(String(me.nome).split(' ')[0]))} (${minhas.length})</h3><div class="list">${minhas.map(cardHTML).join('')}</div></section>`;
@@ -884,12 +884,12 @@ function abrirAcoes(id){
     ${P.marcar||podeEditar(e)?`<div class="field"><span class="lbl">Quem carregou</span><div class="chips">${GERAL.carregadores.map(n=>`<button type="button" class="chip" data-carr="${esc(n)}" aria-pressed="${carr(e)===n}">🚚 ${esc(n)}</button>`).join('')}</div></div>`:''}
     ${P.marcar?'<div class="actions two"><button class="btn ok" data-a="entregue">✓ Entregue</button><button class="btn bad" data-a="problema">✕ Problema</button></div>':''}
     <div class="actions">${P.marcar&&e.status!=='pendente'?'<button class="btn" data-a="pendente">Voltar para pendente</button>':''}
-    <button class="btn post" data-a="postit">📝 Colar post-it</button>
+    ${P.postit?'<button class="btn post" data-a="postit">📝 Colar post-it</button>':''}
     ${podeEditar(e)&&e.aguardaCaminhao?'<button class="btn ok" data-a="chegou">🚛 Chegou a nota do caminhão (liberar)</button>':''}
     ${podeEditar(e)&&e.soCaminhao?'<button class="btn ok" data-a="chegouso">🚛 A nota chegou no caminhão (liberar)</button>':''}
-    ${podeEditar(e)?`<button class="btn ${e.prioridade?'':'bad'}" data-a="prio">${e.prioridade?'Tirar a prioridade':'⬆ Marcar como prioridade'}</button>`:''}
-    ${P.marcar?'<div class="row" style="gap:8px"><button class="btn" data-a="ontem" style="flex:1">← Dia anterior</button><button class="btn" data-a="amanha" style="flex:1">Dia seguinte →</button></div>':''}
-    ${podeEditar(e)?'<button class="btn" data-a="editar">Editar</button>':''}<button class="btn" data-a="ver">Ver nota e foto</button>
+    ${podeEditar(e)&&P.prioridade?`<button class="btn ${e.prioridade?'':'bad'}" data-a="prio">${e.prioridade?'Tirar a prioridade':'⬆ Marcar como prioridade'}</button>`:''}
+    ${P.marcar&&P.mudarDia?'<div class="row" style="gap:8px"><button class="btn" data-a="ontem" style="flex:1">← Dia anterior</button><button class="btn" data-a="amanha" style="flex:1">Dia seguinte →</button></div>':''}
+    ${podeEditar(e)?'<button class="btn" data-a="editar">Editar</button>':''}<button class="btn" data-a="ver">${P.verFoto?'Ver nota e foto':'Ver detalhes'}</button>
     ${P.lixeira||P.apagar?'<button class="btn danger" data-a="lixo">🗑️ Mandar para a lixeira</button>':''}<button class="btn ghost" data-a="x">Fechar</button></div>`,
   s=>s.addEventListener('click',async ev=>{
     const cb=ev.target.closest('[data-carr]');
@@ -939,7 +939,7 @@ function confirmarApagar(id){
   }));
 }
 function abrirDetalhe(id){
-  const e=entregas.find(x=>x.id===id);if(!e)return;const src=fotoSrc(e),its=itensDe(e),V=P.verValores;
+  const e=entregas.find(x=>x.id===id);if(!e)return;const src=P.verFoto?fotoSrc(e):'',its=itensDe(e),V=P.verValores;
   abrirSheet(`<button type="button" class="voltar" data-x>← Voltar para o mural</button>
     <h2>${esc(e.cliente||'Entrega')}</h2>
     ${e.status==='problema'?`<div class="probfaixa"><span class="ic" aria-hidden="true">⚠</span><span>${esc(e.obs||'Problema na entrega')}</span></div>`:''}
@@ -949,20 +949,20 @@ function abrirDetalhe(id){
     ${horaHTML(e)}
     <div class="meta"><span class="pill ${ST[e.status][1]}">${ST[e.status][0]}</span><span class="tag">${esc(nomeDia(e.data))}</span>${e.turno==='apos'?'':`<span class="tag">${esc(turnoTxt(e))}</span>`}${localTagHTML(e)}${condTag(e)}${notasTagHTML(e)}${pagTagHTML(e)}</div>
     ${src?`<div class="photo"><img id="dfoto" src="${esc(src)}" alt="Foto da nota"></div>`:''}
-    ${e.fotosExtras?`<div id="dextras" style="display:grid;gap:8px"></div>`:''}
-    <div class="det" data-eid="${esc(e.id)}">${e.endereco?`<div><span class="lbl">Endereço</span><div class="fonerow"><span style="user-select:all">${esc(e.endereco)}${e.complemento?`<br><b>${esc(e.complemento)}</b>`:''}</span><button type="button" class="btn sm" data-copiar="${esc(enderecoRua(e))}" data-msg="Endereço copiado (só rua e número). É só colar no mapa ou no WhatsApp.">📋 Copiar</button></div>
-      <div class="fonerow" style="margin-top:6px"><a class="btn sm mapa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoMapa(e))}" target="_blank" rel="noopener">🗺️ Google Maps</a><a class="btn sm mapa" href="https://waze.com/ul?q=${encodeURIComponent(enderecoMapa(e))}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a></div></div>`:''}
+    ${P.verFoto&&e.fotosExtras?`<div id="dextras" style="display:grid;gap:8px"></div>`:''}
+    <div class="det" data-eid="${esc(e.id)}">${e.endereco&&P.verEndereco?`<div><span class="lbl">Endereço</span><div class="fonerow"><span style="user-select:all">${esc(e.endereco)}${e.complemento?`<br><b>${esc(e.complemento)}</b>`:''}</span><button type="button" class="btn sm" data-copiar="${esc(enderecoRua(e))}" data-msg="Endereço copiado (só rua e número). É só colar no mapa ou no WhatsApp.">📋 Copiar</button></div>
+      ${P.verMapa?`<div class="fonerow" style="margin-top:6px"><a class="btn sm mapa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoMapa(e))}" target="_blank" rel="noopener">🗺️ Google Maps</a><a class="btn sm mapa" href="https://waze.com/ul?q=${encodeURIComponent(enderecoMapa(e))}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a></div>`:''}</div>`:e.endereco&&P.verMapa?`<div class="fonerow"><a class="btn sm mapa" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(enderecoMapa(e))}" target="_blank" rel="noopener">🗺️ Google Maps</a><a class="btn sm mapa" href="https://waze.com/ul?q=${encodeURIComponent(enderecoMapa(e))}&navigate=yes" target="_blank" rel="noopener">🚗 Waze</a></div>`:''}
     ${e.bairro?`<div><span class="lbl">Bairro</span><br>${esc(e.bairro)}</div>`:''}
-    ${e.fone?`<div><span class="lbl">Telefone</span><div class="fonerow"><span style="user-select:all">${esc(e.fone)}</span><a class="btn sm wa" href="${waLink(e.fone,e)}" target="_blank" rel="noopener">${WA_ICO} WhatsApp</a><button type="button" class="btn sm" data-a="copiar">📋 Copiar</button></div></div>`:''}
-    ${(e.contatos||[]).map(c=>`<div><span class="lbl">Outro contato${c.nome?' — '+esc(c.nome):''}</span><div class="fonerow"><span style="user-select:all">${esc(c.fone)}</span><a class="btn sm wa" href="${waLink(c.fone,e,true)}" target="_blank" rel="noopener">${WA_ICO} WhatsApp</a><button type="button" class="btn sm" data-copiar="${esc(soDig(c.fone))}">📋 Copiar</button></div></div>`).join('')}
+    ${e.fone&&(P.verTelefone||P.verWhats)?`<div><span class="lbl">Telefone</span><div class="fonerow">${P.verTelefone?`<span style="user-select:all">${esc(e.fone)}</span>`:''}${P.verWhats?`<a class="btn sm wa" href="${waLink(e.fone,e)}" target="_blank" rel="noopener">${WA_ICO} WhatsApp</a>`:''}${P.verTelefone?'<button type="button" class="btn sm" data-a="copiar">📋 Copiar</button>':''}</div></div>`:''}
+    ${P.verTelefone||P.verWhats?(e.contatos||[]).map(c=>`<div><span class="lbl">Outro contato${c.nome?' — '+esc(c.nome):''}</span><div class="fonerow">${P.verTelefone?`<span style="user-select:all">${esc(c.fone)}</span>`:''}${P.verWhats?`<a class="btn sm wa" href="${waLink(c.fone,e,true)}" target="_blank" rel="noopener">${WA_ICO} WhatsApp</a>`:''}${P.verTelefone?`<button type="button" class="btn sm" data-copiar="${esc(soDig(c.fone))}">📋 Copiar</button>`:''}</div></div>`).join(''):''}
     ${V&&e.frete?`<div><span class="lbl">Valor do frete</span><br><b>${real(e.frete)}</b>${e.freteBase!==undefined&&ajusteDe(e).valor?` <span class="hint">(${e.freteConsultar?'combinado':e.condominio&&e.freteBase!==e.freteTabela?'condomínio':'tabela'} ${real(e.freteBase)} ${ajusteDe(e).valor>0?'+':'−'} ${real(Math.abs(ajusteDe(e).valor))} de ${esc(ajusteDe(e).por)})</span>`:''}</div>`:''}
     <div><span class="lbl">Pagamento do frete</span><br>${{entrega:'Cobrar na entrega'+(e.frete?' — '+real(e.frete):''),pix:'Já pago no Pix',junto:'Dinheiro junto com a nota',nota:'<b style="color:var(--bad)">🧾 Frete na nota</b>',vendedor:'Por conta do vendedor '+esc(e.fretePor||''),pago:'Já pago'}[pagamentoDe(e)]}</div>
     ${its.length?`<div><span class="lbl">Produtos</span><ul>${its.map(i=>`<li>${esc(qtdNome(i))}${i.local?' — '+locHTML(i.local):''}</li>`).join('')}</ul></div>`:''}
     ${e.observacao?`<div class="obsnota"><b>📝 Observação:</b> ${esc(e.observacao)}</div>`:''}
     ${e.criadoPorNome?`<div><span class="lbl">Lançada por</span><br>${esc(e.criadoPorNome)}</div>`:''}
-    ${(e.postits||[]).length?`<div><span class="lbl">Post-its</span><div class="postits">${e.postits.map((p,i)=>`<div class="postit full"><div class="tx">${esc(p.texto)}<div class="pm">${esc([quando(p.em),p.porNome].filter(Boolean).join(' · '))}</div></div><button type="button" data-rm="${i}" aria-label="Tirar post-it">×</button></div>`).join('')}</div></div>`:''}
+    ${(e.postits||[]).length?`<div><span class="lbl">Post-its</span><div class="postits">${e.postits.map((p,i)=>`<div class="postit full"><div class="tx">${esc(p.texto)}<div class="pm">${esc([quando(p.em),p.porNome].filter(Boolean).join(' · '))}</div></div>${P.postit?`<button type="button" data-rm="${i}" aria-label="Tirar post-it">×</button>`:''}</div>`).join('')}</div></div>`:''}
 </div>
-    <button class="btn post" data-a="postit">📝 Colar post-it</button>
+    ${P.postit?'<button class="btn post" data-a="postit">📝 Colar post-it</button>':''}
     <div class="actions${P.marcar?' two':''}">${P.marcar?'<button class="btn ok" data-a="entregue">✓ Entregue</button>':''}<button class="btn" data-a="mais">Mais opções</button></div>`,
   s=>{
   // a miniatura aparece na hora; a foto grande vem em seguida
@@ -1180,7 +1180,7 @@ function abrirForm(ed){
         <div class="apdica">🏢 <b>Apartamento ou sobrado?</b> Pergunte ao cliente se a entrega vai ser por <b>elevador ou escada</b>. Por escada: <b>R$ 20 por andar, por item</b>, pago antes de subir. Sofá grande, side by side e produtos de risco <b>não sobem por escada</b>. Se precisar, ponha na Observação.</div></div>
     </div>
     <div class="fgrp fg-ent"><div class="fglbl">🚚 Dia e turno da entrega</div>
-      <div class="chips"><button type="button" class="chip prio" id="fprio">Prioridade</button></div>
+      <div class="chips"${P.prioridade?'':' hidden'}><button type="button" class="chip prio" id="fprio">Prioridade</button></div>
       <div class="domaviso prioaviso" id="fprioaviso" hidden>📞 <b>Ligue para o freteiro</b> para ver se ele vai conseguir colocar essa entrega na frente das outras. Caso contrário, a prioridade <b>será ignorada</b>.</div>
       <div class="field"><span class="lbl">Dia</span><div class="chips" id="cdia">${dChips.map(([v,t])=>`<button type="button" class="chip" data-v="${v}">${t}</button>`).join('')}<input type="date" id="fdata" style="width:auto;flex:1;min-width:140px"></div>
         <div class="domaviso" id="fdomingo" hidden>☀️ <b>Domingo:</b> os freteiros fazem as entregas só <b>depois das 15h</b>. Avise o cliente.</div></div>
@@ -1407,6 +1407,7 @@ auth.onAuthStateChanged(async u=>{
   try{const mg=await db.collection('config').doc('mensagem').get();MSG=mensagemDe(mg.exists?mg.data():null)}catch{}
   try{const ge=await db.collection('config').doc('geral').get();GERAL=geralDe(ge.exists?ge.data():null)}catch{}
   if(!me.admin)P=permsComPadrao(perfil.perms,me.nome,GERAL.carregadores);
+  $('#unormas').hidden=!P.verNormas;
   $('#uconsultar').hidden=!podeConsultar();$('#ualerta').hidden=!me.admin;$('#ulixo').hidden=!(P.lixeira||P.apagar);
   pararAlerta=db.collection('config').doc('alerta').onSnapshot(d=>{ALERTA=d.exists?d.data():{};botaoAlerta()},()=>{});
   try{const mo=await db.collection('config').doc('motivos').get();const l=mo.exists&&mo.data().lista;MOTIVOS=Array.isArray(l)&&l.length?l:[...MOTIVOS_BASE]}catch{}

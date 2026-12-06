@@ -21,8 +21,25 @@ const PERMS = {
   verValores: 'Ver valores de frete',
   pasta: 'Pôr e tirar fotos na pasta de notas',
   lixeira: 'Mandar entregas para a lixeira (com o motivo) e tirar de lá',
-  consultar: 'Usar o 🔎 Consultar (ver entregas de datas antigas)'
+  consultar: 'Usar o 🔎 Consultar (ver entregas de datas antigas)',
+  prioridade: 'Marcar e tirar prioridade',
+  mudarDia: 'Passar a entrega para o dia anterior ou seguinte',
+  verTelefone: 'Ver o telefone do cliente (e copiar)',
+  verWhats: 'Ver o botão verde do WhatsApp',
+  verEndereco: 'Ver o endereço do cliente (e copiar)',
+  verMapa: 'Ver os botões Maps e Waze',
+  verFoto: 'Ver a foto da nota',
+  postit: 'Colar e tirar post-its',
+  verPasta: 'Ver a pasta "Produtos que vão com outras notas"',
+  verNormas: 'Ver o botão 📜 Normas'
 };
+// grupos para o painel (ordem em que aparecem)
+const PERMS_GRUPOS = [
+  ['📝 Lançar e mudar entregas', ['lancar', 'editarTodas', 'prioridade', 'marcar', 'mudarDia', 'postit']],
+  ['🗑️ Excluir', ['lixeira', 'apagar']],
+  ['👁️ O que aparece na entrega', ['verTelefone', 'verWhats', 'verEndereco', 'verMapa', 'verFoto', 'verValores']],
+  ['📂 Outras partes do mural', ['pasta', 'verPasta', 'consultar', 'verNormas']]
+];
 // explicação de cada permissão (aparece no painel)
 const PERMS_AJUDA = {
   lancar: 'Mostra o botão "+ Nova entrega". Pode editar só as entregas que ela mesma lançou.',
@@ -32,13 +49,27 @@ const PERMS_AJUDA = {
   verValores: 'Vê o valor de cada frete no cartão. O total do dia continua só para você.',
   pasta: 'Pode pôr, tirar fotos e arquivar na pasta "Produtos que vão com outras notas".',
   lixeira: 'Mostra "🗑️ Mandar para a lixeira" (pede o motivo) e o botão "🗑️ Lixeira", onde dá para ver e restaurar.',
-  consultar: 'Mostra o botão "🔎 Consultar" para abrir o mural numa data antiga.'
+  consultar: 'Mostra o botão "🔎 Consultar" para abrir o mural numa data antiga.',
+  prioridade: 'Mostra a caixinha "⬆ Prioridade" no formulário e "Marcar como prioridade" no menu (só nas entregas que a pessoa pode editar).',
+  mudarDia: 'Mostra "← Dia anterior" e "Dia seguinte →" no menu (precisa também de "Marcar entregue").',
+  verTelefone: 'Mostra o número do cliente e dos outros contatos, com o botão "📋 Copiar".',
+  verWhats: 'Mostra o botão verde do WhatsApp com a mensagem pronta.',
+  verEndereco: 'Mostra rua, número e AP do cliente, com "📋 Copiar endereço". Sem isso aparece só o bairro.',
+  verMapa: 'Mostra os botões "🗺️ Maps" e "🚗 Waze".',
+  verFoto: 'Mostra a foto da nota no cartão e no detalhe.',
+  postit: 'Mostra o botão "📝 Colar post-it" e o × para tirar.',
+  verPasta: 'Mostra a pasta 📁 "Produtos que vão com outras notas" no mural.',
+  verNormas: 'Mostra o botão amarelo "📜 Normas".'
 };
+// o que vale quando a permissão ainda não foi escolhida para a pessoa/função (as novas começam LIGADAS, como era antes)
+const PERMS_PADRAO = { prioridade: true, mudarDia: null, verTelefone: true, verWhats: true, verEndereco: true, verMapa: true,
+  verFoto: true, postit: true, verPasta: true, verNormas: true };
 // permissões novas que ainda não estavam gravadas na pessoa seguem o jeito antigo
 function permsComPadrao(p, nome, carregadores) {
   const o = { ...(p || {}) };
   if (o.lixeira === undefined) o.lixeira = o.lancar === true;
   if (o.consultar === undefined) { const pn = t => semAcento(String(t || '').split(' ')[0]).replace(/^th/, 't'); o.consultar = (carregadores || []).some(c => pn(c) === pn(nome)); }
+  for (const [k, v] of Object.entries(PERMS_PADRAO)) if (o[k] === undefined) o[k] = v === null ? o.marcar === true : v;
   return o;
 }
 const FUNCOES = {
@@ -50,7 +81,7 @@ const FUNCOES = {
 function funcoesDe(d) {
   const l = d && Array.isArray(d.lista) && d.lista.length ? d.lista : Object.entries(FUNCOES).map(([id, f]) => ({ id, nome: f.nome, perms: f.perms, naLista: id !== 'entregador' }));
   return l.map(f => ({ id: String(f.id), nome: String(f.nome || f.id), naLista: f.naLista !== false,
-    perms: Object.fromEntries(Object.keys(PERMS).map(k => [k, !!(f.perms || {})[k]])) }));
+    perms: (pp => Object.fromEntries(Object.keys(PERMS).map(k => [k, k in pp ? !!pp[k] : k in PERMS_PADRAO ? (PERMS_PADRAO[k] === null ? !!pp.marcar : PERMS_PADRAO[k]) : false])))(f.perms || {}) }));
 }
 // lixeira: as entregas excluídas ficam até o fim do mês; no mês seguinte são apagadas de vez (o Bruno abre o mural/painel)
 function inicioDoMes() { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); }

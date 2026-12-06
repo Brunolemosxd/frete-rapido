@@ -42,6 +42,11 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   ("Esta entrega já está com Bruno para fazer. Trocar para Tiago?"); e um freteiro (nome em "Quem carrega") tocando em WhatsApp
   ou Maps/Waze de entrega que está com OUTRO freteiro vê o mesmo aviso antes de abrir (`confirmar()`, ouvinte de clique em links).
 - Botão 🔎 Consultar = permissão `consultar` (antes: só quem está em "Quem carrega").
+- PERMISSÕES DE TELA (06/12, `PERMS` + `PERMS_GRUPOS` + `PERMS_PADRAO` no comum.js; painel mostra em 4 grupos com explicação):
+  prioridade, mudarDia (anterior/seguinte; padrão = marcar), postit, verTelefone, verWhats, verEndereco (sem = só o bairro),
+  verMapa (Maps/Waze), verFoto (sem = "📄" no lugar da foto e "Ver detalhes"), verPasta (pasta 📁), verNormas (📜).
+  Padrão quando não estão gravadas = LIGADAS (como era antes). São só de tela (escondem; não são garantidas pelas regras);
+  lancar/editarTodas/marcar/lixeira/apagar/pasta continuam garantidas pelas regras do Firebase.
 - Nova entrega: foto da nota OPCIONAL (desde 18/11; cartão sem foto mostra "sem foto") + fotos extras; contagem de notas na loja/depósito
   (mínimo 1); prioridade (cartão vermelho no topo); dia padrão Hoje; turno padrão "Qualquer turno";
   nome e sobrenome como na nota (obrigatórios); telefone com DDD; contatos extras; bloqueia mesmo telefone no mesmo dia.

@@ -82,6 +82,8 @@ input.err{border-color:var(--bad)}
 .fnperms{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-width:0}.fnperms .pill{font-size:12px;white-space:normal;max-width:100%}
 .fncard,.fnrow{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .chk small{font-size:13px;line-height:1.3}
+.pgrupo{border:1px solid var(--line);border-radius:12px;padding:4px 12px 6px;margin-bottom:8px;background:var(--bg)}
+.pgt{font-weight:800;font-size:15px;padding:8px 0 2px}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:15px}
 .chk input{width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:var(--accent)}
 .scrim{position:fixed;inset:0;background:rgba(10,16,22,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
@@ -322,7 +324,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="comum.js?v=20261205a"></script>
+<script src="comum.js?v=20261206a"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -351,12 +353,18 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
 
 /* ---------- funções (config/funcoes): modelos de permissões que o Bruno cria e edita ---------- */
 let FUNCS=funcoesDe(null),pararF=null;
+// lista de permissões em grupos, cada uma com chave liga/desliga e a explicação
+function permsGrupoHTML(attr){const usadas=new Set();
+  const linha=k=>{usadas.add(k);return `<label class="chk perm"><input type="checkbox" data-${attr}="${k}"><span><b>${esc(PERMS[k])}</b><br><small class="muted">${esc(PERMS_AJUDA[k]||'')}</small></span></label>`};
+  let h=PERMS_GRUPOS.map(([t,ks])=>`<div class="pgrupo"><div class="pgt">${esc(t)}</div>${ks.filter(k=>PERMS[k]).map(linha).join('')}</div>`).join('');
+  const resto=Object.keys(PERMS).filter(k=>!usadas.has(k));if(resto.length)h+=`<div class="pgrupo"><div class="pgt">Outras</div>${resto.map(linha).join('')}</div>`;
+  return h+'<p class="muted" style="margin:0;font-size:13px">As de "👁️ O que aparece" só escondem na tela: quem entende de computador ainda consegue ver os dados. As de lançar, mudar, excluir e pasta são garantidas pelas regras do Firebase.</p>'}
 const nomeFuncao=id=>(FUNCS.find(f=>f.id===id)||{}).nome||'Personalizado';
 const permsTxt=pp=>Object.keys(PERMS).filter(k=>pp[k]).length+' de '+Object.keys(PERMS).length+' permissões';
 function renderFuncoes(){
   $('#listaF').innerHTML=FUNCS.map(f=>{const n=pessoas.filter(p=>p.funcao===f.id).length;
     return `<div class="fnrow"><div style="flex:1;min-width:0"><b>${esc(f.nome)}</b><div class="muted">${permsTxt(f.perms)} · ${n} pessoa${n===1?'':'s'}</div>
-      <div class="fnperms">${Object.keys(PERMS).filter(k=>f.perms[k]).map(k=>`<span class="pill p-fn">${esc(PERMS[k].split(' (')[0])}</span>`).join('')||'<span class="muted">Nenhuma permissão</span>'}</div></div>
+      <div class="fnperms">${Object.keys(PERMS).filter(k=>f.perms[k]).map(k=>`<span class="pill p-ok">✓ ${esc(PERMS[k].split(' (')[0])}</span>`).join('')}${Object.keys(PERMS).filter(k=>!f.perms[k]).map(k=>`<span class="pill p-bad">✕ ${esc(PERMS[k].split(' (')[0])}</span>`).join('')}</div></div>
       <button type="button" class="btn" data-fe="${esc(f.id)}">Editar</button></div>`}).join('');
 }
 $('#listaF').addEventListener('click',e=>{const b=e.target.closest('[data-fe]');if(b)abrirFuncao(FUNCS.find(f=>f.id===b.dataset.fe))});
@@ -367,7 +375,7 @@ function abrirFuncao(ed){
   const usam=ed?pessoas.filter(p=>p.funcao===ed.id):[];
   abrirSheet(`<h2>${ed?'Editar função':'Nova função'}</h2>
     <div class="field"><label for="fnn">Nome da função</label><input type="text" id="fnn" maxlength="30" placeholder="Ex.: Estoquista, Caixa, Freteiro extra"></div>
-    <div class="field"><span class="lbl">O que quem tem esta função pode fazer</span><div id="fnp">${Object.entries(PERMS).map(([k,t])=>`<label class="chk"><input type="checkbox" data-fp="${k}"><span><b>${esc(t)}</b><br><small class="muted">${esc(PERMS_AJUDA[k]||'')}</small></span></label>`).join('')}</div></div>
+    <div class="field"><span class="lbl">O que quem tem esta função pode fazer</span><div id="fnp">${permsGrupoHTML('fp')}</div></div>
     <div class="field"><span class="lbl">Lista de vendedores</span><label class="chk"><input type="checkbox" id="fnl"><span>Quem tem esta função aparece em "Frete por conta do vendedor"</span></label></div>
     ${ed?`<p class="muted" style="margin:0">${usam.length?`${usam.length} pessoa${usam.length===1?'':'s'} com esta função: ${esc(usam.map(p=>p.nome).join(', '))}.`:'Ninguém tem esta função ainda.'}</p>`:''}
     ${ed?'<button type="button" class="btn danger" id="fnrem">Apagar esta função</button>':''}
@@ -417,7 +425,7 @@ function abrirPessoa(ed){
     <div class="field"><label for="pn">Nome que aparece no mural</label><input type="text" id="pn" autocomplete="off" placeholder="Ex.: Júlio"></div>
     <div class="field"><span class="lbl">Função</span><div class="chips" id="pf">${FUNCS.map(f=>`<button type="button" class="chip" data-f="${esc(f.id)}">${esc(f.nome)}</button>`).join('')}<button type="button" class="chip" data-f="personalizado" disabled>Personalizado</button></div>
       <span class="muted">Escolher a função marca as permissões abaixo. Depois você pode ajustar uma por uma.</span></div>
-    <div class="field"><span class="lbl">O que pode fazer</span><div id="pp">${Object.entries(PERMS).map(([k,t])=>`<label class="chk"><input type="checkbox" data-p="${k}"><span><b>${esc(t)}</b><br><small class="muted">${esc(PERMS_AJUDA[k]||'')}</small></span></label>`).join('')}</div></div>
+    <div class="field"><span class="lbl">O que pode fazer</span><div id="pp">${permsGrupoHTML('p')}</div></div>
     <div class="field"><span class="lbl">Lista de vendedores</span><label class="chk"><input type="checkbox" id="pl"><span>Aparece nas opções "Frete por conta do vendedor" e "Vendedor pôs a mais"</span></label></div>
     <div class="field"><span class="lbl">Acesso</span><label class="chk"><input type="checkbox" id="pa"><span>Acesso liberado (desmarque para bloquear)</span></label></div>
     ${ed?'<button type="button" class="btn danger" id="prem">Remover esta pessoa</button>':''}
