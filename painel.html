@@ -324,7 +324,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="comum.js?v=20261206a"></script>
+<script src="comum.js?v=20261207a"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -369,7 +369,9 @@ function renderFuncoes(){
 }
 $('#listaF').addEventListener('click',e=>{const b=e.target.closest('[data-fe]');if(b)abrirFuncao(FUNCS.find(f=>f.id===b.dataset.fe))});
 $('#novaF').addEventListener('click',()=>abrirFuncao(null));
-const salvarFuncs=l=>db.collection('config').doc('funcoes').set({lista:l.map(f=>({id:f.id,nome:f.nome,perms:f.perms,naLista:f.naLista})),atualizadoEm:Date.now()});
+let funcsApagadas=[];
+const salvarFuncs=(l,apagou)=>{if(apagou)funcsApagadas=[...new Set([...funcsApagadas,apagou])];
+  return db.collection('config').doc('funcoes').set({lista:l.map(f=>({id:f.id,nome:f.nome,perms:f.perms,naLista:f.naLista})),apagadas:funcsApagadas,atualizadoEm:Date.now()})};
 function abrirFuncao(ed){
   const st=ed?{...ed,perms:{...ed.perms}}:{id:'',nome:'',naLista:true,perms:Object.fromEntries(Object.keys(PERMS).map(k=>[k,false]))};
   const usam=ed?pessoas.filter(p=>p.funcao===ed.id):[];
@@ -388,7 +390,7 @@ function abrirFuncao(ed){
     q('#fnrem')?.addEventListener('click',async()=>{
       if(FUNCS.length<=1){toast('Precisa ter pelo menos uma função.');return}
       if(!confirm(`Apagar a função "${ed.nome}"?${usam.length?` As ${usam.length} pessoas com ela continuam com as mesmas permissões, como "Personalizado".`:''}`))return;
-      try{await salvarFuncs(FUNCS.filter(f=>f.id!==ed.id));for(const p of usam)await db.collection('usuarios').doc(p.id).update({funcao:'personalizado',atualizadoEm:Date.now()});
+      try{await salvarFuncs(FUNCS.filter(f=>f.id!==ed.id),ed.id);for(const p of usam)await db.collection('usuarios').doc(p.id).update({funcao:'personalizado',atualizadoEm:Date.now()});
         fechar();toast('Função apagada')}catch(e){erro(e)}});
     q('#fnsave').addEventListener('click',async()=>{
       const nome=q('#fnn').value.trim().replace(/\s+/g,' ');if(!nome){q('#fnn').classList.add('err');toast('Coloque o nome da função.');return}
@@ -856,7 +858,7 @@ auth.onAuthStateChanged(u=>{
   pararM=db.collection('config').doc('motivos').onSnapshot(d=>{const l=d.exists&&d.data().lista;motivos=Array.isArray(l)?l:[...MOTIVOS_PADRAO];renderMotivos();if($('#avregras').innerHTML)renderAvisos()},()=>{});
   pararP=db.collection('usuarios').onSnapshot(s=>{contarSnap(s);pessoas=s.docs.map(d=>({id:d.id,...d.data()}));renderPessoas();renderCadastro();renderFuncoes()},e=>erro(e));
   limparFotosAntigas().catch(()=>{});limparLixeira().catch(()=>{});
-  pararF=db.collection('config').doc('funcoes').onSnapshot(d=>{FUNCS=funcoesDe(d.exists?d.data():null);renderFuncoes();renderPessoas()},()=>{});
+  pararF=db.collection('config').doc('funcoes').onSnapshot(d=>{FUNCS=funcoesDe(d.exists?d.data():null);funcsApagadas=(d.exists&&d.data().apagadas)||[];renderFuncoes();renderPessoas()},()=>{});
   pararUso=ouvirUso(u=>{const t=textoUso(u),el=$('#avuso');
     el.hidden=t.nivel==='ok';el.className='avuso '+t.nivel;el.textContent=t.nivel==='alto'?`⚠ Quase no limite grátis de hoje (${t.p}%). Se passar, o mural para até de madrugada.`:`Atenção: o mural já usou ${t.p}% do limite grátis de hoje.`;
     $('#usoTxt').textContent=`Leituras: ${(u.leituras||0).toLocaleString('pt-BR')} de ${LIMITE_LEITURAS.toLocaleString('pt-BR')} (${t.pl}%) · Gravações: ${(u.gravacoes||0).toLocaleString('pt-BR')} de ${LIMITE_GRAVACOES.toLocaleString('pt-BR')} (${t.pg}%)`;

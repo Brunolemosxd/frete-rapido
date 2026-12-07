@@ -75,11 +75,18 @@ function permsComPadrao(p, nome, carregadores) {
 const FUNCOES = {
   gerente: { nome: 'Gerente', perms: { lancar: true, editarTodas: true, apagar: true, marcar: true, verValores: true, pasta: true, lixeira: true, consultar: true } },
   vendedor: { nome: 'Vendedor', perms: { lancar: true, editarTodas: false, apagar: false, marcar: false, verValores: true, pasta: true, lixeira: true, consultar: false } },
-  entregador: { nome: 'Entregador', perms: { lancar: false, editarTodas: false, apagar: false, marcar: true, verValores: false, pasta: false, lixeira: false, consultar: true } }
+  entregador: { nome: 'Entregador', perms: { lancar: false, editarTodas: false, apagar: false, marcar: true, verValores: false, pasta: false, lixeira: false, consultar: true } },
+  // estoquista: vê a nota, os produtos e onde estão (loja/depósito), cuida da pasta de notas; não vê dados do cliente nem valores
+  estoquista: { nome: 'Estoquista', perms: { lancar: false, editarTodas: false, apagar: false, marcar: false, verValores: false, pasta: true, lixeira: false, consultar: false,
+    prioridade: false, mudarDia: false, verTelefone: false, verWhats: false, verEndereco: false, verMapa: false, verFoto: true, postit: true, verPasta: true, verNormas: true } }
 };
 // funções que o Bruno cria/edita no painel (config/funcoes {lista:[{id,nome,perms,naLista}]}); sem nada salvo = FUNCOES
 function funcoesDe(d) {
-  const l = d && Array.isArray(d.lista) && d.lista.length ? d.lista : Object.entries(FUNCOES).map(([id, f]) => ({ id, nome: f.nome, perms: f.perms, naLista: id !== 'entregador' }));
+  const padrao = Object.entries(FUNCOES).map(([id, f]) => ({ id, nome: f.nome, perms: f.perms, naLista: id === 'gerente' || id === 'vendedor' }));
+  let l = d && Array.isArray(d.lista) && d.lista.length ? d.lista : padrao;
+  // funções de fábrica novas (ex.: Estoquista) aparecem mesmo para quem já salvou a lista; só não voltam se o Bruno apagou
+  const apagadas = (d && d.apagadas) || [];
+  l = l.concat(padrao.filter(f => !l.some(x => x.id === f.id || semAcento(x.nome) === semAcento(f.nome)) && !apagadas.includes(f.id)));
   return l.map(f => ({ id: String(f.id), nome: String(f.nome || f.id), naLista: f.naLista !== false,
     perms: (pp => Object.fromEntries(Object.keys(PERMS).map(k => [k, k in pp ? !!pp[k] : k in PERMS_PADRAO ? (PERMS_PADRAO[k] === null ? !!pp.marcar : PERMS_PADRAO[k]) : false])))(f.perms || {}) }));
 }

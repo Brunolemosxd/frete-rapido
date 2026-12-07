@@ -32,6 +32,8 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   FUNÇÕES EDITÁVEIS (05/12): painel → Pessoas → "🧑‍💼 Funções e permissões" (`config/funcoes` {lista:[{id,nome,perms,naLista}]},
   `funcoesDe`; sem nada salvo = FUNCOES do comum.js). Criar/editar/apagar função; ao salvar pergunta se aplica as permissões a
   quem tem a função (atualiza `usuarios`). Apagar função = as pessoas viram "Personalizado" com as mesmas permissões.
+  Funções de fábrica: Gerente, Vendedor, Entregador e ESTOQUISTA (07/12: vê nota, produtos e pasta; sem dados do cliente nem valores).
+  Função de fábrica nova aparece mesmo com lista já salva; apagada vai para `config/funcoes.apagadas` e não volta.
 - 🗑️ LIXEIRA (05/12): "🗑️ Mandar para a lixeira" no menu da entrega (perm lixeira ou apagar) pede o motivo (chips + texto) e grava
   `lixeira:{por,porEmail,uid,em,motivo}` na entrega; o mural tira da lista (`lixo` x `entregas`) e mostra o botão "🗑️ Lixeira (n)"
   no topo: quem excluiu, quando, motivo, "↩ Tirar da lixeira" (lixeira:null) e "Apagar de vez" (só perm apagar). Fim do mês:
