@@ -31,14 +31,15 @@ const PERMS = {
   verFoto: 'Ver a foto da nota',
   postit: 'Colar e tirar post-its',
   verPasta: 'Ver a pasta "Produtos que vão com outras notas"',
-  verNormas: 'Ver o botão 📜 Normas'
+  verNormas: 'Ver o botão 📜 Normas',
+  carteira: 'Usar a 💼 Carteira (controle dos fretes que recebeu)'
 };
 // grupos para o painel (ordem em que aparecem)
 const PERMS_GRUPOS = [
   ['📝 Lançar e mudar entregas', ['lancar', 'editarTodas', 'prioridade', 'marcar', 'mudarDia', 'postit']],
   ['🗑️ Excluir', ['lixeira', 'apagar']],
   ['👁️ O que aparece na entrega', ['verTelefone', 'verWhats', 'verEndereco', 'verMapa', 'verFoto', 'verValores']],
-  ['📂 Outras partes do mural', ['pasta', 'verPasta', 'consultar', 'verNormas']]
+  ['📂 Outras partes do mural', ['pasta', 'verPasta', 'consultar', 'verNormas', 'carteira']]
 ];
 // explicação de cada permissão (aparece no painel)
 const PERMS_AJUDA = {
@@ -59,7 +60,8 @@ const PERMS_AJUDA = {
   verFoto: 'Mostra a foto da nota no cartão e no detalhe.',
   postit: 'Mostra o botão "📝 Colar post-it" e o × para tirar.',
   verPasta: 'Mostra a pasta 📁 "Produtos que vão com outras notas" no mural.',
-  verNormas: 'Mostra o botão amarelo "📜 Normas".'
+  verNormas: 'Mostra o botão amarelo "📜 Normas".',
+  carteira: 'Mostra o botão redondo 💼 no canto do mural: a pessoa anota cada frete que recebeu (valor e se foi Pix, dinheiro ou na nota) e vê o total do dia. Cada um vê só a própria carteira.'
 };
 // o que vale quando a permissão ainda não foi escolhida para a pessoa/função (as novas começam LIGADAS, como era antes)
 const PERMS_PADRAO = { prioridade: true, mudarDia: null, verTelefone: true, verWhats: true, verEndereco: true, verMapa: true,
@@ -68,17 +70,19 @@ const PERMS_PADRAO = { prioridade: true, mudarDia: null, verTelefone: true, verW
 function permsComPadrao(p, nome, carregadores) {
   const o = { ...(p || {}) };
   if (o.lixeira === undefined) o.lixeira = o.lancar === true;
-  if (o.consultar === undefined) { const pn = t => semAcento(String(t || '').split(' ')[0]).replace(/^th/, 't'); o.consultar = (carregadores || []).some(c => pn(c) === pn(nome)); }
+  const pn = t => semAcento(String(t || '').split(' ')[0]).replace(/^th/, 't'), freteiro = (carregadores || []).some(c => pn(c) === pn(nome));
+  if (o.consultar === undefined) o.consultar = freteiro;
+  if (o.carteira === undefined) o.carteira = freteiro; // carteira: só freteiro, a não ser que o Bruno libere
   for (const [k, v] of Object.entries(PERMS_PADRAO)) if (o[k] === undefined) o[k] = v === null ? o.marcar === true : v;
   return o;
 }
 const FUNCOES = {
   gerente: { nome: 'Gerente', perms: { lancar: true, editarTodas: true, apagar: true, marcar: true, verValores: true, pasta: true, lixeira: true, consultar: true } },
   vendedor: { nome: 'Vendedor', perms: { lancar: true, editarTodas: false, apagar: false, marcar: false, verValores: true, pasta: true, lixeira: true, consultar: false } },
-  entregador: { nome: 'Entregador', perms: { lancar: false, editarTodas: false, apagar: false, marcar: true, verValores: false, pasta: false, lixeira: false, consultar: true } },
+  entregador: { nome: 'Entregador', perms: { lancar: false, editarTodas: false, apagar: false, marcar: true, verValores: false, pasta: false, lixeira: false, consultar: true, carteira: true } },
   // estoquista: vê a nota, os produtos e onde estão (loja/depósito), cuida da pasta de notas; não vê dados do cliente nem valores
   estoquista: { nome: 'Estoquista', perms: { lancar: false, editarTodas: false, apagar: false, marcar: false, verValores: false, pasta: true, lixeira: false, consultar: false,
-    prioridade: false, mudarDia: false, verTelefone: false, verWhats: false, verEndereco: false, verMapa: false, verFoto: true, postit: true, verPasta: true, verNormas: true } }
+    prioridade: false, mudarDia: false, verTelefone: false, verWhats: false, verEndereco: false, verMapa: false, verFoto: true, postit: true, verPasta: true, verNormas: true, carteira: false } }
 };
 // funções que o Bruno cria/edita no painel (config/funcoes {lista:[{id,nome,perms,naLista}]}); sem nada salvo = FUNCOES
 function funcoesDe(d) {

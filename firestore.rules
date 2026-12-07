@@ -62,6 +62,15 @@ service cloud.firestore {
       allow create, update: if membro() && request.resource.data.keys().hasOnly(['leituras', 'gravacoes', 'atualizadoEm']);
     }
 
+    // 💼 Carteira de cada freteiro: cada um vê e mexe só na própria (o Bruno vê todas)
+    match /carteira/{id} {
+      allow read: if admin() || (membro() && resource.data.uid == request.auth.uid);
+      allow create: if membro() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'porEmail', 'por', 'dia', 'valor', 'forma', 'obs', 'em'])
+        && request.resource.data.valor is number && request.resource.data.forma in ['pix', 'dinheiro', 'nota'];
+      allow delete: if admin() || (membro() && resource.data.uid == request.auth.uid);
+    }
+
     // Pasta "Produtos que vão com outras notas"
     match /notasjuntas/{id} {
       allow read: if membro();

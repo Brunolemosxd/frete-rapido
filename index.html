@@ -215,6 +215,29 @@ section.hr h3{color:#6b3fd0;font-size:14px}
 /* botão das normas destacado no topo, para todos acharem */
 .usr #unormas{background:#f4c430;color:#17212b;border-radius:99px;padding:6px 14px;font-size:15px;font-weight:800}
 .normok{background:#e3f4ea;color:#1c4532;border:1px solid #9ae6b4;border-radius:10px;padding:8px 12px;font-size:15px}
+.cartfab{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:7;width:58px;height:58px;border-radius:50%;border:3px solid #17212b;background:#f4c430;font-size:28px;box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.cartfab.on{background:#2f855a}
+.cartpanel{position:fixed;left:10px;right:10px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:8;max-width:440px;max-height:70vh;overflow:auto;background:var(--surface);color:var(--fg);border:2px solid #f4c430;border-radius:18px;box-shadow:0 12px 32px rgba(0,0,0,.35);padding:12px;display:grid;gap:10px}
+.cphead{display:flex;align-items:center;justify-content:space-between;font-size:18px}
+.cpx{border:0;background:none;font-size:28px;line-height:1;color:var(--muted);padding:0 4px}
+.cpdia{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
+.cpdia button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;width:40px;height:36px;font-size:20px}
+.cpval{display:flex;gap:8px;align-items:center}
+.cpval>button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:10px 12px;font-weight:700}
+.cpvalbox{flex:1;display:flex;align-items:center;gap:6px;border:2px solid var(--accent);border-radius:12px;padding:4px 10px;font-weight:800;font-size:22px}
+.cpvalbox input{border:0;background:none;color:var(--fg);font:inherit;width:100%;min-width:0;padding:4px 0;outline:none}
+.cpchips .chip{padding:6px 10px;font-size:14px}
+.cpformas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cpf{border:0;border-radius:14px;padding:12px 4px;font-weight:800;font-size:15px;display:grid;gap:2px;justify-items:center;color:#fff}
+.cpf span{font-size:24px}
+.f-pix.cpf{background:#2b6fd6}.f-dinheiro.cpf{background:#2f855a}.f-nota.cpf{background:#c53030}
+.cptot{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cpt{border:1px solid var(--line);border-radius:12px;padding:6px 8px;display:grid;font-size:13px;background:var(--bg)}
+.cpt b{font-size:15px}.cpt.big{grid-column:1/-1;font-size:14px}.cpt.big b{font-size:24px}
+.cplista{display:grid;gap:6px}
+.cpitem{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-left:5px solid var(--line);border-radius:10px;padding:6px 8px;background:var(--bg)}
+.cpitem.f-pix{border-left-color:#2b6fd6}.cpitem.f-dinheiro{border-left-color:#2f855a}.cpitem.f-nota{border-left-color:#c53030}
+.cpic{font-size:20px}.cpdel{border:0;background:none;color:var(--bad);font-size:22px;padding:0 4px}
 .comfaixa{background:#fde3c8;color:#4a2400;border:2px solid #f08c2b;border-radius:12px;padding:12px 14px;font-size:18px;line-height:1.35}
 .lxitem{border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:6px;font-size:16px}
 .lxpor{color:var(--bad)}.lxmot{font-size:15px}
@@ -402,6 +425,8 @@ input.err{border-color:var(--bad)}
 <div class="avuso" id="avuso" hidden></div>
 <main class="wrap" id="main"></main>
 <button class="fab" id="fab" type="button">+ Nova entrega</button>
+<button class="cartfab" id="ucarteira" type="button" hidden aria-label="Minha carteira">💼</button>
+<div class="cartpanel" id="carteira" hidden></div>
 <div id="sheetRoot"></div>
 <div class="toast" id="toast" hidden></div>
 <input type="file" id="file" accept="image/*" hidden>
@@ -410,7 +435,7 @@ input.err{border-color:var(--bad)}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="comum.js?v=20261207a"></script>
+<script src="comum.js?v=20261207b"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -1009,6 +1034,54 @@ document.addEventListener('click',async ev=>{
   if(await confirmar(`<div class="comfaixa">🚚 Esta entrega está com <b>${esc(carr(e))}</b> para fazer.</div><p style="margin:0">Abrir ${tipo} mesmo assim? Combine com ${esc(carr(e))} para não irem os dois.</p>`,'Abrir mesmo assim'))
     window.open(h,'_blank','noopener')},true);
 
+/* ---------- 💼 Carteira do freteiro: anota cada frete recebido (valor + Pix/dinheiro/na nota) e mostra o total do dia ----------
+   coleção carteira {uid,porEmail,por,dia,valor,forma,obs,em}; cada um vê só a própria (regras). Painel flutuante, não tranca o mural. */
+const FORMAS_CART={pix:['📲','Pix'],dinheiro:['💵','Dinheiro'],nota:['🧾','Na nota']};
+let cartDia=null,cartLista=[],pararCart=null;
+function fecharCarteira(){pararCart&&pararCart();pararCart=null;const c=$('#carteira');if(c){c.hidden=true;c.innerHTML=''}$('#ucarteira')?.classList.remove('on')}
+function ouvirCarteira(){pararCart&&pararCart();cartLista=[];renderCartLista();
+  pararCart=db.collection('carteira').where('uid','==',me.uid).where('dia','==',cartDia).onSnapshot(s=>{contarSnap(s);
+    cartLista=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.em||0)-(a.em||0));renderCartLista()},
+    er=>{$('#cplista').innerHTML=`<div class="muted">${er?.code==='permission-denied'?'Falta o Bruno publicar as regras novas do Firebase.':'Não consegui carregar. Confira a internet.'}</div>`})}
+function renderCartLista(){const el=$('#cplista');if(!el)return;
+  const tot=k=>cartLista.filter(x=>!k||x.forma===k).reduce((a,x)=>a+(+x.valor||0),0);
+  $('#cptot').innerHTML=`<div class="cpt big"><span>Total ${esc(nomeDia(cartDia).toLowerCase())}</span><b>${real(tot())}</b><small>${cartLista.length} frete${cartLista.length===1?'':'s'}</small></div>`+
+    Object.entries(FORMAS_CART).map(([k,[ic,n]])=>`<div class="cpt f-${k}"><span>${ic} ${n}</span><b>${real(tot(k))}</b></div>`).join('');
+  el.innerHTML=cartLista.length?cartLista.map(x=>{const [ic,n]=FORMAS_CART[x.forma]||['','?'];
+    return `<div class="cpitem f-${esc(x.forma)}"><span class="cpic">${ic}</span><div style="flex:1;min-width:0"><b>${real(x.valor)}</b> · ${n}${x.obs?`<div class="muted">${esc(x.obs)}</div>`:''}</div>
+      <small class="muted">${new Date(x.em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small><button type="button" class="cpdel" data-cdel="${esc(x.id)}" aria-label="Apagar este">×</button></div>`}).join('')
+    :'<div class="muted" style="text-align:center;padding:8px">Nada anotado neste dia.</div>'}
+function abrirCarteira(){
+  const c=$('#carteira');if(!c.hidden){fecharCarteira();return}
+  cartDia=hoje();$('#ucarteira').classList.add('on');c.hidden=false;
+  c.innerHTML=`<div class="cphead"><b>💼 Minha carteira</b><button type="button" class="cpx" data-cx aria-label="Fechar">×</button></div>
+    <div class="cpdia"><button type="button" data-cd="-1" aria-label="Dia anterior">‹</button><span id="cpdia"></span><button type="button" data-cd="1" aria-label="Dia seguinte">›</button></div>
+    <div class="cpval"><button type="button" data-cv="-10">−10</button><label class="cpvalbox">R$ <input id="cpv" type="text" inputmode="numeric" maxlength="5" value="70" aria-label="Valor do frete"></label><button type="button" data-cv="10">+10</button></div>
+    <div class="chips cpchips">${[50,70,80,90,100,120,150].map(v=>`<button type="button" class="chip" data-cq="${v}">${v}</button>`).join('')}</div>
+    <input type="text" id="cpobs" maxlength="60" autocomplete="off" placeholder="Cliente ou anotação (opcional)">
+    <div class="cpformas">${Object.entries(FORMAS_CART).map(([k,[ic,n]])=>`<button type="button" class="cpf f-${k}" data-cf="${k}"><span>${ic}</span>${n}</button>`).join('')}</div>
+    <div class="cptot" id="cptot"></div><div class="cplista" id="cplista"></div>`;
+  const dia=()=>{$('#cpdia').textContent=nomeDia(cartDia)};dia();ouvirCarteira();
+  const val=()=>Math.max(0,Math.min(9999,parseInt(soDig($('#cpv').value))||0));
+  c.onclick=async ev=>{
+    if(ev.target.closest('[data-cx]'))return fecharCarteira();
+    const d=ev.target.closest('[data-cd]');if(d){cartDia=addDays(cartDia,+d.dataset.cd);dia();ouvirCarteira();return}
+    const v=ev.target.closest('[data-cv]');if(v){$('#cpv').value=Math.max(0,val()+ +v.dataset.cv);return}
+    const q=ev.target.closest('[data-cq]');if(q){$('#cpv').value=q.dataset.cq;return}
+    const del=ev.target.closest('[data-cdel]');if(del){const x=cartLista.find(y=>y.id===del.dataset.cdel);
+      if(x&&confirm(`Apagar ${real(x.valor)} (${FORMAS_CART[x.forma]?.[1]||''}) da carteira?`))db.collection('carteira').doc(x.id).delete().then(()=>{contarGravacao(1);toast('Apagado')}).catch(()=>toast('Não consegui apagar.'));return}
+    const f=ev.target.closest('[data-cf]');if(!f)return;
+    const valor=val();if(!valor){toast('Coloque o valor do frete.');$('#cpv').focus();return}
+    const obs=$('#cpobs').value.trim();f.disabled=true;
+    try{await db.collection('carteira').doc('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({uid:me.uid,porEmail:me.email,por:me.nome,dia:cartDia,valor,forma:f.dataset.cf,obs,em:Date.now()});
+      contarGravacao(1);toast(`${real(valor)} no ${FORMAS_CART[f.dataset.cf][1]} anotado`);$('#cpv').value=70;$('#cpobs').value=''}
+    catch(er){toast(er?.code==='permission-denied'?'Sem permissão. O Bruno precisa publicar as regras novas.':'Não consegui anotar. Confira a internet.')}
+    f.disabled=false};
+  $('#cpv').addEventListener('input',e=>{e.target.value=soDig(e.target.value).slice(0,4)});
+  $('#cpv').addEventListener('focus',e=>e.target.select());
+}
+$('#ucarteira').addEventListener('click',abrirCarteira);
+
 /* ---------- 🗑️ Lixeira: a entrega sai do mural, fica guardada com quem excluiu e o motivo; no mês seguinte some de vez ---------- */
 const MOTIVOS_LIXO=['Lançada em dobro','Lançada errada','Cliente desistiu','Cliente vai retirar na loja'];
 function botaoLixo(){const b=$('#ulixo');if(b)b.textContent=lixo.length?`🗑️ Lixeira (${lixo.length})`:'🗑️ Lixeira'}
@@ -1392,7 +1465,7 @@ $('#gentrar').addEventListener('click',()=>entrarComGoogle().catch(e=>toast(e&&e
 $('#lsair').addEventListener('click',()=>auth.signOut());
 $('#usair').addEventListener('click',()=>auth.signOut());
 let pararUso=null;
-function desligar(){lixo=[];pararUso&&pararUso();pararUso=null;pararAlerta&&pararAlerta();pararAlerta=null;ALERTA={};$('#avuso').hidden=true;pararEntregas&&pararEntregas();pararNotas&&pararNotas();pararEntregas=pararNotas=null;notasDe=null;entregas=[];antigas=[];notasJ=[];loaded=false;me=null;fechar()}
+function desligar(){lixo=[];fecharCarteira();$('#ucarteira').hidden=true;pararUso&&pararUso();pararUso=null;pararAlerta&&pararAlerta();pararAlerta=null;ALERTA={};$('#avuso').hidden=true;pararEntregas&&pararEntregas();pararNotas&&pararNotas();pararEntregas=pararNotas=null;notasDe=null;entregas=[];antigas=[];notasJ=[];loaded=false;me=null;fechar()}
 auth.onAuthStateChanged(async u=>{
   desligar();
   if(!u){telaLogin('Entre com a sua conta Google para ver o mural.');return}
@@ -1407,7 +1480,7 @@ auth.onAuthStateChanged(async u=>{
   try{const mg=await db.collection('config').doc('mensagem').get();MSG=mensagemDe(mg.exists?mg.data():null)}catch{}
   try{const ge=await db.collection('config').doc('geral').get();GERAL=geralDe(ge.exists?ge.data():null)}catch{}
   if(!me.admin)P=permsComPadrao(perfil.perms,me.nome,GERAL.carregadores);
-  $('#unormas').hidden=!P.verNormas;
+  $('#unormas').hidden=!P.verNormas;$('#ucarteira').hidden=!P.carteira;
   $('#uconsultar').hidden=!podeConsultar();$('#ualerta').hidden=!me.admin;$('#ulixo').hidden=!(P.lixeira||P.apagar);
   pararAlerta=db.collection('config').doc('alerta').onSnapshot(d=>{ALERTA=d.exists?d.data():{};botaoAlerta()},()=>{});
   try{const mo=await db.collection('config').doc('motivos').get();const l=mo.exists&&mo.data().lista;MOTIVOS=Array.isArray(l)&&l.length?l:[...MOTIVOS_BASE]}catch{}

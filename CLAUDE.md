@@ -43,6 +43,11 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
 - Freteiro trocando entrega de outro (05/12): escolher "Quem carregou" numa entrega que já está com outro nome pergunta antes
   ("Esta entrega já está com Bruno para fazer. Trocar para Tiago?"); e um freteiro (nome em "Quem carrega") tocando em WhatsApp
   ou Maps/Waze de entrega que está com OUTRO freteiro vê o mesmo aviso antes de abrir (`confirmar()`, ouvinte de clique em links).
+- 💼 CARTEIRA DO FRETEIRO (07/12): botão redondo amarelo fixo no canto de baixo à esquerda (#ucarteira), só para quem tem a perm
+  `carteira` (padrão = nome em "Quem carrega"; admin sempre). Abre painel FLUTUANTE (#carteira, não tranca o mural): dia com ‹ ›,
+  valor (padrão R$ 70, −10/+10, atalhos 50…150, toca para editar), anotação opcional e 3 botões que já gravam: 📲 Pix, 💵 Dinheiro,
+  🧾 Na nota. Mostra total do dia + total por forma + lista com × para apagar. Coleção `carteira` {uid,porEmail,por,dia,valor,
+  forma,obs,em}; regras: cada um lê/cria/apaga só a própria (admin lê todas). Ouve só com o painel aberto.
 - Botão 🔎 Consultar = permissão `consultar` (antes: só quem está em "Quem carrega").
 - PERMISSÕES DE TELA (06/12, `PERMS` + `PERMS_GRUPOS` + `PERMS_PADRAO` no comum.js; painel mostra em 4 grupos com explicação):
   prioridade, mudarDia (anterior/seguinte; padrão = marcar), postit, verTelefone, verWhats, verEndereco (sem = só o bairro),
