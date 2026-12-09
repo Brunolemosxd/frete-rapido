@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lojas · Mural de Fretes</title>
+<link rel="icon" href="../mf-32.png">
+<script>try{const t=localStorage.getItem('freterapido_tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<style>
+:root{--bg:#f4f6f8;--surface:#fff;--fg:#17212b;--muted:#5b6b7b;--line:#dde3ea;--accent:#1f5fae;--ok:#2f855a;--bad:#c53030;--pend:#b7791f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1720;--surface:#17212b;--fg:#e8eef4;--muted:#9fb0c0;--line:#2a3846;--accent:#6aa7ff;--ok:#5fcf8f;--bad:#f07171;--pend:#f0b450}}
+:root[data-theme="dark"]{--bg:#0f1720;--surface:#17212b;--fg:#e8eef4;--muted:#9fb0c0;--line:#2a3846;--accent:#6aa7ff;--ok:#5fcf8f;--bad:#f07171;--pend:#f0b450}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:18px 16px 60px;display:grid;gap:12px}
+h1{margin:0;font-size:24px}.muted{color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{flex:1}
+.btn{border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}.btn.bad{color:var(--bad);border-color:var(--bad);background:transparent}
+.pill{border-radius:99px;padding:3px 10px;font-size:13px;font-weight:800}
+.p-teste{background:#fff3c4;color:#5c4400}.p-pago{background:#d9f2e3;color:#1c4532}.p-venc{background:#fbe7e7;color:#8b1c1c}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px}.kpi b{display:block;font-size:24px}
+input{font:inherit;padding:9px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);width:100%}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:9}
+</style>
+</head>
+<body>
+<main>
+  <div class="row"><h1>🏪 Lojas do Mural de Fretes</h1><span class="sp"></span><button class="btn" data-tema></button><button class="btn" id="sair">Sair</button></div>
+  <p class="muted" style="margin:0">Só você vê esta página. Aqui ficam todas as lojas que se cadastraram, o teste grátis e as assinaturas.
+    Quando uma loja pagar (Pix ou pela Play Store), toque em <b>+1 mês</b> ou <b>+1 ano</b>.</p>
+  <div id="msg" class="card" hidden></div>
+  <div class="kpis" id="kpis"></div>
+  <input type="search" id="busca" placeholder="Procurar loja, cidade ou Gmail do dono">
+  <div id="lista" style="display:grid;gap:10px"></div>
+</main>
+<div id="toast" hidden></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="comum.js?v=lojas1"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2800)}
+const dt=ms=>ms?new Date(ms).toLocaleDateString('pt-BR'):'—';
+let lojas=[],parar=null;
+function render(){
+  const q=semAcento($('#busca').value);
+  const l=lojas.map(x=>({...x,s:situacaoLoja(x)})).filter(x=>!q||semAcento([x.nome,x.cidade,x.dono].join(' ')).includes(q))
+    .sort((a,b)=>msDe(b.criadaEm)-msDe(a.criadaEm));
+  const n=k=>lojas.map(situacaoLoja).filter(k).length;
+  $('#kpis').innerHTML=`<div class="kpi">Lojas<b>${lojas.length}</b></div><div class="kpi">Em teste<b>${n(s=>s.teste)}</b></div><div class="kpi">Pagando<b>${n(s=>s.pago)}</b></div><div class="kpi">Vencidas<b>${n(s=>!s.ativa)}</b></div>`;
+  $('#lista').innerHTML=l.length?l.map(x=>`<div class="card"><div class="row"><b style="font-size:18px">${esc(x.nome)}</b><span class="muted">${esc(x.cidade||'')}</span><span class="sp"></span>
+      ${x.s.pago?`<span class="pill p-pago">Pago até ${dt(x.s.ate)}</span>`:x.s.teste?`<span class="pill p-teste">Teste: ${x.s.dias} dia${x.s.dias===1?'':'s'}</span>`:`<span class="pill p-venc">Vencida desde ${dt(x.s.ate)}</span>`}</div>
+    <div class="muted">Dono: ${esc(x.donoNome||'')} · ${esc(x.dono)} · criada em ${dt(msDe(x.criadaEm))}</div>
+    <div class="row"><button class="btn pri" data-mais="31" data-id="${esc(x.id)}">+1 mês</button><button class="btn pri" data-mais="365" data-id="${esc(x.id)}">+1 ano</button>
+      <span class="sp"></span>${x.pagoAte?`<button class="btn bad" data-tirar="${esc(x.id)}">Tirar assinatura</button>`:''}</div></div>`).join('')
+    :'<div class="card muted">Nenhuma loja ainda.</div>';
+}
+$('#busca').addEventListener('input',render);
+$('#lista').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-mais]');const t=e.target.closest('[data-tirar]');
+  if(b){const x=lojas.find(y=>y.id===b.dataset.id);if(!x)return;const base=Math.max(Date.now(),msDe(x.pagoAte));
+    const ate=new Date(base+ +b.dataset.mais*864e5);
+    if(!confirm(`Liberar "${x.nome}" até ${ate.toLocaleDateString('pt-BR')}?`))return;
+    try{await db.collection('lojas').doc(x.id).update({pagoAte:firebase.firestore.Timestamp?firebase.firestore.Timestamp.fromDate(ate):ate.getTime(),plano:+b.dataset.mais>40?'anual':'mensal'});toast('Liberada até '+ate.toLocaleDateString('pt-BR'))}catch(er){toast('Não consegui salvar.')}}
+  if(t){const x=lojas.find(y=>y.id===t.dataset.tirar);if(!x||!confirm(`Tirar a assinatura de "${x.nome}"? Ela volta a valer só o teste grátis (se ainda tiver dias).`))return;
+    try{await db.collection('lojas').doc(x.id).update({pagoAte:null,plano:'teste'});toast('Assinatura tirada')}catch(er){toast('Não consegui salvar.')}}
+});
+$('#sair').addEventListener('click',()=>auth.signOut());
+auth.onAuthStateChanged(u=>{parar&&parar();parar=null;lojas=[];render();
+  const m=$('#msg');
+  if(!FIREBASE_PRONTO){m.hidden=false;m.textContent='Falta pôr os dados do projeto Firebase novo no lojas/comum.js.';return}
+  if(!u){m.hidden=false;m.innerHTML='<button class="btn pri" id="ent">Entrar com Google</button>';$('#ent').onclick=()=>entrarComGoogle().catch(()=>toast('Não consegui entrar.'));return}
+  if(!ehSuperadmin(u)){m.hidden=false;m.textContent='Esta página é só do dono do Mural de Fretes.';return}
+  m.hidden=true;
+  parar=db.collection('lojas').onSnapshot(s=>{lojas=s.docs.map(d=>({id:d.id,...d.data()}));render()},()=>{m.hidden=false;m.textContent='Não consegui carregar as lojas. Confira se as regras foram publicadas.'});
+});
+})();
+</script>
+</body>
+</html>

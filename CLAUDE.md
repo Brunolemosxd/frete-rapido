@@ -211,6 +211,15 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   Falta: assetlinks.json na raiz do domínio (= repo do OrçaOn) ou domínio próprio; conta de teste para o revisor.
   Bruno quer "1 mês grátis e depois pago": exige assinatura no Play + conferência do pagamento + versão para várias lojas
   (projeto Firebase separado, sem tocar no mural da loja). Não começado: esperando o Bruno decidir.
+- VERSÃO PARA VENDER (09/12, pasta `lojas/`, ver `lojas/LEIA-ME.md`): app separado do mural da loja do Bruno (que NÃO muda), para
+  outras lojas, com projeto Firebase NOVO (dados ainda 'COLOCAR' em `lojas/comum.js` → até o Bruno criar, a página diz "sendo preparado").
+  Decisões do Bruno: a loja dele continua no mural atual; cada loja se cadastra sozinha ("Criar minha loja") e o dono é o administrador;
+  preço R$ 49,90/mês ou R$ 499/ano com 30 dias grátis (bloqueio pelas regras: criadaEm + 30 dias ou pagoAte). `lojas/admin.html` = só o
+  Bruno: lista as lojas e libera +1 mês/+1 ano. `lojas/comum.js` é cópia adaptada (col() = lojas/{LOJA}/coleção, carregarPerfil via
+  membros/{gmail}, criarLoja, situacaoLoja); `lojas/index.html` e `lojas/painel.html` são cópias adaptadas (sem Telegram/Agenda/domingo/
+  Colombo; normas editáveis). Teste: `node lojas/_teste/testar-lojas.js`. ATENÇÃO: mudança no mural do Bruno NÃO vai sozinha para
+  `lojas/` (são cópias); se for útil para as lojas, repetir lá. Falta: cobrança automática pela Play Store (Cloud Functions) e apontar
+  o app da Play (`_playstore/`) para `lojas/` quando for vender.
 - Câmera DENTRO do mural (18/11, Moto G35 "bugava" ao tirar foto: abrir o app da câmera fazia o Chrome ser fechado e a página
   recarregar): `obterFoto(max,q)` abre tela preta com a câmera (getUserMedia, câmera de trás), botão amarelo redondo tira a foto,
   "🖼️ Galeria" escolhe uma pronta (input #file SEM capture), "✕ Cancelar". Usada no formulário (#fbtn, +Outra foto) e na pasta

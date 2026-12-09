@@ -1,0 +1,104 @@
+rules_version = '2';
+// Regras do projeto Firebase NOVO das lojas (Mural de Fretes para vender). NÃO é o projeto da loja do Bruno (frete-rapido-5516e).
+// Publicar em: Firebase (projeto das lojas) → Firestore Database → Regras → colar tudo → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null && request.auth.token.email_verified == true; }
+    function email() { return request.auth.token.email.lower(); }
+    function superadmin() { return logado() && email() == 'brunolemosxd@gmail.com'; }
+    function loja(l) { return get(/databases/$(database)/documents/lojas/$(l)).data; }
+    function dono(l) { return logado() && loja(l).dono == email(); }
+    // teste grátis de 30 dias desde a criação; depois, só até pagoAte (o Bruno libera em lojas/admin.html)
+    function ativa(l) {
+      let d = loja(l);
+      return request.time < d.criadaEm + duration.value(30, 'd')
+        || (d.pagoAte != null && request.time < d.pagoAte);
+    }
+    function perfil(l) { return /databases/$(database)/documents/lojas/$(l)/usuarios/$(email()); }
+    function membro(l) { return dono(l) || (logado() && exists(perfil(l)) && get(perfil(l)).data.ativo == true); }
+    function pode(l, p) { return dono(l) || (membro(l) && get(perfil(l)).data.perms.get(p, false) == true); }
+    function podeOu(l, p, q) { return dono(l) || (membro(l) && get(perfil(l)).data.perms.get(p, get(perfil(l)).data.perms.get(q, false)) == true); }
+    function mudou() { return request.resource.data.diff(resource.data).affectedKeys(); }
+    // pode usar a loja agora: é da equipe e a loja está em dia
+    function usa(l) { return membro(l) && ativa(l); }
+
+    // Gmail → loja (cada Gmail em uma loja só)
+    match /membros/{em} {
+      allow read: if superadmin() || (logado() && em == email())
+        || (logado() && resource == null) || (resource != null && dono(resource.data.lojaId));
+      // o próprio dono ao criar a loja (junto com a loja, no mesmo envio)
+      allow create: if logado() && (
+          (em == email() && request.resource.data.dono == true
+            && getAfter(/databases/$(database)/documents/lojas/$(request.resource.data.lojaId)).data.dono == email())
+          || (request.resource.data.keys().hasOnly(['lojaId', 'em']) && dono(request.resource.data.lojaId)));
+      allow update: if logado() && dono(resource.data.lojaId) && request.resource.data.lojaId == resource.data.lojaId;
+      allow delete: if superadmin() || (logado() && dono(resource.data.lojaId) && em != email());
+    }
+
+    match /lojas/{l} {
+      allow read: if superadmin() || membro(l);
+      // criar loja: quem cria é o dono, começa no teste (sem pagoAte) e só uma loja por Gmail
+      allow create: if logado() && request.resource.data.dono == email()
+        && request.resource.data.criadaEm == request.time
+        && request.resource.data.pagoAte == null && request.resource.data.plano == 'teste'
+        && request.resource.data.keys().hasOnly(['nome', 'cidade', 'dono', 'donoNome', 'criadaEm', 'pagoAte', 'plano'])
+        && !exists(/databases/$(database)/documents/membros/$(email()));
+      // o dono muda só nome e cidade; o Bruno muda a assinatura
+      allow update: if (dono(l) && mudou().hasOnly(['nome', 'cidade', 'donoNome']))
+        || (superadmin() && mudou().hasOnly(['pagoAte', 'plano']));
+      allow delete: if superadmin();
+
+      match /usuarios/{id} {
+        allow read: if dono(l) || (logado() && id == email()) || superadmin();
+        allow write: if dono(l);
+      }
+      match /privado/{id} {
+        allow read, write: if dono(l);
+      }
+      match /historico/{id} {
+        allow read: if dono(l);
+        allow create: if usa(l) && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['entregaId', 'cliente', 'dia', 'acao', 'mudancas', 'por', 'porEmail', 'uid', 'em']);
+      }
+      match /config/{id} {
+        allow read: if membro(l);
+        allow write: if dono(l);
+      }
+      match /entregas/{id} {
+        allow read: if usa(l);
+        allow create: if usa(l) && pode(l, 'lancar') && request.resource.data.criadoPorUid == request.auth.uid;
+        allow update: if usa(l) && (pode(l, 'editarTodas')
+          || (pode(l, 'lancar') && resource.data.criadoPorUid == request.auth.uid && request.resource.data.criadoPorUid == request.auth.uid)
+          || (pode(l, 'marcar') && mudou().hasOnly(['status', 'obs', 'data', 'postits', 'carregadoPor', 'carregadoEm', 'atualizadoEm']))
+          || (podeOu(l, 'lixeira', 'lancar') && mudou().hasOnly(['lixeira', 'atualizadoEm']))
+          || mudou().hasOnly(['postits', 'atualizadoEm'])
+          || (dono(l) && mudou().hasOnly(['acertadoEm', 'acertoPix'])));
+        allow delete: if usa(l) && pode(l, 'apagar');
+      }
+      match /fotos/{id} {
+        allow read: if usa(l);
+        allow create, update: if usa(l) && (pode(l, 'lancar') || pode(l, 'editarTodas'));
+        allow delete: if usa(l) && (pode(l, 'apagar') || pode(l, 'editarTodas'));
+      }
+      match /uso/{dia} {
+        allow read: if dono(l);
+        allow create, update: if membro(l) && request.resource.data.keys().hasOnly(['leituras', 'gravacoes', 'atualizadoEm']);
+      }
+      match /carteira/{id} {
+        allow read: if usa(l) && resource.data.uid == request.auth.uid || dono(l);
+        allow create: if usa(l) && request.resource.data.uid == request.auth.uid
+          && request.resource.data.keys().hasOnly(['uid', 'porEmail', 'por', 'dia', 'valor', 'forma', 'obs', 'em'])
+          && request.resource.data.valor is number && request.resource.data.forma in ['pix', 'dinheiro', 'nota'];
+        allow delete: if membro(l) && (resource.data.uid == request.auth.uid || dono(l));
+      }
+      match /notasjuntas/{id} {
+        allow read: if usa(l);
+        allow create: if usa(l) && pode(l, 'pasta') && request.resource.data.porUid == request.auth.uid;
+        allow update: if usa(l) && ((pode(l, 'pasta') && mudou().hasOnly(['texto', 'fotos', 'fotoData', 'arquivada', 'arquivadaEm', 'arquivadaPor']))
+          || (pode(l, 'marcar') && mudou().hasOnly(['arquivada', 'arquivadaEm', 'arquivadaPor'])));
+        allow delete: if usa(l) && (pode(l, 'pasta') || pode(l, 'apagar'));
+      }
+    }
+  }
+}
