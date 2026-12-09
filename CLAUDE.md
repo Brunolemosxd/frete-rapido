@@ -209,8 +209,7 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   `privacidade.html` e `excluir-conta.html` (contato brunolemosxd@gmail.com, empresa FRETE LEMOS, D-U-N-S 820409025).
   Chave de UPLOAD (`mural-upload.jks`, alias `upload`) NÃO está no repo: foi entregue ao Bruno para guardar.
   Falta: assetlinks.json na raiz do domínio (= repo do OrçaOn) ou domínio próprio; conta de teste para o revisor.
-  Bruno quer "1 mês grátis e depois pago": exige assinatura no Play + conferência do pagamento + versão para várias lojas
-  (projeto Firebase separado, sem tocar no mural da loja). Não começado: esperando o Bruno decidir.
+  "1 mês grátis e depois pago": feito na versão para vender (`lojas/`, item abaixo); cobrança automática pela Play ainda falta.
 - VERSÃO PARA VENDER (09/12, pasta `lojas/`, ver `lojas/LEIA-ME.md`): app separado do mural da loja do Bruno (que NÃO muda), para
   outras lojas, com projeto Firebase NOVO (dados ainda 'COLOCAR' em `lojas/comum.js` → até o Bruno criar, a página diz "sendo preparado").
   Decisões do Bruno: a loja dele continua no mural atual; cada loja se cadastra sozinha ("Criar minha loja") e o dono é o administrador;
