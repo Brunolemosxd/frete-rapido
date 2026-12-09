@@ -144,7 +144,12 @@ select{font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1
 .avtg details{font-size:14px}
 .avtg a.btn{text-decoration:none}
 .sgrupo{margin:10px 2px 0;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.ajtxt{font-size:16px;line-height:1.5}.ajtxt p{margin:0}.ajtxt ol,.ajtxt ul{margin:0;padding-left:22px;display:grid;gap:6px}
+.ajtxt{font-size:16px;line-height:1.5}.ajtxt p{margin:0}.ajtxt ul{margin:0;padding-left:22px;display:grid;gap:6px}
+.ajfig{margin:0}.ajfig img{display:block;width:100%;max-width:420px;margin:0 auto;border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.ajnum{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:aj}
+.ajnum li{counter-increment:aj;display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:start}
+.ajnum li::before{content:counter(aj);width:26px;height:26px;border-radius:50%;background:#f4c430;color:#000;border:2px solid #e0262b;font-weight:900;font-size:14px;display:grid;place-items:center}
+.ajex{display:grid;gap:2px;background:#e9f7ee;color:#14432a;border:1px solid #9fd8b3;border-radius:12px;padding:10px 12px;font-size:15px}
 .bemvindo{display:grid;gap:8px;border:2px solid #f4c430;background:#fff8dc;color:#4a3800}
 details.sec{background:var(--surface);border-radius:14px;box-shadow:var(--shadow)}
 details.sec>summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
@@ -188,6 +193,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
       <div class="row"><button type="button" class="btn pri" id="bvabrir">❓ Ver o passo a passo</button><span class="sp"></span><button type="button" class="btn" id="bvfechar">Já sei usar</button></div></div>
     <div class="row"><h2>Pessoas</h2><span class="sp"></span><button type="button" class="btn pri" id="novaP">+ Cadastrar pessoa</button></div>
     <p class="muted" style="margin:0">Só entra no mural quem estiver aqui com o acesso liberado. Cada pessoa entra com o Gmail dela.</p>
+    <div class="ajex"><b>💡 Exemplo</b><span>Toque em <i>+ Cadastrar pessoa</i>, escreva o Gmail <i>joana.vendas@gmail.com</i>, o nome <i>Joana</i>, escolha <i>Vendedor</i> e toque em Salvar. A Joana entra no mural pelo celular com esse Gmail.</span></div>
     <details class="card fncard" id="fncard"><summary><b>🧑‍💼 Funções e permissões</b><span class="muted">Crie e edite as funções (Gerente, Vendedor, Entregador…) e o que cada uma pode fazer</span></summary>
       <p class="muted" style="margin:0">Cada função é um modelo de permissões. Ao cadastrar uma pessoa você escolhe a função e as permissões são marcadas sozinhas
         (dá para ajustar uma por uma na pessoa). Ao mudar uma função, você pode aplicar a mudança a todo mundo que tem aquela função.</p>
@@ -274,6 +280,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
     <h3 class="sgrupo">🚚 Mural</h3>
     <details class="sec" data-sec="msg"><summary><span class="sico">💬</span><span class="stit"><b>Mensagem do WhatsApp</b><small>Texto que vai para o cliente e chaves Pix</small></span></summary>
     <div class="sbody">
+      <div class="ajex"><b>💡 Exemplo</b><span>Coloque a chave Pix da loja, por exemplo <i>(51) 99999-0000</i>, e toque em Salvar. A mensagem para o cliente já vem pronta.</span></div>
       <p class="muted" style="margin:0">Aparece já escrita quando alguém toca no botão verde. As palavras entre chaves são trocadas sozinhas:
         <b>{nome}</b> primeiro nome do cliente · <b>{cliente}</b> nome completo · <b>{apresentacao}</b> "Meu nome é João, freteiro da loja." ·
         <b>{loja}</b> · <b>{valor}</b> frete a cobrar · <b>{pix}</b> chave Pix · <b>{cobrar}</b> onde entra a parte de cobrança (some quando o frete já está pago).</p>
@@ -287,12 +294,14 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
     </div></details>
     <details class="sec" data-sec="normas"><summary><span class="sico">📜</span><span class="stit"><b>Normas da loja</b><small>Regras de entrega que todos veem no botão 📜 Normas do mural</small></span></summary>
     <div class="sbody">
+      <div class="ajex"><b>💡 Exemplo</b><span>Escreva <i># Entrega por escada</i> numa linha (vira título) e embaixo <i>Cobramos R$ 15 por andar.</i> Depois toque em Salvar normas.</span></div>
       <p class="muted" style="margin:0">Uma regra por linha. Para separar em blocos, comece a linha com <b>#</b> (ex.: <b># Entrega por escada</b>).</p>
       <textarea id="ntexto" rows="10" placeholder="# Entrega por escada&#10;Por escada cobramos R$ 20 por andar, por item, pago antes de subir.&#10;# Embalagens&#10;Não levamos embora as embalagens."></textarea>
       <div class="row"><span class="sp"></span><button type="button" class="btn pri" id="nsalvar">Salvar normas</button></div>
     </div></details>
     <details class="sec" data-sec="loja"><summary><span class="sico">🏪</span><span class="stit"><b>Loja e entregas</b><small>Nome da loja, condomínio, quem carrega e produtos</small></span></summary>
     <div class="sbody">
+      <div class="ajex"><b>💡 Exemplo</b><span>Nome: <i>Móveis Silva</i> · Condomínio: <i>100</i> · Quem carrega: <i>Tiago</i> e <i>Carlos</i> (escreva e toque em Adicionar) · Produtos: <i>Geladeira, Sofá</i>. Depois toque em Salvar.</span></div>
       <div class="field"><label for="gloja">Nome da loja (vai na mensagem do WhatsApp)</label><input type="text" id="gloja" maxlength="60" autocomplete="off"></div>
       <div class="field"><label for="gcond">Condomínio: valor mínimo do frete (R$)</label><input type="text" id="gcond" inputmode="numeric" maxlength="4" autocomplete="off" style="max-width:140px"></div>
       <div class="field"><span class="lbl">Quem carrega o caminhão</span><div class="chips" id="gcarr"></div>
@@ -303,6 +312,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
     </div></details>
     <details class="sec" data-sec="tabela"><summary><span class="sico">🗺️</span><span class="stit"><b>Tabela de fretes</b><small>Valor de cada bairro e lado da entrega</small></span></summary>
     <div class="sbody">
+      <div class="ajex"><b>💡 Exemplo</b><span>Toque em <i>+ Bairro</i>, escreva <i>Centro</i> e o valor <i>60</i>. Faça o mesmo para cada bairro e toque em Salvar tabela.</span></div>
       <p class="muted" style="margin:0">O vendedor escolhe o bairro e o valor vem daqui; ele só consegue ajustar de −50 a +50. Deixe o valor vazio para "a consultar".
         A flecha é o lado da entrega: <b style="color:#2b6fd6">←</b> Araçá a Terra de Areia, <b style="color:#8a96a3">↑</b> centro, <b style="color:#d63333">→</b> Guará a Tramandaí. Toque nela para trocar.</p>
       <div id="tlista" style="display:grid;gap:6px"></div>
@@ -310,6 +320,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
     </div></details>
     <details class="sec" data-sec="motivos"><summary><span class="sico">⚠</span><span class="stit"><b>Motivos de problema</b><small>Botões que aparecem ao marcar problema</small></span></summary>
     <div class="sbody">
+      <div class="ajex"><b>💡 Exemplo</b><span>Motivos que o freteiro escolhe quando não consegue entregar, por exemplo <i>Cliente não atendeu</i> ou <i>Endereço errado</i>.</span></div>
       <p class="muted" style="margin:0">Aparecem como botões quando alguém marca uma entrega com problema.</p>
       <div class="chips" id="mlista"></div>
       <div class="row"><input type="text" id="mnovo" maxlength="60" placeholder="Novo motivo" style="flex:1;min-width:0;width:auto"><button type="button" class="btn pri" id="madd">Cadastrar</button></div>
@@ -329,76 +340,38 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
   </section>
   <section id="t-ajuda" style="display:grid;gap:10px" hidden>
     <h2>❓ Como usar o Mural de Fretes</h2>
-    <p class="muted" style="margin:0">Passo a passo para o dono da loja. Toque em um assunto para abrir.</p>
-    <details class="sec" data-sec="aj-prim"><summary><span class="sico">🚀</span><span class="stit"><b>Primeiros passos</b><small>O que fazer no primeiro dia, na ordem</small></span></summary>
-      <div class="sbody ajtxt"><ol>
-<li>Abra <b>Ajustes → 🏪 Loja e entregas</b>: escreva o nome da loja, o valor do frete em condomínio e os nomes de <b>quem carrega</b> (os freteiros). Toque em Salvar.</li>
-<li>Abra <b>Ajustes → 🗺️ Tabela de fretes</b>: cadastre cada bairro que vocês atendem com o valor do frete. Toque em Salvar tabela.</li>
-<li>Abra <b>Ajustes → 💬 Mensagem do WhatsApp</b>: coloque a chave Pix da loja. A mensagem para o cliente já vem pronta (dá para mudar).</li>
-<li>Abra <b>Ajustes → 📜 Normas da loja</b>: escreva as regras de entrega (escada, devolução, montagem…). Todos veem no botão 📜 Normas do mural.</li>
-<li>Vá em <b>Pessoas</b> e cadastre a sua equipe (veja o passo abaixo).</li>
-<li>Mande para a equipe o endereço do mural e peça para cada um entrar com o próprio Gmail.</li>
-</ol></div></details>
-    <details class="sec" data-sec="aj-equipe"><summary><span class="sico">👥</span><span class="stit"><b>Cadastrar a equipe</b><small>Vendedores, gerente e freteiros</small></span></summary>
-      <div class="sbody ajtxt"><ol>
-<li>Na aba <b>Pessoas</b>, toque em <b>+ Cadastrar pessoa</b>.</li>
-<li>Escreva o <b>Gmail</b> da pessoa (o mesmo que ela usa no celular) e o nome.</li>
-<li>Escolha a <b>função</b>: Gerente, Vendedor, Entregador ou Estoquista. As permissões são marcadas sozinhas.</li>
-<li>Se quiser, ligue ou desligue permissões uma por uma (por exemplo, quem vê os valores ou quem pode apagar).</li>
-<li>Deixe <b>Acesso liberado</b> ligado e toque em Salvar.</li>
-</ol>
-<p><b>Freteiro:</b> o nome dele precisa estar também em <b>Ajustes → Loja e entregas → Quem carrega</b>. Assim ele aparece em "Quem carregou" e vê a 💼 carteira.</p>
-<p><b>Alguém saiu da loja?</b> Abra a pessoa e desligue o acesso. Ela não entra mais no mural.</p>
-<p><b>A pessoa não consegue entrar?</b> Confira se o Gmail está escrito certo, sem espaço. Cada Gmail só pode estar em uma loja.</p></div></details>
-    <details class="sec" data-sec="aj-funcoes"><summary><span class="sico">🧑‍💼</span><span class="stit"><b>Funções e permissões</b><small>Criar funções e escolher o que cada um pode fazer</small></span></summary>
-      <div class="sbody ajtxt"><p>Em <b>Pessoas → 🧑‍💼 Funções e permissões</b> você cria funções novas ou muda as que já existem.</p>
-<ol>
-<li>Toque na função para editar, ou em <b>+ Nova função</b>.</li>
-<li>Ligue o que essa função pode fazer: lançar entregas, editar as dos outros, marcar entregue, ver valores, mandar para a lixeira, ver telefone, endereço etc.</li>
-<li>Ao salvar, o painel pergunta se quer aplicar a mudança a todos que já têm essa função.</li>
-</ol>
-<p>Dica: o vendedor normalmente <b>lança</b> e <b>edita as próprias</b> entregas; o gerente pode <b>editar todas</b>; só você deve poder <b>apagar de vez</b>.</p></div></details>
-    <details class="sec" data-sec="aj-lancar"><summary><span class="sico">📝</span><span class="stit"><b>Lançar uma entrega (no mural)</b><small>O que o vendedor faz depois de vender</small></span></summary>
-      <div class="sbody ajtxt"><ol>
-<li>No mural, toque em <b>+ Nova entrega</b>.</li>
-<li><b>Nota e produtos:</b> tire a foto da nota (se quiser) e toque nos produtos que vão.</li>
-<li><b>Cliente:</b> nome e sobrenome, telefone com DDD, bairro (escolha da lista), rua, número e apartamento.</li>
-<li><b>Dia e turno:</b> escolha o dia e o turno. Marque <b>Prioridade</b> só se combinou com o freteiro.</li>
-<li><b>Frete:</b> o valor vem da tabela. Escolha como o cliente vai pagar (na entrega, Pix antes, na nota…).</li>
-<li>Toque em <b>Salvar</b>. A entrega aparece na hora no celular de todos.</li>
-</ol></div></details>
-    <details class="sec" data-sec="aj-dia"><summary><span class="sico">🚚</span><span class="stit"><b>No dia da entrega</b><small>Freteiro: carregar, entregar e marcar problema</small></span></summary>
-      <div class="sbody ajtxt"><ol>
-<li><b>Segure o dedo no cartão</b> da entrega para abrir o menu.</li>
-<li>Em <b>Quem carregou</b>, escolha o nome do freteiro que vai levar. A entrega sobe para "Minhas entregas" no celular dele.</li>
-<li>Os botões verdes abrem o <b>WhatsApp</b> do cliente já com a mensagem escrita; o 🗺️ abre o <b>Maps</b> com o endereço.</li>
-<li>Entregou? Toque em <b>✓ Entregue</b>. Não deu? Toque em <b>✕ Problema</b> e escolha o motivo.</li>
-<li>Mudou o dia? No mesmo menu tem <b>← Dia anterior</b> e <b>Dia seguinte →</b>.</li>
-</ol>
-<p><b>💼 Carteira:</b> o botão amarelo redondo no canto de baixo é do freteiro. Ele anota cada frete que recebeu (Pix, dinheiro ou na nota) e vê o total do dia.</p></div></details>
-    <details class="sec" data-sec="aj-acerto"><summary><span class="sico">💵</span><span class="stit"><b>Acerto e valores</b><small>Conferir quanto cada freteiro tem para repassar</small></span></summary>
-      <div class="sbody ajtxt"><ol>
-<li>Na aba <b>Acerto</b>, escolha o dia.</li>
-<li>Aparecem as entregas entregues, separadas por quem carregou, com o valor e como o cliente pagou.</li>
-<li>"<b>Para receber dele</b>" é o dinheiro que ficou com o freteiro. Se o cliente pagou no Pix na hora, toque em 💵 Dinheiro para trocar para 📲 Pix.</li>
-<li>Recebeu o dinheiro? Toque em <b>✓ Recebi R$ X</b>. Errou? Toque em Desfazer.</li>
-</ol>
-<p>Na aba <b>Valores</b> você vê o gráfico por dia e o total de cada pessoa. Entregas com problema ou na lixeira não contam.</p></div></details>
-    <details class="sec" data-sec="aj-lixo"><summary><span class="sico">🗑️</span><span class="stit"><b>Lixeira e histórico</b><small>Entrega apagada por engano e quem mudou o quê</small></span></summary>
-      <div class="sbody ajtxt"><p>Quem tem permissão manda a entrega para a <b>🗑️ Lixeira</b> com um motivo. No mural, o botão Lixeira mostra quem excluiu e por quê; dá para <b>↩ Tirar da lixeira</b>.</p>
-<p>No fim do mês, o que está na lixeira é apagado de vez sozinho.</p>
-<p>Na aba <b>Histórico</b> você vê cada mudança feita nas entregas: quem mudou, quando, e o que estava antes e depois.</p></div></details>
-    <details class="sec" data-sec="aj-plano"><summary><span class="sico">💳</span><span class="stit"><b>Teste grátis e assinatura</b><small>30 dias grátis e como continuar</small></span></summary>
-      <div class="sbody ajtxt"><p>A loja tem <b>30 dias grátis</b> a partir do cadastro. No alto do mural aparece quantos dias faltam (só para você, o dono).</p>
-<p>Para continuar depois do teste, toque em <b>Assinar</b> no aviso do mural e mande o e-mail. Planos: <b>R$ 49,90 por mês</b> ou <b>R$ 499 por ano</b>.</p>
-<p>Se o prazo acabar, nada é perdido: as entregas e a equipe ficam guardadas e voltam assim que a assinatura for liberada.</p></div></details>
-    <details class="sec" data-sec="aj-prob"><summary><span class="sico">🆘</span><span class="stit"><b>Problemas comuns</b><small>Quando algo não funciona</small></span></summary>
+    <p class="muted" style="margin:0">Siga na ordem. Toque em um assunto para abrir: os números na foto mostram onde tocar.</p>
+    <details class="sec" data-sec="aj-prim"><summary><span class="sico">🚀</span><span class="stit"><b>1. Conhecer o mural</b><small>Onde fica cada botão</small></span></summary>
+      <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/mural.jpg" alt="Tela: 1. Conhecer o mural" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span>Faixa amarela do <b>teste grátis</b>: quantos dias faltam. Toque em <b>Assinar</b> para continuar depois.</span></li><li><span><b>❓ Como usar</b>: abre esta ajuda.</span></li><li><span><b>Painel</b>: onde você arruma tudo (só você vê).</span></li><li><span><b>+ Nova entrega</b>: o vendedor lança a entrega aqui.</span></li><li><span><b>💼 Carteira</b>: o freteiro anota os fretes que recebeu.</span></li></ol></div></details>
+    <details class="sec" data-sec="aj-loja"><summary><span class="sico">🏪</span><span class="stit"><b>2. Dados da loja</b><small>Painel → Ajustes → Loja e entregas</small></span></summary>
+      <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/loja.jpg" alt="Tela: 2. Dados da loja" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span><b>Nome da loja</b>: vai na mensagem do WhatsApp para o cliente.</span></li><li><span><b>Condomínio</b>: valor mínimo do frete quando a entrega é em condomínio.</span></li><li><span><b>Quem carrega</b>: os nomes dos freteiros. Escreva o nome e toque em Adicionar.</span></li><li><span><b>Produtos</b>: os botões que aparecem na nova entrega (geladeira, sofá…).</span></li><li><span>Toque em <b>Salvar</b>.</span></li></ol><div class="ajex"><b>💡 Exemplo</b><span>Nome: <i>Móveis Silva</i> · Condomínio: <i>100</i> · Quem carrega: <i>Tiago</i> e <i>Carlos</i> · Produtos: <i>Geladeira, Sofá, Cama</i>.</span></div></div></details>
+    <details class="sec" data-sec="aj-tabela"><summary><span class="sico">🗺️</span><span class="stit"><b>3. Tabela de fretes</b><small>Painel → Ajustes → Tabela de fretes</small></span></summary>
+      <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/tabela.jpg" alt="Tela: 3. Tabela de fretes" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span>Cada linha é um bairro: escreva o <b>nome</b> e o <b>valor</b>. A flecha mostra o lado da cidade (toque para trocar).</span></li><li><span><b>+ Bairro</b> cria uma linha nova.</span></li><li><span>Toque em <b>Salvar tabela</b>.</span></li></ol><div class="ajex"><b>💡 Exemplo</b><span><i>Centro — R$ 60</i> · <i>Praia — R$ 80</i> · <i>Bairro Novo — R$ 70</i>. O vendedor só consegue lançar bairros que estão aqui.</span></div></div></details>
+    <details class="sec" data-sec="aj-msg"><summary><span class="sico">💬</span><span class="stit"><b>4. Pix e mensagem do WhatsApp</b><small>Painel → Ajustes → Mensagem do WhatsApp</small></span></summary>
+      <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/mensagem.jpg" alt="Tela: 4. Pix e mensagem do WhatsApp" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span><b>Chave Pix da loja</b>: vai na mensagem para o cliente pagar o frete.</span></li><li><span><b>Prévia</b>: mostra como o cliente vai ver. Pode mudar o texto se quiser.</span></li><li><span>Toque em <b>Salvar</b>.</span></li></ol><div class="ajex"><b>💡 Exemplo</b><span>Pix: <i>(51) 99999-0000</i>. O freteiro toca no botão verde e o WhatsApp do cliente abre com a mensagem pronta, já com o valor e o Pix.</span></div></div></details>
+    <details class="sec" data-sec="aj-normas"><summary><span class="sico">📜</span><span class="stit"><b>5. Normas da loja</b><small>Painel → Ajustes → Normas da loja</small></span></summary>
+      <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/normas.jpg" alt="Tela: 5. Normas da loja" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span>Escreva as regras de entrega. Linha que começa com <b>#</b> vira título.</span></li><li><span>Toque em <b>Salvar normas</b>. Todos veem no botão 📜 Normas do mural.</span></li></ol><div class="ajex"><b>💡 Exemplo</b><span><i># Entrega por escada</i> (título)<br><i>Cobramos R$ 15 por andar.</i><br><i># Embalagens</i><br><i>Não levamos as embalagens.</i></span></div></div></details>
+    <details class="sec" data-sec="aj-equipe"><summary><span class="sico">👥</span><span class="stit"><b>6. Cadastrar a equipe</b><small>Painel → Pessoas</small></span></summary>
+      <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/pessoas.jpg" alt="Tela: 6. Cadastrar a equipe" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span>Toque em <b>+ Cadastrar pessoa</b>.</span></li><li><span>Quem já está cadastrado aparece aqui. Toque em <b>Editar</b> para mudar.</span></li></ol><figure class="ajfig"><img src="ajuda/cadastro.jpg" alt="Tela: 6. Cadastrar a equipe" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span><b>Gmail</b> da pessoa (o mesmo do celular dela).</span></li><li><span><b>Nome</b> que aparece no mural.</span></li><li><span><b>Função</b>: Gerente, Vendedor, Entregador ou Estoquista. As permissões são marcadas sozinhas.</span></li></ol><figure class="ajfig"><img src="ajuda/cadastro2.jpg" alt="Tela: 6. Cadastrar a equipe" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 3"><li><span><b>Acesso liberado</b>: deixe marcado. Desmarque para bloquear quem saiu da loja.</span></li><li><span>Toque em <b>Salvar</b>. Pronto: a pessoa já pode entrar.</span></li></ol><div class="ajex"><b>💡 Exemplo</b><span>Gmail: <i>joana.vendas@gmail.com</i> · Nome: <i>Joana</i> · Função: <i>Vendedor</i>. A Joana abre o mural no celular, toca em Entrar com Google e já cai na sua loja.</span></div></div></details>
+    <details class="sec" data-sec="aj-funcoes"><summary><span class="sico">🧑‍💼</span><span class="stit"><b>7. Funções e permissões</b><small>Painel → Pessoas → Funções e permissões</small></span></summary>
+      <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/funcoes.jpg" alt="Tela: 7. Funções e permissões" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span>Toque numa função para ver e mudar o que ela pode fazer (✓ verde pode, ✕ vermelho não pode).</span></li><li><span><b>+ Nova função</b> cria uma do seu jeito.</span></li></ol><div class="ajex"><b>💡 Exemplo</b><span>Quer que vendedor <b>não veja o telefone</b> do cliente? Abra <i>Vendedor</i>, desligue "Ver o telefone do cliente" e salve. O painel pergunta se aplica para todos os vendedores: toque em Sim.</span></div></div></details>
+    <details class="sec" data-sec="aj-lancar"><summary><span class="sico">📝</span><span class="stit"><b>8. Lançar uma entrega</b><small>No mural → + Nova entrega</small></span></summary>
+      <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/form1.jpg" alt="Tela: 8. Lançar uma entrega" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span><b>Tirar foto</b> da nota (opcional).</span></li><li><span>Toque nos <b>produtos</b> que vão.</span></li></ol><figure class="ajfig"><img src="ajuda/form2.jpg" alt="Tela: 8. Lançar uma entrega" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 2"><li><span><b>Nome e sobrenome</b> como está na nota.</span></li><li><span><b>Telefone</b> com DDD.</span></li><li><span><b>Bairro</b>: comece a digitar e escolha da lista. O valor do frete vem sozinho.</span></li><li><span><b>Rua</b> (só o nome).</span></li><li><span><b>Número</b> da casa.</span></li></ol><figure class="ajfig"><img src="ajuda/form3.jpg" alt="Tela: 8. Lançar uma entrega" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 7"><li><span><b>Dia</b> e turno da entrega.</span></li><li><span><b>Como o frete é pago</b>: na entrega, Pix antes, na nota…</span></li><li><span>Toque em <b>Salvar</b>. Aparece na hora no celular de todos.</span></li></ol><div class="ajex"><b>💡 Exemplo</b><span>Cliente <i>Maria Pereira</i>, <i>(51) 99999-1111</i>, bairro <i>Centro</i>, <i>Rua das Flores, 120</i>, produto <i>Geladeira</i>, <i>Hoje</i>, <i>Cobrar na entrega</i>.</span></div></div></details>
+    <details class="sec" data-sec="aj-dia"><summary><span class="sico">🚚</span><span class="stit"><b>9. No dia da entrega</b><small>Segure o dedo no cartão da entrega</small></span></summary>
+      <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/cartao.jpg" alt="Tela: 9. No dia da entrega" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span>O cartão mostra cliente, endereço, botões do <b>WhatsApp</b> e <b>Maps</b>, produtos e quanto cobrar. <b>Segure o dedo</b> em cima para abrir o menu.</span></li></ol><figure class="ajfig"><img src="ajuda/menu.jpg" alt="Tela: 9. No dia da entrega" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span><b>Quem carregou</b>: o freteiro toca no nome dele.</span></li><li><span><b>✓ Entregue</b> quando entregou.</span></li><li><span><b>✕ Problema</b> se não deu (escolhe o motivo).</span></li><li><span><b>Dia anterior / Dia seguinte</b> para mudar o dia.</span></li></ol><div class="ajex"><b>💡 Exemplo</b><span>Atalho: arrastar o cartão para a <b>direita</b> marca Entregue; para a <b>esquerda</b> abre Problema.</span></div></div></details>
+    <details class="sec" data-sec="aj-carteira"><summary><span class="sico">💼</span><span class="stit"><b>10. Carteira do freteiro</b><small>Botão amarelo redondo no canto do mural</small></span></summary>
+      <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/carteira.jpg" alt="Tela: 10. Carteira do freteiro" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span>Escolha o valor (ou use −10 / +10) e toque em <b>Pix</b>, <b>Dinheiro</b> ou <b>Na nota</b>. Embaixo aparece o total do dia.</span></li></ol><div class="ajex"><b>💡 Exemplo</b><span>Recebeu R$ 80 em dinheiro: toque em <i>80</i> e depois em <i>💵 Dinheiro</i>. Fica anotado no celular dele.</span></div></div></details>
+    <details class="sec" data-sec="aj-acerto"><summary><span class="sico">💵</span><span class="stit"><b>11. Acerto do dia</b><small>Painel → Acerto</small></span></summary>
+      <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/acerto.jpg" alt="Tela: 11. Acerto do dia" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span>Escolha o <b>dia</b>.</span></li><li><span>Se o cliente pagou no Pix na hora, toque em <b>💵 Dinheiro</b> para virar <b>📲 Pix</b>.</span></li><li><span>Recebeu o dinheiro do freteiro? Toque em <b>✓ Recebi</b>.</span></li></ol><div class="ajex"><b>💡 Exemplo</b><span>O Tiago fez 3 entregas e cobrou R$ 70 em dinheiro: aparece "Para receber dele R$ 70". Ele te entrega, você toca em <i>Recebi R$ 70,00 de Tiago</i>.</span></div></div></details>
+    <details class="sec" data-sec="aj-mais"><summary><span class="sico">🆘</span><span class="stit"><b>Dúvidas e problemas</b><small>Lixeira, histórico, assinatura e ajuda</small></span></summary>
       <div class="sbody ajtxt"><ul>
+<li><b>Apagaram uma entrega?</b> No mural, botão <b>🗑️ Lixeira</b> → <b>↩ Tirar da lixeira</b>. No fim do mês a lixeira é esvaziada sozinha.</li>
+<li><b>Quem mudou o quê?</b> Painel → <b>Histórico</b>.</li>
+<li><b>Quanto entrou no mês?</b> Painel → <b>Valores</b>.</li>
+<li><b>Teste grátis:</b> 30 dias. Depois: <b>R$ 49,90 por mês</b> ou <b>R$ 499 por ano</b>. Se vencer, nada é perdido.</li>
 <li><b>A pessoa entra e volta para a tela de entrar:</b> confira o Gmail no cadastro e se o acesso está liberado.</li>
-<li><b>O mural abriu em branco ou desatualizado:</b> feche o navegador e abra de novo, ou puxe a tela para baixo para recarregar.</li>
-<li><b>O login com Google não abre:</b> toque de novo em Entrar com Google; se o navegador bloquear a janela, permita.</li>
-<li><b>Bairro não aparece no formulário:</b> cadastre o bairro em Ajustes → Tabela de fretes.</li>
-<li><b>Dúvida ou ajuda:</b> mande um e-mail para <a href="mailto:brunolemosxd@gmail.com">brunolemosxd@gmail.com</a>.</li>
+<li><b>Bairro não aparece:</b> cadastre em Ajustes → Tabela de fretes.</li>
+<li><b>Ajuda:</b> <a href="mailto:brunolemosxd@gmail.com">brunolemosxd@gmail.com</a></li>
 </ul></div></details>
   </section>
 </main>
