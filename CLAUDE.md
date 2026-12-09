@@ -203,6 +203,14 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   então aparece uma barrinha com o endereço no alto. Chave de assinatura NÃO está no repo (era temporária): se gerar APK novo com
   outra chave, a pessoa precisa desinstalar o antigo antes. Como gerar: SDK (platforms;android-34, build-tools;34.0.0) +
   `MF_KEYSTORE=... MF_KEYPASS=... gradle assembleRelease` em `_apk/`. Como o app só abre o site, mudanças no mural chegam sozinhas.
+- PLAY STORE (09/12, preparado, AINDA NÃO ENVIADO; Bruno espera aprovar o OrçaOn antes): pasta `_playstore/` (projeto Android TWA
+  separado do `_apk/`, pacote `br.com.fretelemos.muraldefretes`, targetSdk 36, AGP 8.11.1), AAB em `_playstore/pacote/`, imagens da
+  loja em `_playstore/imagens/`, guia completo com textos e respostas dos formulários em `_playstore/PLAYSTORE.md`. Páginas novas
+  `privacidade.html` e `excluir-conta.html` (contato brunolemosxd@gmail.com, empresa FRETE LEMOS, D-U-N-S 820409025).
+  Chave de UPLOAD (`mural-upload.jks`, alias `upload`) NÃO está no repo: foi entregue ao Bruno para guardar.
+  Falta: assetlinks.json na raiz do domínio (= repo do OrçaOn) ou domínio próprio; conta de teste para o revisor.
+  Bruno quer "1 mês grátis e depois pago": exige assinatura no Play + conferência do pagamento + versão para várias lojas
+  (projeto Firebase separado, sem tocar no mural da loja). Não começado: esperando o Bruno decidir.
 - Câmera DENTRO do mural (18/11, Moto G35 "bugava" ao tirar foto: abrir o app da câmera fazia o Chrome ser fechado e a página
   recarregar): `obterFoto(max,q)` abre tela preta com a câmera (getUserMedia, câmera de trás), botão amarelo redondo tira a foto,
   "🖼️ Galeria" escolhe uma pronta (input #file SEM capture), "✕ Cancelar". Usada no formulário (#fbtn, +Outra foto) e na pasta

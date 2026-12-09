@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+// Versão da Play Store do Mural de Fretes (Trusted Web Activity). A cada envio novo para a loja, aumente versionCode.
+android {
+    namespace 'br.com.fretelemos.muraldefretes'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'br.com.fretelemos.muraldefretes'
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('MF_KEYSTORE') ?: 'naoexiste.jks')
+            storePassword System.getenv('MF_KEYPASS') ?: ''
+            keyAlias 'upload'
+            keyPassword System.getenv('MF_KEYPASS') ?: ''
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
