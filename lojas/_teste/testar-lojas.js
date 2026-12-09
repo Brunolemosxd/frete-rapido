@@ -26,6 +26,10 @@ const OUT=process.argv[2]||require('os').tmpdir();fs.mkdirSync(OUT,{recursive:tr
  console.log('   membros joana:',JSON.stringify(await p.evaluate(()=>window.__store.membros['joana@gmail.com'])),'| usuario:',await p.evaluate(()=>!!window.__store['lojas/L1/usuarios']['joana@gmail.com']));
  await p.click('.tab[data-t="ajustes"]');await p.waitForTimeout(300);await p.click('details[data-sec="normas"]>summary');await p.fill('#ntexto','# Teste\nRegra 1');await p.click('#nsalvar');await p.waitForTimeout(300);
  console.log('   normas salvas:',JSON.stringify(await p.evaluate(()=>window.__store['lojas/L1/config'].normas.texto)),'| avisos escondidos:',await p.isHidden('details[data-sec="tg"]'));await fim(p,'l-painel');
+ // 5b) passo a passo (aba Como usar)
+ p=await abrir('dono','painel.html');console.log('ajuda → boas-vindas:',await p.isVisible('#bemvindo'));await fim(p,'l-ajuda-bv');
+ p=await abrir('dono','painel.html');await p.click('#bvabrir');console.log('   aba ajuda:',await p.isVisible('#t-ajuda'),'| blocos:',await p.locator('#t-ajuda details.sec').count(),'| 1º aberto:',await p.evaluate(()=>document.querySelector('[data-sec=aj-prim]').open));await fim(p,'l-ajuda');
+ p=await abrir('dono','painel.html');await p.click('#bvfechar');await p.reload();await p.waitForTimeout(800);console.log('   "Já sei usar" some depois:',await p.isHidden('#bemvindo'));await fim(p,'l-ajuda-fechado');
  // 6) vendedora não entra no painel
  p=await abrir('vendedor','painel.html');console.log('painel vendedora → bloqueado:',(await txt(p,'#loginMsg')).slice(0,60));await fim(p,'l-painel-vend');
  // 7) superadmin

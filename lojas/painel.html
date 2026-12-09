@@ -144,6 +144,8 @@ select{font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1
 .avtg details{font-size:14px}
 .avtg a.btn{text-decoration:none}
 .sgrupo{margin:10px 2px 0;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.ajtxt{font-size:16px;line-height:1.5}.ajtxt p{margin:0}.ajtxt ol,.ajtxt ul{margin:0;padding-left:22px;display:grid;gap:6px}
+.bemvindo{display:grid;gap:8px;border:2px solid #f4c430;background:#fff8dc;color:#4a3800}
 details.sec{background:var(--surface);border-radius:14px;box-shadow:var(--shadow)}
 details.sec>summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
 details.sec>summary::-webkit-details-marker{display:none}
@@ -176,12 +178,14 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
   <div class="wrap">
     <div class="top"><h1>Painel <span>Mural de Fretes</span></h1><div class="usr"><a href="./">Mural</a><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div></div>
     <div class="muted" id="plojanome" style="font-weight:700;margin-top:-4px"></div>
-    <div class="tabs" role="tablist"><button class="tab" role="tab" data-t="pessoas">Pessoas</button><button class="tab" role="tab" data-t="acerto">Acerto</button><button class="tab" role="tab" data-t="valores">Valores</button><button class="tab" role="tab" data-t="historico">Histórico</button><button class="tab" role="tab" data-t="ajustes">Ajustes</button></div>
+    <div class="tabs" role="tablist"><button class="tab" role="tab" data-t="pessoas">Pessoas</button><button class="tab" role="tab" data-t="acerto">Acerto</button><button class="tab" role="tab" data-t="valores">Valores</button><button class="tab" role="tab" data-t="historico">Histórico</button><button class="tab" role="tab" data-t="ajustes">Ajustes</button><button class="tab" role="tab" data-t="ajuda">❓ Como usar</button></div>
   </div>
 </header>
 <div class="avuso" id="avuso" hidden></div>
 <main class="wrap">
   <section id="t-pessoas" class="grid" style="display:grid;gap:12px">
+    <div class="card bemvindo" id="bemvindo" hidden><b>👋 Primeira vez aqui?</b><span>Veja o passo a passo para deixar o mural pronto para a sua equipe.</span>
+      <div class="row"><button type="button" class="btn pri" id="bvabrir">❓ Ver o passo a passo</button><span class="sp"></span><button type="button" class="btn" id="bvfechar">Já sei usar</button></div></div>
     <div class="row"><h2>Pessoas</h2><span class="sp"></span><button type="button" class="btn pri" id="novaP">+ Cadastrar pessoa</button></div>
     <p class="muted" style="margin:0">Só entra no mural quem estiver aqui com o acesso liberado. Cada pessoa entra com o Gmail dela.</p>
     <details class="card fncard" id="fncard"><summary><b>🧑‍💼 Funções e permissões</b><span class="muted">Crie e edite as funções (Gerente, Vendedor, Entregador…) e o que cada uma pode fazer</span></summary>
@@ -323,6 +327,80 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
       <div><button type="button" class="btn" id="limpar">Apagar agora as fotos antigas</button></div>
     </div></details>
   </section>
+  <section id="t-ajuda" style="display:grid;gap:10px" hidden>
+    <h2>❓ Como usar o Mural de Fretes</h2>
+    <p class="muted" style="margin:0">Passo a passo para o dono da loja. Toque em um assunto para abrir.</p>
+    <details class="sec" data-sec="aj-prim"><summary><span class="sico">🚀</span><span class="stit"><b>Primeiros passos</b><small>O que fazer no primeiro dia, na ordem</small></span></summary>
+      <div class="sbody ajtxt"><ol>
+<li>Abra <b>Ajustes → 🏪 Loja e entregas</b>: escreva o nome da loja, o valor do frete em condomínio e os nomes de <b>quem carrega</b> (os freteiros). Toque em Salvar.</li>
+<li>Abra <b>Ajustes → 🗺️ Tabela de fretes</b>: cadastre cada bairro que vocês atendem com o valor do frete. Toque em Salvar tabela.</li>
+<li>Abra <b>Ajustes → 💬 Mensagem do WhatsApp</b>: coloque a chave Pix da loja. A mensagem para o cliente já vem pronta (dá para mudar).</li>
+<li>Abra <b>Ajustes → 📜 Normas da loja</b>: escreva as regras de entrega (escada, devolução, montagem…). Todos veem no botão 📜 Normas do mural.</li>
+<li>Vá em <b>Pessoas</b> e cadastre a sua equipe (veja o passo abaixo).</li>
+<li>Mande para a equipe o endereço do mural e peça para cada um entrar com o próprio Gmail.</li>
+</ol></div></details>
+    <details class="sec" data-sec="aj-equipe"><summary><span class="sico">👥</span><span class="stit"><b>Cadastrar a equipe</b><small>Vendedores, gerente e freteiros</small></span></summary>
+      <div class="sbody ajtxt"><ol>
+<li>Na aba <b>Pessoas</b>, toque em <b>+ Cadastrar pessoa</b>.</li>
+<li>Escreva o <b>Gmail</b> da pessoa (o mesmo que ela usa no celular) e o nome.</li>
+<li>Escolha a <b>função</b>: Gerente, Vendedor, Entregador ou Estoquista. As permissões são marcadas sozinhas.</li>
+<li>Se quiser, ligue ou desligue permissões uma por uma (por exemplo, quem vê os valores ou quem pode apagar).</li>
+<li>Deixe <b>Acesso liberado</b> ligado e toque em Salvar.</li>
+</ol>
+<p><b>Freteiro:</b> o nome dele precisa estar também em <b>Ajustes → Loja e entregas → Quem carrega</b>. Assim ele aparece em "Quem carregou" e vê a 💼 carteira.</p>
+<p><b>Alguém saiu da loja?</b> Abra a pessoa e desligue o acesso. Ela não entra mais no mural.</p>
+<p><b>A pessoa não consegue entrar?</b> Confira se o Gmail está escrito certo, sem espaço. Cada Gmail só pode estar em uma loja.</p></div></details>
+    <details class="sec" data-sec="aj-funcoes"><summary><span class="sico">🧑‍💼</span><span class="stit"><b>Funções e permissões</b><small>Criar funções e escolher o que cada um pode fazer</small></span></summary>
+      <div class="sbody ajtxt"><p>Em <b>Pessoas → 🧑‍💼 Funções e permissões</b> você cria funções novas ou muda as que já existem.</p>
+<ol>
+<li>Toque na função para editar, ou em <b>+ Nova função</b>.</li>
+<li>Ligue o que essa função pode fazer: lançar entregas, editar as dos outros, marcar entregue, ver valores, mandar para a lixeira, ver telefone, endereço etc.</li>
+<li>Ao salvar, o painel pergunta se quer aplicar a mudança a todos que já têm essa função.</li>
+</ol>
+<p>Dica: o vendedor normalmente <b>lança</b> e <b>edita as próprias</b> entregas; o gerente pode <b>editar todas</b>; só você deve poder <b>apagar de vez</b>.</p></div></details>
+    <details class="sec" data-sec="aj-lancar"><summary><span class="sico">📝</span><span class="stit"><b>Lançar uma entrega (no mural)</b><small>O que o vendedor faz depois de vender</small></span></summary>
+      <div class="sbody ajtxt"><ol>
+<li>No mural, toque em <b>+ Nova entrega</b>.</li>
+<li><b>Nota e produtos:</b> tire a foto da nota (se quiser) e toque nos produtos que vão.</li>
+<li><b>Cliente:</b> nome e sobrenome, telefone com DDD, bairro (escolha da lista), rua, número e apartamento.</li>
+<li><b>Dia e turno:</b> escolha o dia e o turno. Marque <b>Prioridade</b> só se combinou com o freteiro.</li>
+<li><b>Frete:</b> o valor vem da tabela. Escolha como o cliente vai pagar (na entrega, Pix antes, na nota…).</li>
+<li>Toque em <b>Salvar</b>. A entrega aparece na hora no celular de todos.</li>
+</ol></div></details>
+    <details class="sec" data-sec="aj-dia"><summary><span class="sico">🚚</span><span class="stit"><b>No dia da entrega</b><small>Freteiro: carregar, entregar e marcar problema</small></span></summary>
+      <div class="sbody ajtxt"><ol>
+<li><b>Segure o dedo no cartão</b> da entrega para abrir o menu.</li>
+<li>Em <b>Quem carregou</b>, escolha o nome do freteiro que vai levar. A entrega sobe para "Minhas entregas" no celular dele.</li>
+<li>Os botões verdes abrem o <b>WhatsApp</b> do cliente já com a mensagem escrita; o 🗺️ abre o <b>Maps</b> com o endereço.</li>
+<li>Entregou? Toque em <b>✓ Entregue</b>. Não deu? Toque em <b>✕ Problema</b> e escolha o motivo.</li>
+<li>Mudou o dia? No mesmo menu tem <b>← Dia anterior</b> e <b>Dia seguinte →</b>.</li>
+</ol>
+<p><b>💼 Carteira:</b> o botão amarelo redondo no canto de baixo é do freteiro. Ele anota cada frete que recebeu (Pix, dinheiro ou na nota) e vê o total do dia.</p></div></details>
+    <details class="sec" data-sec="aj-acerto"><summary><span class="sico">💵</span><span class="stit"><b>Acerto e valores</b><small>Conferir quanto cada freteiro tem para repassar</small></span></summary>
+      <div class="sbody ajtxt"><ol>
+<li>Na aba <b>Acerto</b>, escolha o dia.</li>
+<li>Aparecem as entregas entregues, separadas por quem carregou, com o valor e como o cliente pagou.</li>
+<li>"<b>Para receber dele</b>" é o dinheiro que ficou com o freteiro. Se o cliente pagou no Pix na hora, toque em 💵 Dinheiro para trocar para 📲 Pix.</li>
+<li>Recebeu o dinheiro? Toque em <b>✓ Recebi R$ X</b>. Errou? Toque em Desfazer.</li>
+</ol>
+<p>Na aba <b>Valores</b> você vê o gráfico por dia e o total de cada pessoa. Entregas com problema ou na lixeira não contam.</p></div></details>
+    <details class="sec" data-sec="aj-lixo"><summary><span class="sico">🗑️</span><span class="stit"><b>Lixeira e histórico</b><small>Entrega apagada por engano e quem mudou o quê</small></span></summary>
+      <div class="sbody ajtxt"><p>Quem tem permissão manda a entrega para a <b>🗑️ Lixeira</b> com um motivo. No mural, o botão Lixeira mostra quem excluiu e por quê; dá para <b>↩ Tirar da lixeira</b>.</p>
+<p>No fim do mês, o que está na lixeira é apagado de vez sozinho.</p>
+<p>Na aba <b>Histórico</b> você vê cada mudança feita nas entregas: quem mudou, quando, e o que estava antes e depois.</p></div></details>
+    <details class="sec" data-sec="aj-plano"><summary><span class="sico">💳</span><span class="stit"><b>Teste grátis e assinatura</b><small>30 dias grátis e como continuar</small></span></summary>
+      <div class="sbody ajtxt"><p>A loja tem <b>30 dias grátis</b> a partir do cadastro. No alto do mural aparece quantos dias faltam (só para você, o dono).</p>
+<p>Para continuar depois do teste, toque em <b>Assinar</b> no aviso do mural e mande o e-mail. Planos: <b>R$ 49,90 por mês</b> ou <b>R$ 499 por ano</b>.</p>
+<p>Se o prazo acabar, nada é perdido: as entregas e a equipe ficam guardadas e voltam assim que a assinatura for liberada.</p></div></details>
+    <details class="sec" data-sec="aj-prob"><summary><span class="sico">🆘</span><span class="stit"><b>Problemas comuns</b><small>Quando algo não funciona</small></span></summary>
+      <div class="sbody ajtxt"><ul>
+<li><b>A pessoa entra e volta para a tela de entrar:</b> confira o Gmail no cadastro e se o acesso está liberado.</li>
+<li><b>O mural abriu em branco ou desatualizado:</b> feche o navegador e abra de novo, ou puxe a tela para baixo para recarregar.</li>
+<li><b>O login com Google não abre:</b> toque de novo em Entrar com Google; se o navegador bloquear a janela, permita.</li>
+<li><b>Bairro não aparece no formulário:</b> cadastre o bairro em Ajustes → Tabela de fretes.</li>
+<li><b>Dúvida ou ajuda:</b> mande um e-mail para <a href="mailto:brunolemosxd@gmail.com">brunolemosxd@gmail.com</a>.</li>
+</ul></div></details>
+  </section>
 </main>
 </div>
 <div id="sheetRoot"></div>
@@ -348,9 +426,15 @@ let aba='pessoas';
 // caixas de texto crescem até mostrar a mensagem inteira (só dá para medir com a aba aberta)
 function crescerCaixas(){document.querySelectorAll('#t-ajustes textarea').forEach(t=>{if(!t.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+4+'px'})}
 function mostrarAba(t){aba=t;setTimeout(crescerCaixas,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  for(const k of ['pessoas','acerto','valores','historico','ajustes'])$('#t-'+k).hidden=k!==t;if(t==='historico')carregarHistorico();
+  for(const k of ['pessoas','acerto','valores','historico','ajustes','ajuda'])$('#t-'+k).hidden=k!==t;if(t==='historico')carregarHistorico();
   if(t==='valores')carregarValores();if(t==='acerto')carregarAcerto()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)mostrarAba(b.dataset.t)});
+
+/* ---------- boas-vindas: leva ao passo a passo até o dono tocar em "Já sei usar" ---------- */
+{let visto=false;try{visto=localStorage.getItem('lojas_ajuda_vista')==='1'}catch{}
+  $('#bemvindo').hidden=visto;
+  $('#bvabrir').onclick=()=>{mostrarAba('ajuda');const d=document.querySelector('details[data-sec="aj-prim"]');if(d)d.open=true;scrollTo(0,0)};
+  $('#bvfechar').onclick=()=>{$('#bemvindo').hidden=true;try{localStorage.setItem('lojas_ajuda_vista','1')}catch{}}}
 
 /* ---------- folhas ---------- */
 function abrirSheet(html,onMount){const r=$('#sheetRoot');r.innerHTML=`<div class="scrim"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;

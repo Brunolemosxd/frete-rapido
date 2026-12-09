@@ -216,7 +216,7 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   preço R$ 49,90/mês ou R$ 499/ano com 30 dias grátis (bloqueio pelas regras: criadaEm + 30 dias ou pagoAte). `lojas/admin.html` = só o
   Bruno: lista as lojas e libera +1 mês/+1 ano. `lojas/comum.js` é cópia adaptada (col() = lojas/{LOJA}/coleção, carregarPerfil via
   membros/{gmail}, criarLoja, situacaoLoja); `lojas/index.html` e `lojas/painel.html` são cópias adaptadas (sem Telegram/Agenda/domingo/
-  Colombo; normas editáveis). Teste: `node lojas/_teste/testar-lojas.js`. ATENÇÃO: mudança no mural do Bruno NÃO vai sozinha para
+  Colombo; normas editáveis). Painel das lojas tem a aba "❓ Como usar" (passo a passo em blocos que abrem; cartão "👋 Primeira vez aqui?" em Pessoas até o dono tocar "Já sei usar", localStorage `lojas_ajuda_vista`). Teste: `node lojas/_teste/testar-lojas.js`. ATENÇÃO: mudança no mural do Bruno NÃO vai sozinha para
   `lojas/` (são cópias); se for útil para as lojas, repetir lá. Falta: cobrança automática pela Play Store (Cloud Functions) e apontar
   o app da Play (`_playstore/`) para `lojas/` quando for vender.
 - Câmera DENTRO do mural (18/11, Moto G35 "bugava" ao tirar foto: abrir o app da câmera fazia o Chrome ser fechado e a página
