@@ -211,7 +211,7 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   Falta: assetlinks.json na raiz do domínio (= repo do OrçaOn) ou domínio próprio; conta de teste para o revisor.
   "1 mês grátis e depois pago": feito na versão para vender (`lojas/`, item abaixo); cobrança automática pela Play ainda falta.
 - VERSÃO PARA VENDER (09/12, pasta `lojas/`, ver `lojas/LEIA-ME.md`): app separado do mural da loja do Bruno (que NÃO muda), para
-  outras lojas, com projeto Firebase NOVO (dados ainda 'COLOCAR' em `lojas/comum.js` → até o Bruno criar, a página diz "sendo preparado").
+  outras lojas, com projeto Firebase NOVO `mural-de-fretes-lojas` (criado 09/12, config já no `lojas/comum.js`, regras publicadas).
   Decisões do Bruno: a loja dele continua no mural atual; cada loja se cadastra sozinha ("Criar minha loja") e o dono é o administrador;
   preço R$ 49,90/mês ou R$ 499/ano com 30 dias grátis (bloqueio pelas regras: criadaEm + 30 dias ou pagoAte). `lojas/admin.html` = só o
   Bruno: lista as lojas e libera +1 mês/+1 ano. `lojas/comum.js` é cópia adaptada (col() = lojas/{LOJA}/coleção, carregarPerfil via
