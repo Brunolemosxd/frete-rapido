@@ -3,14 +3,14 @@
 
 // Configuração do app da Web do projeto Firebase do mural (frete-rapido-5516e).
 // Esses dados são públicos por natureza; a segurança fica nas regras do Firestore.
-// Projeto Firebase NOVO, só das lojas (o Bruno cria e me passa estes dados). Enquanto for 'COLOCAR', o app mostra um aviso.
+// Projeto Firebase NOVO, só das lojas (projeto mural-de-fretes-lojas, criado em 09/12). Enquanto for 'COLOCAR', o app mostra um aviso.
 const FIREBASE_CONFIG = {
-  apiKey: 'COLOCAR',
-  authDomain: 'COLOCAR.firebaseapp.com',
-  projectId: 'COLOCAR',
-  storageBucket: 'COLOCAR.firebasestorage.app',
-  messagingSenderId: 'COLOCAR',
-  appId: 'COLOCAR'
+  apiKey: 'AIzaSyAq-gnqrI9Kdvn7a25mYyJNnFPLY0nAQ4o',
+  authDomain: 'mural-de-fretes-lojas.firebaseapp.com',
+  projectId: 'mural-de-fretes-lojas',
+  storageBucket: 'mural-de-fretes-lojas.firebasestorage.app',
+  messagingSenderId: '1039541037502',
+  appId: '1:1039541037502:web:49bbc03518ec187eb471ef'
 };
 const FIREBASE_PRONTO = FIREBASE_CONFIG.projectId !== 'COLOCAR' || !!window.__teste;
 const SUPERADMIN_EMAIL = 'brunolemosxd@gmail.com'; // o Bruno: vê todas as lojas e libera assinaturas (página admin.html)
