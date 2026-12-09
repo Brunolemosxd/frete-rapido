@@ -30,6 +30,8 @@ const OUT=process.argv[2]||require('os').tmpdir();fs.mkdirSync(OUT,{recursive:tr
  p=await abrir('dono','painel.html');console.log('ajuda → boas-vindas:',await p.isVisible('#bemvindo'));await fim(p,'l-ajuda-bv');
  p=await abrir('dono','painel.html');await p.click('#bvabrir');console.log('   aba ajuda:',await p.isVisible('#t-ajuda'),'| blocos:',await p.locator('#t-ajuda details.sec').count(),'| 1º aberto:',await p.evaluate(()=>document.querySelector('[data-sec=aj-prim]').open));await fim(p,'l-ajuda');
  p=await abrir('dono','painel.html');await p.click('#bvfechar');await p.reload();await p.waitForTimeout(800);console.log('   "Já sei usar" some depois:',await p.isHidden('#bemvindo'));await fim(p,'l-ajuda-fechado');
+ p=await abrir('dono','painel.html#ajuda');console.log('   painel.html#ajuda abre a ajuda:',await p.isVisible('#t-ajuda'));await fim(p,'l-ajuda-hash');
+ p=await abrir('dono');console.log('   mural dono → botão Como usar:',await p.isVisible('#uajuda'));await fim(p,'l-ajuda-mural');
  // 6) vendedora não entra no painel
  p=await abrir('vendedor','painel.html');console.log('painel vendedora → bloqueado:',(await txt(p,'#loginMsg')).slice(0,60));await fim(p,'l-painel-vend');
  // 7) superadmin

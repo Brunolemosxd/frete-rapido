@@ -433,7 +433,7 @@ input.err{border-color:var(--bad)}
     <div class="top"><h1>Mural de <span>Fretes</span></h1><span class="sync" id="sync">Conectando…</span></div>
     <div class="lojanome" id="lojanome"></div>
     <div class="avteste" id="avteste" hidden></div>
-    <div class="usr"><span id="unome"></span><button type="button" id="unormas">📜 Normas</button><button type="button" id="uconsultar" hidden>🔎 Consultar</button><button type="button" id="ualerta" hidden>🌦️ Avisos</button><button type="button" id="ulixo" hidden>🗑️ Lixeira</button><a href="painel.html" id="upainel" hidden>Painel</a><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div>
+    <div class="usr"><span id="unome"></span><button type="button" id="unormas">📜 Normas</button><button type="button" id="uconsultar" hidden>🔎 Consultar</button><button type="button" id="ualerta" hidden>🌦️ Avisos</button><button type="button" id="ulixo" hidden>🗑️ Lixeira</button><a href="painel.html#ajuda" id="uajuda" hidden>❓ Como usar</a><a href="painel.html" id="upainel" hidden>Painel</a><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div>
     <div class="days" id="days" role="tablist" aria-label="Dias"></div>
   </div>
 </header>
@@ -1473,7 +1473,7 @@ async function entrar(u){
   try{const nr=await col('config').doc('normas').get();NORMAS_TXT=nr.exists?String(nr.data().texto||''):''}catch{}
   const sit=perfil.situacao;$('#avteste').hidden=!(me.admin&&(sit.teste||sit.dias<=7));
   if(!$('#avteste').hidden){$('#avteste').innerHTML=`${sit.teste?'🎁 Teste grátis':'⏳ Assinatura'}: falta${sit.dias===1?'':'m'} <b>${sit.dias} dia${sit.dias===1?'':'s'}</b>. <button type="button" class="lnk" id="avassinar">Assinar</button>`;
-    $('#avassinar').onclick=()=>abrirSheet(`<h2>Assinar o Mural de Fretes</h2>${comoAssinar()}<button type="button" class="btn" data-x>Fechar</button>`,sh=>sh.querySelector('[data-x]').onclick=fechar)}$('#upainel').hidden=!me.admin;$('#fab').hidden=!P.lancar;
+    $('#avassinar').onclick=()=>abrirSheet(`<h2>Assinar o Mural de Fretes</h2>${comoAssinar()}<button type="button" class="btn" data-x>Fechar</button>`,sh=>sh.querySelector('[data-x]').onclick=fechar)}$('#upainel').hidden=!me.admin;$('#uajuda').hidden=!me.admin;$('#fab').hidden=!P.lancar;
   try{const c=await col('config').doc('equipe').get();VENDEDORES=c.exists?(c.data().vendedores||[]):[]}catch{}
   try{const tf=await col('config').doc('fretes').get();const l=tf.exists&&tf.data().lista;TABELA=Array.isArray(l)&&l.length?l:FRETES_PADRAO.map(x=>({...x}))}catch{}
   try{const mg=await col('config').doc('mensagem').get();MSG=mensagemDe(mg.exists?mg.data():null)}catch{}

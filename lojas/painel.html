@@ -422,7 +422,7 @@ function erro(e){toast(e?.code==='permission-denied'?'Sem permissão. Confira se
 let pessoas=[],pararP=null,pararUso=null;
 
 /* ---------- abas ---------- */
-let aba='pessoas';
+let aba=location.hash==='#ajuda'?'ajuda':'pessoas';
 // caixas de texto crescem até mostrar a mensagem inteira (só dá para medir com a aba aberta)
 function crescerCaixas(){document.querySelectorAll('#t-ajustes textarea').forEach(t=>{if(!t.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+4+'px'})}
 function mostrarAba(t){aba=t;setTimeout(crescerCaixas,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
@@ -952,7 +952,7 @@ auth.onAuthStateChanged(async u=>{
   $('#plojanome').textContent=LOJA_DADOS?LOJA_DADOS.nome:'';
   col('config').doc('normas').get().then(d=>{$('#ntexto').value=d.exists?String(d.data().texto||''):''}).catch(()=>{});
   if(!ehAdmin(u)){telaLogin(`Só o administrador entra no painel. Você entrou como <b>${esc(u.email)}</b>.`,true);return}
-  $('#login').hidden=true;$('#app').hidden=false;mostrarAba(aba);
+  $('#login').hidden=true;$('#app').hidden=false;mostrarAba(aba);if(aba==='ajuda'){const d=document.querySelector('details[data-sec="aj-prim"]');if(d)d.open=true}
   pararT=col('config').doc('fretes').onSnapshot(d=>{if(tabelaMexida)return;const l=d.exists&&d.data().lista;tabela=(Array.isArray(l)&&l.length?l:FRETES_PADRAO).map(x=>({...x}));renderTabela()},()=>{});
   pararTeste=col('privado').doc('teste').onSnapshot(d=>{avTeste=d.exists?d.data():{};renderTeste()},()=>{});
   pararTg=col('privado').doc('telegram').onSnapshot(d=>{avTg=d.exists?d.data():{};if(avCarregado){renderTelegram();renderTeste()}},()=>{});
