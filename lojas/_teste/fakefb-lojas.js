@@ -11,9 +11,10 @@ const store={
  lojas:{L1:{nome:'Móveis Silva',cidade:'Osório',dono:'dono@gmail.com',donoNome:'Carlos Silva',criadaEm:agora-25*D,pagoAte:null,plano:'teste'},
         L2:{nome:'Eletro Centro',cidade:'Tramandaí',dono:'vencida@gmail.com',donoNome:'Paula',criadaEm:agora-40*D,pagoAte:null,plano:'teste'},
         L3:{nome:'Casa & Lar',cidade:'Torres',dono:'pago@gmail.com',donoNome:'Rui',criadaEm:agora-90*D,pagoAte:agora+200*D,plano:'anual'}},
- membros:{'dono@gmail.com':{lojaId:'L1',dono:true},'ana@gmail.com':{lojaId:'L1'},'tiago@gmail.com':{lojaId:'L1'},'vencida@gmail.com':{lojaId:'L2',dono:true},'pago@gmail.com':{lojaId:'L3',dono:true}},
+ membros:{'dono@gmail.com':{lojaId:'L1',dono:true},'ana@gmail.com':{lojaId:'L1'},'tiago@gmail.com':{lojaId:'L1'},'jonas@gmail.com':{lojaId:'L1'},'vencida@gmail.com':{lojaId:'L2',dono:true},'pago@gmail.com':{lojaId:'L3',dono:true}},
  'lojas/L1/usuarios':{
    'ana@gmail.com':{nome:'Ana Souza',ativo:true,funcao:'vendedor',naLista:true,perms:{lancar:true,editarTodas:false,apagar:false,marcar:false,verValores:true,pasta:true}},
+   'jonas@gmail.com':{nome:'Jonas',ativo:true,funcao:'gerente',naLista:true,perms:{lancar:true,editarTodas:true,apagar:false,marcar:true,verValores:true,pasta:true}},
    'tiago@gmail.com':{nome:'Tiago',ativo:true,funcao:'entregador',naLista:false,perms:{lancar:false,editarTodas:false,apagar:false,marcar:true,verValores:false,pasta:false}}},
  'lojas/L1/config':{geral:{loja:'Móveis Silva',carregadores:['Tiago','Carlos'],condominio:100},
    fretes:{lista:[{nome:'Centro',valor:60,dir:'centro'},{nome:'Praia',valor:80,dir:'norte'},{nome:'Bairro Novo',valor:70,dir:'sul'}]},
@@ -44,7 +45,7 @@ function docRef(c,id){return {id,collection:n=>query(c+'/'+id+'/'+n,[]),get:asyn
   update:async d=>{if(!store[c]||!store[c][id])throw Object.assign(new Error('not-found'),{code:'not-found'});store[c][id]=aplicar(store[c][id],d);notify()},
   delete:async()=>{if(store[c])delete store[c][id];notify()},
   onSnapshot(cb){const l=()=>cb(snap(c,id));listeners.push(l);setTimeout(l,0);return()=>{}},_c:c}}
-const QUEM={dono:['u-dono','dono@gmail.com','Carlos Silva'],vendedor:['u-ana','ana@gmail.com','Ana Souza'],entregador:['u-tiago','tiago@gmail.com','Tiago'],
+const QUEM={dono:['u-dono','dono@gmail.com','Carlos Silva'],vendedor:['u-ana','ana@gmail.com','Ana Souza'],entregador:['u-tiago','tiago@gmail.com','Tiago'],gerente:['u-jonas','jonas@gmail.com','Jonas'],
   novo:['u-novo','novo@gmail.com','Pedro Novo'],vencida:['u-venc','vencida@gmail.com','Paula'],bruno:['u-bruno','brunolemosxd@gmail.com','Bruno Lemos']};
 const q=QUEM[window.__quem||'dono'],user={uid:q[0],email:q[1],emailVerified:true,displayName:q[2]};
 const auth={currentUser:user,onAuthStateChanged(cb){setTimeout(()=>cb(user),0)},signOut:async()=>{},signInWithPopup:async()=>({user}),
