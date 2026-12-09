@@ -70,7 +70,7 @@ const OUT=path.resolve(process.argv[2]||'video');fs.mkdirSync(OUT,{recursive:tru
   const m=p.locator('.card.mini').first();if(await m.count()){await tocar(p,m,1500)}
   await p.evaluate(()=>scrollTo(0,0));await p.waitForTimeout(500);
   await leg(p,'Ele também vê os outros dias: é só tocar na data.',1800);await semLeg(p);
-  await tocar(p,'.dia:nth-child(4), [data-dia]:nth-child(4)',1500).catch(()=>{});await tocar(p,'.dia.hoje, [data-dia].hoje',1000).catch(()=>{});
+  await tocar(p,'.day:nth-child(4)',1800);await leg(p,'Amanhã já tem entregas marcadas? Ele vê na hora.',2200);await semLeg(p);await tocar(p,'.day:nth-child(3)',1000);
   await leg(p,'Tudo ao vivo, sem precisar ligar para ninguém.',2600)});
  // 4) chefe faz o acerto
  await titulo('07','💵','4. O acerto do dinheiro','O chefe dos freteiros confere quanto cada um tem que repassar');
