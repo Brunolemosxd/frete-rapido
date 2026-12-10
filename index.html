@@ -671,7 +671,7 @@ function mostrarRota(r){if(!r){toast('Monte a rota de novo.');return}
 function corrigirParada(r,id){const e=entregas.find(x=>x.id===id);if(!e)return;
   const pronto=(v,txt)=>{geoGuardar(geoChave(e),v);const p=r.paradas.find(x=>x.id===id);if(p)p.q=v.lat.toFixed(6)+','+v.lon.toFixed(6);
     r.sem=r.sem.filter(x=>x!==id);try{localStorage.setItem('fr_rota',JSON.stringify(r))}catch{}mostrarRota(r);toast(txt)};
-  const ini=[enderecoRua(e),String(e.bairro||'').replace(/\s*\(.*\)\s*/g,' ').trim()].filter(Boolean).join(', ');
+  const ini=enderecoRua(e);
   abrirSheet(`<h2>✏️ Corrigir: ${esc(e.cliente||'')}</h2>
     <p class="muted" style="margin:0">Na entrega está: <b>${esc(enderecoRua(e))}</b>${e.bairro?' — '+esc(e.bairro):''}</p>
     <button type="button" class="btn pri" id="caqui" style="font-size:17px">📍 Estou na casa do cliente agora</button>
@@ -689,7 +689,10 @@ function corrigirParada(r,id){const e=entregas.find(x=>x.id===id);if(!e)return;
       const res=q('#cres');res.innerHTML='<p class="muted" style="margin:0">Procurando…</p>';
       const d=0.6,c=CENTRO_PADRAO,vb=[c.lon-d,c.lat+d,c.lon+d,c.lat-d].join(',');
       try{const u='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=br&bounded=1&viewbox='+vb+'&accept-language=pt-BR&q='+encodeURIComponent(t);
-        const j=await (await fetch(u,{headers:{'Accept':'application/json'}})).json();
+        let j=await (await fetch(u,{headers:{'Accept':'application/json'}})).json();
+        // não achou: tenta de novo só com a rua (sem o número)
+        const soRua=t.replace(/[,\s]*\d+[^,]*/,'').replace(/\s+,/g,',').trim();
+        if((!j||!j.length)&&soRua&&soRua!==t){await espera(1100);j=await (await fetch(u.replace(/&q=.*$/,'&q='+encodeURIComponent(soRua)),{headers:{'Accept':'application/json'}})).json()}
         if(!j||!j.length){res.innerHTML='<div class="domaviso" style="margin:0">Não achei. Tente sem o número, ou só a rua e a cidade. Também dá para usar "📍 Estou na casa do cliente agora" quando chegar lá.</div>';return}
         res.innerHTML='<b>Qual é o certo? Toque nele:</b>'+j.map((x,i)=>{const a=x.address||{},cid=a.city||a.town||a.village||a.municipality||'',
           l1=[a.road||x.name||'',a.house_number||''].filter(Boolean).join(', '),l2=[a.suburb||a.neighbourhood||'',cid].filter(Boolean).join(' — ');
