@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5fae">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="mf-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="mf-192.png">
+<link rel="apple-touch-icon" href="mf-180.png">
+<meta name="apple-mobile-web-app-title" content="Mural de Fretes">
+<meta name="application-name" content="Mural de Fretes">
+<title>Painel Frete Rápido</title>
+<script>/* se der erro antes de abrir, mostra um aviso em vez de tela vazia */window.addEventListener('error',function(){if(document.getElementById('erroCarga'))return;var d=document.createElement('div');d.id='erroCarga';d.style.cssText='position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:#10161c;color:#e7edf2;font:16px system-ui,sans-serif;text-align:center;z-index:99';d.innerHTML='<div><p style="margin:0 0 16px">A página não carregou direito.</p><button onclick="location.reload()" style="font:inherit;font-weight:600;padding:12px 20px;border-radius:12px;border:0;background:#5b9bec;color:#0b1520">Recarregar</button></div>';(document.body||document.documentElement).appendChild(d)});</script>
+<script>/* tema escolhido no botão 🌓 (aplicado antes de desenhar, para não piscar) */try{const t=localStorage.getItem('freterapido_tema');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch{}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Painel do administrador: abas Pessoas, Valores e Ajustes */
+:root{
+  --bg:#eef1f4; --surface:#ffffff; --fg:#17212b; --muted:#5d6b78; --line:#d5dce3; --grid:#e6ebf0;
+  --accent:#1f5fae; --accent-fg:#ffffff; --bar:#1f5fae;
+  --ok:#2f855a; --ok-bg:#e3f4ea; --bad:#c53030; --bad-bg:#fbe7e7; --pend:#b7791f; --pend-bg:#fdf3e1;
+  --shadow:0 1px 2px rgba(23,33,43,.08),0 4px 14px rgba(23,33,43,.06);
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10161c; --surface:#18212a; --fg:#e7edf2; --muted:#97a6b3; --line:#2a3642; --grid:#222d38;
+  --accent:#5b9bec; --accent-fg:#0b1520; --bar:#5b9bec;
+  --ok:#5fcf8f; --ok-bg:#12301f; --bad:#f07171; --bad-bg:#3a1717; --pend:#f0b450; --pend-bg:#33270f;
+  --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10161c; --surface:#18212a; --fg:#e7edf2; --muted:#97a6b3; --line:#2a3642; --grid:#222d38;
+  --accent:#5b9bec; --accent-fg:#0b1520; --bar:#5b9bec;
+  --ok:#5fcf8f; --ok-bg:#12301f; --bad:#f07171; --bad-bg:#3a1717; --pend:#f0b450; --pend-bg:#33270f;
+  --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding-block:12px 4px;max-width:900px;margin:0 auto}
+h1{font-family:var(--display);font-weight:700;font-size:26px;margin:0;text-transform:uppercase}
+h1 span{color:var(--accent)}
+.usr{display:flex;gap:6px 12px;font-size:13px;color:var(--muted);flex-wrap:wrap;justify-content:flex-end}
+.usr a,.usr button{white-space:nowrap}
+.usr a,.usr button{color:var(--accent);font-weight:600;background:none;border:0;padding:0;font-size:13px;text-decoration:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;padding-block:8px 10px;max-width:900px;margin:0 auto}
+.tab{border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 13px;font-weight:600;font-size:15px}
+.tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+main{padding-block:16px 60px;max-width:900px;margin:0 auto;display:grid;gap:16px}
+h2{font-family:var(--display);font-size:22px;margin:0;text-transform:uppercase}
+.card{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:14px;display:grid;gap:10px}
+.muted{color:var(--muted);font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.btn{border-radius:12px;padding:11px 16px;font-weight:600;font-size:15px;background:var(--bg);border:1.5px solid var(--line)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.btn.bad{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.danger{color:var(--bad);background:transparent;border-color:var(--bad)}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.5}
+.pessoa{display:flex;gap:12px;align-items:center}
+.pessoa .nm{font-weight:600;font-size:17px}
+.pessoa .em{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.pill{border-radius:99px;padding:2px 9px;font-weight:600;font-size:12px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.p-ok{background:var(--ok-bg);color:var(--ok)} .p-bad{background:var(--bad-bg);color:var(--bad)} .p-fn{background:var(--bg);color:var(--fg);border:1px solid var(--line)}
+.field{display:grid;gap:7px}
+.lbl,.field>label{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+input[type=text],input[type=email],input[type=month]{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}
+input.err{border-color:var(--bad)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.fncard summary{display:grid;gap:2px;cursor:pointer;list-style:none}.fncard summary::-webkit-details-marker{display:none}
+.fncard summary b::after{content:' ▾';color:var(--muted)}.fncard[open] summary b::after{content:' ▴'}
+.fnrow{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.fnperms{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;min-width:0}.fnperms .pill{font-size:12px;white-space:normal;max-width:100%}
+.fncard,.fnrow{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.chk small{font-size:13px;line-height:1.3}
+.pgrupo{border:1px solid var(--line);border-radius:12px;padding:4px 12px 6px;margin-bottom:8px;background:var(--bg)}
+.pgt{font-weight:800;font-size:15px;padding:8px 0 2px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:15px}
+.chk input{width:22px;height:22px;margin:0;flex:0 0 auto;accent-color:var(--accent)}
+.scrim{position:fixed;inset:0;background:rgba(10,16,22,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:560px;max-height:92%;overflow-y:auto;border-radius:20px 20px 0 0;padding:16px max(16px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.avuso{padding:10px 14px;font-weight:700;font-size:15px;text-align:center}
+.avuso.medio{background:#f4c430;color:#3d2e00}
+.avuso.alto{background:#c53030;color:#fff}
+.trow{display:grid;grid-template-columns:1fr 96px 40px 30px;gap:6px;align-items:center}
+.tdir{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;height:38px;font-size:24px;font-weight:900;line-height:1}
+.tdir.s-norte{color:#2b6fd6}.tdir.s-sul{color:#d63333}.tdir.s-centro{color:#8a96a3}
+.trow input{min-width:0;padding:9px 10px!important;font-size:15px!important}
+.trow button{border:0;background:var(--line);border-radius:99px;width:30px;height:30px;line-height:1}
+.barra{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.barra i{display:block;height:100%;background:var(--ok)}
+.barra.medio i{background:#f4c430}
+.barra.alto i{background:#c53030}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:calc(100% - 32px);text-align:center}
+/* números grandes */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.kpi{background:var(--surface);border-radius:14px;box-shadow:var(--shadow);padding:12px 14px;display:grid;gap:2px}
+.kpi .k{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+.kpi .v{font-family:var(--display);font-size:clamp(20px,6vw,28px);overflow-wrap:anywhere;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:13px;color:var(--muted)}
+/* gráfico */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:220px;overflow:visible}
+.chart .ax{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.chart .gl{stroke:var(--grid);stroke-width:1}
+.chart .bar{fill:var(--bar)}
+.chart .hit{fill:transparent;cursor:pointer}
+.chart .hit:hover+.bar,.chart .bar.on{opacity:.75}
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-100%);z-index:2}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+td.n,th.n{text-align:right}
+.tblwrap{overflow-x:auto}
+.hbar{height:6px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px;margin:4px 0 0 auto}
+textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);resize:vertical;line-height:1.4}
+.prev{white-space:pre-wrap;background:#dcf8c6;color:#111;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+.aresumo{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:8px}
+.aresumo>div{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.aresumo .amao{font-size:22px;color:var(--ok)}
+.aresumo .atot{border-top:1px dashed var(--line);padding-top:4px;color:var(--muted)}
+tr.ok td{opacity:.7}
+.acard .chip{white-space:nowrap;padding:6px 10px;font-size:14px}
+.avtipo{border:1.5px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px}
+.avtipo .chip{padding:7px 10px;font-size:14px}
+.hitem{gap:6px}
+.hmud{margin:0;padding-left:18px;font-size:14px;display:grid;gap:2px}
+.hmud s{color:var(--muted)}
+select{font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}
+.avtirar{padding:6px 12px;font-size:20px;line-height:1;color:var(--bad)}
+.avcad{gap:6px}
+.avcad .chip{padding:7px 10px;font-size:14px}
+.tgok{color:var(--ok,#2e9d5b);font-weight:700}
+.avtg details{font-size:14px}
+.avtg a.btn{text-decoration:none}
+.sgrupo{margin:10px 2px 0;font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+details.sec{background:var(--surface);border-radius:14px;box-shadow:var(--shadow)}
+details.sec>summary{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;list-style:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:'▾';margin-left:auto;color:var(--muted);font-size:18px;transition:transform .15s}
+details.sec[open]>summary::after{transform:rotate(180deg)}
+details.sec[open]>summary{border-bottom:1px solid var(--line)}
+.sico{font-size:24px;width:32px;text-align:center;flex:none}
+.stit{display:grid;gap:2px;min-width:0}.stit small{color:var(--muted);font-size:13px}
+.sbody{padding:14px;display:grid;gap:12px}
+details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14px;padding:4px 0}
+.login{min-height:100vh;display:grid;place-items:center;padding:24px 16px}
+.login .box{width:100%;max-width:380px;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:28px 20px;display:grid;gap:16px;text-align:center}
+.login p{margin:0;color:var(--muted)}
+.login a{color:var(--accent);font-weight:600}
+
+/* ===== painel novo (mais fácil): menu embaixo, início com passos, cartões grandes ===== */
+header .tabs{display:none}
+body{padding-bottom:96px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.bnav button{border:0;background:none;color:var(--muted);font:700 13px system-ui,sans-serif;display:grid;gap:2px;justify-items:center;padding:4px 0;cursor:pointer}
+.bnav button b{font-size:24px;line-height:1.25;width:64px;border-radius:14px}
+.bnav button[aria-current="true"]{color:var(--accent)}.bnav button[aria-current="true"] b{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.hola{display:grid;gap:2px}.hola h2{margin:0;font-size:28px}
+.progw{background:var(--surface);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:grid;gap:6px}
+.prog{height:12px;background:var(--grid);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:#2bb673;border-radius:9px}
+.passo{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--surface);width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.passo .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 17px system-ui;flex:none;background:var(--grid);color:var(--muted)}
+.passo b{display:block;font-size:17px}.passo span{font-size:14px;color:var(--muted)}.passo .go{margin-left:auto;font-size:26px;color:var(--accent)}
+.passo.feito .n{background:#2bb673;color:#fff}.passo.agora{border-color:#f4c430;background:color-mix(in srgb,#f4c430 12%,var(--surface))}.passo.agora .n{background:#f4c430;color:#000}
+.grande{display:block;width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font:800 19px system-ui,sans-serif;padding:16px;cursor:pointer;text-align:center;text-decoration:none}
+.grande.am{background:#f4c430;color:#000}.grande.vd{background:#2bb673;color:#fff}.grande.cl{background:var(--surface);color:var(--fg);border:2px solid var(--line)}
+.atalhos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.atalho{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px 12px;display:grid;gap:4px;text-align:left;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+.atalho em{font-style:normal;font-size:30px}.atalho b{font-size:16px}.atalho span{font-size:13px;color:var(--muted);line-height:1.3}
+.hoje3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hoje3 div{background:var(--surface);border-radius:14px;padding:10px;text-align:center;box-shadow:var(--shadow)}
+.hoje3 b{display:block;font:900 26px system-ui}.hoje3 span{font-size:13px;color:var(--muted)}
+.subtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--grid);padding:4px;border-radius:14px}
+.subtabs button{border:0;background:none;border-radius:11px;padding:10px;font:700 15px system-ui;color:var(--muted);cursor:pointer}
+.subtabs button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
+.pergunta{font:800 22px system-ui,sans-serif;margin:0}
+.ajex{display:grid;gap:2px;background:#e9f7ee;color:#14432a;border:1px solid #9fd8b3;border-radius:12px;padding:10px 12px;font-size:15px}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accent);width:26px;border-radius:9px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:3px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.role[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.role em{font-style:normal;font-size:30px}.role b{font-size:16px}.role span{font-size:13px;color:var(--muted);line-height:1.3}
+.pquick{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 12px}
+.pquick label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}
+.pquick label:last-child{border-bottom:0}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:20px;background:#c6d0da;position:relative;flex:none;cursor:pointer;transition:background .15s;margin:0}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw:checked{background:#2bb673}.sw:checked::after{left:25px}
+.money{background:#fff3c4;border:2px solid #f4c430;border-radius:14px;padding:12px;text-align:center;color:#4a3800}
+.money small{display:block;font-size:15px}.money b{display:block;font:900 34px system-ui;color:#0b1c2c}
+.money.ok{background:#e9f7ee;border-color:#2bb673;color:#14432a}.money.ok b{color:#14432a}
+.alinha{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.alinha:last-of-type{border-bottom:0}
+.alinha .cli{flex:1;min-width:0}.alinha .cli small{display:block;color:var(--muted);font-size:13px}.alinha .v{font-weight:800;white-space:nowrap}
+.alinha.ok{opacity:.6}
+.vermais{font-size:14px;color:var(--muted)}
+.voltaj{border:0;background:none;color:var(--accent);font:700 16px system-ui;padding:6px 0;cursor:pointer;text-align:left}
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <div class="box">
+    <h1>Painel <span>Frete Rápido</span></h1>
+    <p id="loginMsg">Entre com a conta Google do administrador.</p>
+    <button type="button" class="btn pri" id="gentrar">Entrar com Google</button>
+    <button type="button" class="btn ghost" id="lsair" hidden>Entrar com outra conta</button>
+    <a href="./">Voltar para o mural</a>
+  </div>
+</div>
+
+<div id="app" hidden>
+<header>
+  <div class="wrap">
+    <div class="top"><h1>Painel <span>Frete Rápido</span></h1><div class="usr"><a href="./">Mural</a><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div></div>
+    <div class="tabs" role="tablist"><button class="tab" role="tab" data-t="pessoas">Pessoas</button><button class="tab" role="tab" data-t="acerto">Acerto</button><button class="tab" role="tab" data-t="valores">Valores</button><button class="tab" role="tab" data-t="historico">Histórico</button><button class="tab" role="tab" data-t="ajustes">Ajustes</button></div>
+  </div>
+</header>
+<div class="avuso" id="avuso" hidden></div>
+<main class="wrap">
+  <section id="t-inicio" style="display:grid;gap:12px" hidden>
+    <div class="hola"><h2>👋 Olá, Bruno</h2><span class="muted" id="ihoje"></span></div>
+    <div class="hoje3" id="iresumo"></div>
+    <button type="button" class="grande am" id="iacerto">💵 Fazer o acerto de hoje</button>
+    <div class="progw" id="iprog"></div>
+    <div id="ipassos" style="display:grid;gap:10px"></div>
+    <h3 style="margin:8px 0 0">Atalhos</h3>
+    <div class="atalhos">
+      <a class="atalho" href="./"><em>🚚</em><b>Abrir o mural</b><span>Ver e lançar as entregas</span></a>
+      <button type="button" class="atalho" data-ir="nova"><em>➕</em><b>Cadastrar pessoa</b><span>Vendedor, freteiro, gerente…</span></button>
+      <button type="button" class="atalho" data-ir="valores"><em>📊</em><b>Valores do mês</b><span>Quanto entrou de frete</span></button>
+      <button type="button" class="atalho" data-ir="historico"><em>🕓</em><b>Quem mudou o quê</b><span>Histórico das entregas</span></button>
+    </div>
+    <a href="painel.html" class="vermais" style="text-align:center;margin-top:6px">Voltar para o painel antigo</a>
+  </section>
+  <section id="t-pessoas" class="grid" style="display:grid;gap:12px">
+    <h2 style="margin:0">👥 Sua equipe</h2><button type="button" class="grande" id="novaP">➕ Cadastrar uma pessoa</button>
+    <p class="muted" style="margin:0">Só entra no mural quem estiver aqui com o acesso liberado. Cada pessoa entra com o Gmail dela.</p>
+    <details class="card fncard" id="fncard"><summary><b>🧑‍💼 Funções e permissões</b><span class="muted">Crie e edite as funções (Gerente, Vendedor, Entregador…) e o que cada uma pode fazer</span></summary>
+      <p class="muted" style="margin:0">Cada função é um modelo de permissões. Ao cadastrar uma pessoa você escolhe a função e as permissões são marcadas sozinhas
+        (dá para ajustar uma por uma na pessoa). Ao mudar uma função, você pode aplicar a mudança a todo mundo que tem aquela função.</p>
+      <div id="listaF" style="display:grid;gap:8px"></div>
+      <div class="row"><span class="sp"></span><button type="button" class="btn" id="novaF">+ Nova função</button></div>
+    </details>
+    <div id="listaP" style="display:grid;gap:10px"></div>
+  </section>
+
+  <section id="t-acerto" style="display:grid;gap:14px" hidden>
+    <div class="subtabs"><button type="button" data-sub="acerto" aria-pressed="true">💵 Acerto do dia</button><button type="button" data-sub="valores" aria-pressed="false">📊 Valores do mês</button></div>
+    <div class="row"><h2>Acerto do dia</h2><span class="sp"></span><input type="date" id="adia" aria-label="Dia" style="width:auto"></div>
+    <div class="ajex"><b>💡 Como funciona</b><span>Cada freteiro tem um cartão com quanto ele tem que te entregar em dinheiro. Se o cliente pagou no Pix na hora, toque em <b>💵 Dinheiro</b> na entrega para virar <b>📲 Pix</b>. Recebeu? Toque no botão verde.</span></div>
+    <div id="acerto" style="display:grid;gap:14px"></div>
+  </section>
+
+  <section id="t-historico" style="display:grid;gap:14px" hidden>
+    <button type="button" class="voltaj" data-nav="ajustes">‹ Voltar para Ajustes</button>
+    <div class="row"><h2>Histórico</h2><span class="sp"></span><input type="date" id="hdia" aria-label="Dia" style="width:auto"></div>
+    <p class="muted" style="margin:0">Quem lançou, alterou, marcou ou apagou entregas no dia escolhido, e o que mudou. Só você vê.</p>
+    <div class="row"><select id="hpessoa" style="flex:1;min-width:0"><option value="">Todas as pessoas</option></select></div>
+    <div id="hlista" style="display:grid;gap:10px"></div>
+  </section>
+
+  <section id="t-valores" style="display:grid;gap:14px" hidden>
+    <div class="subtabs"><button type="button" data-sub="acerto" aria-pressed="false">💵 Acerto do dia</button><button type="button" data-sub="valores" aria-pressed="true">📊 Valores do mês</button></div>
+    <div class="row"><h2>Valores</h2><span class="sp"></span><input type="month" id="mes" aria-label="Mês" style="width:auto"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="card">
+      <div><strong>Fretes entregues por dia</strong><div class="muted">Toque numa barra para ver o valor do dia</div></div>
+      <div class="chart" id="chart"></div>
+      <details><summary>Ver os números de cada dia</summary><div class="tblwrap" id="tabDias"></div></details>
+    </div>
+    <div class="card">
+      <div><strong>Por pessoa</strong><div class="muted">Quem lançou, quem pagou frete e quem pôs a mais, no mês</div></div>
+      <div class="tblwrap" id="tabPessoas"></div>
+    </div>
+  </section>
+
+  <section id="t-ajustes" style="display:grid;gap:10px" hidden>
+    <div class="atalhos">
+      <button type="button" class="atalho" data-ir="historico"><em>🕓</em><b>Histórico</b><span>Quem mudou cada entrega</span></button>
+      <button type="button" class="atalho" data-ir="funcoes"><em>🧑‍💼</em><b>Funções</b><span>O que cada função pode fazer</span></button>
+    </div>
+    <h2>Ajustes</h2>
+    <p class="muted" style="margin:0">Toque num assunto para abrir. Cada parte tem o seu botão Salvar.</p>
+    <h3 class="sgrupo">🔔 Avisos</h3>
+    <details class="sec" data-sec="tg"><summary><span class="sico">✈</span><span class="stit"><b>Telegram</b><small>Robô do Telegram e link de cada pessoa</small></span></summary>
+    <div class="sbody">
+      <div class="field avtg">
+        <details id="avtgajuda"><summary>Como criar o robô do Telegram (só uma vez)</summary>
+          <ol style="margin:6px 0 0;padding-left:20px">
+            <li>Instale o <b>Telegram</b> e abra o <a href="https://t.me/BotFather" target="_blank" rel="noopener"><b>@BotFather</b></a> (o robô oficial do Telegram, com selo azul).</li>
+            <li>Toque em <b>Iniciar</b> e mande: <b>/newbot</b></li>
+            <li>Ele pede um nome: mande <b>Mural de Fretes</b>.</li>
+            <li>Ele pede um usuário terminando em <b>bot</b>: mande, por exemplo, <b>muralfretes_colombo_bot</b> (se já existir, tente outro).</li>
+            <li>Ele responde com um código comprido, tipo <b>123456789:AAH…</b>. Copie e cole aqui embaixo, depois toque em <b>Salvar</b>.</li>
+          </ol></details>
+        <input type="text" id="avtgtoken" maxlength="80" autocomplete="off" placeholder="Código do robô (o BotFather manda)">
+        <div id="avtgst" class="muted"></div>
+        <div id="avtglista" style="display:grid;gap:8px"></div></div>
+      <div class="row"><span class="sp"></span><button type="button" class="btn pri" data-avsalvar>Salvar avisos</button></div>
+    </div></details>
+    <details class="sec" data-sec="quem"><summary><span class="sico">👥</span><span class="stit"><b>Quem recebe cada aviso</b><small>Pessoas, Gmail, por onde avisar e o que cada um recebe</small></span></summary>
+    <div class="sbody">
+      <div class="field"><span class="lbl">Avisar por</span><div class="chips" id="avcanais"></div></div>
+      <div class="field"><span class="lbl">Pessoas e Gmail (o Gmail é para a Agenda e para saber quem lançou a nota)</span><div id="avlista" style="display:grid;gap:8px"></div>
+        <div class="field avcad"><span class="muted">Toque em alguém do cadastro (Painel → Pessoas) para pôr o Gmail dele(a) sem digitar:</span><div class="chips" id="avcad"></div></div>
+        <div class="row"><input type="text" id="avnovo" maxlength="30" placeholder="Outra pessoa (ex.: Ana vendedora)" style="flex:1;min-width:0;width:auto"><button type="button" class="btn" id="avadd">+ Pessoa</button></div></div>
+      <div class="field"><span class="lbl">O que cada um recebe</span>
+        <p class="muted" style="margin:0">Toque nos nomes para ligar/desligar. Para tirar alguém de todos os avisos, toque no <b>×</b> ao lado do nome (ou desative a pessoa em Pessoas: quem está desativado não recebe nada). No Telegram chega uma mensagem na hora. No Google Agenda (só na sua agenda; os outros recebem só pelo Telegram) a entrega nova fica no dia e turno dela, e os outros avisos apitam na hora.</p>
+        <div id="avregras" style="display:grid;gap:10px"></div></div>
+      <div class="row"><span class="sp"></span><button type="button" class="btn pri" data-avsalvar>Salvar avisos</button></div>
+    </div></details>
+    <details class="sec" data-sec="teste"><summary><span class="sico">🧪</span><span class="stit"><b>Testar os avisos</b><small>Manda um aviso de teste para ver se chega</small></span></summary>
+    <div class="sbody">
+      <div class="field avteste">
+        <p class="muted" style="margin:0">Escolha quem recebe o teste (precisa ter o Telegram ligado ou o Gmail salvo acima) e toque em Enviar. O robô confere a cada 5 minutos:
+          em até 5 minutos chega a mensagem no Telegram; na agenda, o aviso "🔔 Teste" apita uns 2 minutos e de novo 10 minutos depois.
+          A Agenda é só a sua: as outras pessoas recebem só pelo Telegram (ninguém mais recebe convite por e-mail).</p>
+        <div class="chips" id="avtquem"></div>
+        <div class="row"><span id="avtstatus" class="muted" style="flex:1"></span><button type="button" class="btn" id="avtenviar">🔔 Enviar teste</button></div></div>
+    </div></details>
+    <details class="sec" data-sec="agenda"><summary><span class="sico">📅</span><span class="stit"><b>Google Agenda</b><small>Lembrete e horário de cada turno</small></span></summary>
+    <div class="sbody">
+      <div class="field"><span class="lbl">Horários dos turnos na Agenda</span>
+        <div class="row"><label for="avlemb" style="flex:1">Lembrete antes do turno (minutos)</label><input type="text" id="avlemb" inputmode="numeric" maxlength="3" style="width:80px"></div>
+        <div id="avturnos" style="display:grid;gap:6px"></div></div>
+      <div class="row"><span class="sp"></span><button type="button" class="btn pri" data-avsalvar>Salvar avisos</button></div>
+    </div></details>
+    <h3 class="sgrupo">🚚 Mural</h3>
+    <details class="sec" data-sec="msg"><summary><span class="sico">💬</span><span class="stit"><b>Mensagem do WhatsApp</b><small>Texto que vai para o cliente e chaves Pix</small></span></summary>
+    <div class="sbody">
+      <p class="muted" style="margin:0">Aparece já escrita quando alguém toca no botão verde. As palavras entre chaves são trocadas sozinhas:
+        <b>{nome}</b> primeiro nome do cliente · <b>{cliente}</b> nome completo · <b>{apresentacao}</b> "Meu nome é Bruno, freteiro da loja." ·
+        <b>{loja}</b> · <b>{valor}</b> frete a cobrar · <b>{pix}</b> chave Pix · <b>{cobrar}</b> onde entra a parte de cobrança (some quando o frete já está pago).</p>
+      <div class="field"><label for="pixkey">Chave Pix da loja (vazio = a linha do Pix não vai)</label><input type="text" id="pixkey" maxlength="80" autocomplete="off" placeholder="CNPJ, telefone, e-mail ou chave aleatória"></div>
+      <div class="field"><span class="lbl">Pix de cada freteiro (vai na mensagem que ELE mandar; vazio = usa o Pix da loja)</span><div id="pixfret" style="display:grid;gap:8px"></div></div>
+      <div class="field"><label for="mtexto">Mensagem para o cliente</label><textarea id="mtexto" rows="8"></textarea></div>
+      <div class="field"><label for="mcobrar">Parte de cobrança (só quando o frete é para acertar na entrega)</label><textarea id="mcobrar" rows="4"></textarea></div>
+      <div class="field"><label for="moutro">Mensagem para outro contato (ex.: filha, vizinho)</label><textarea id="moutro" rows="8"></textarea></div>
+      <div class="field"><span class="lbl">Como o cliente vai ver (exemplo com frete a cobrar)</span><div class="prev" id="mprev"></div><div class="muted" id="mconta"></div></div>
+      <div class="row"><button type="button" class="btn ghost" id="mpadrao">Voltar ao texto padrão</button><span class="sp"></span><button type="button" class="btn pri" id="msalvar">Salvar</button></div>
+    </div></details>
+    <details class="sec" data-sec="loja"><summary><span class="sico">🏪</span><span class="stit"><b>Loja e entregas</b><small>Nome da loja, condomínio, quem carrega e produtos</small></span></summary>
+    <div class="sbody">
+      <div class="field"><label for="gloja">Nome da loja (vai na mensagem do WhatsApp)</label><input type="text" id="gloja" maxlength="60" autocomplete="off"></div>
+      <div class="field"><label for="gcond">Condomínio: valor mínimo do frete (R$)</label><input type="text" id="gcond" inputmode="numeric" maxlength="4" autocomplete="off" style="max-width:140px"></div>
+      <div class="field"><span class="lbl">Quem carrega o caminhão</span><div class="chips" id="gcarr"></div>
+        <div class="row"><input type="text" id="gcarrnovo" maxlength="30" placeholder="Nome" style="flex:1;min-width:0;width:auto"><button type="button" class="btn" data-add="carregadores">Adicionar</button></div></div>
+      <div class="field"><span class="lbl">Produtos (botões da nova entrega)</span><div class="chips" id="gprod"></div>
+        <div class="row"><input type="text" id="gprodnovo" maxlength="40" placeholder="Produto" style="flex:1;min-width:0;width:auto"><button type="button" class="btn" data-add="produtos">Adicionar</button></div></div>
+      <div class="row"><button type="button" class="btn ghost" id="gpadrao">Voltar ao padrão</button><span class="sp"></span><button type="button" class="btn pri" id="gsalvar">Salvar</button></div>
+    </div></details>
+    <details class="sec" data-sec="tabela"><summary><span class="sico">🗺️</span><span class="stit"><b>Tabela de fretes</b><small>Valor de cada bairro e lado da entrega</small></span></summary>
+    <div class="sbody">
+      <p class="muted" style="margin:0">O vendedor escolhe o bairro e o valor vem daqui; ele só consegue ajustar de −50 a +50. Deixe o valor vazio para "a consultar".
+        A flecha é o lado da entrega: <b style="color:#2b6fd6">←</b> Araçá a Terra de Areia, <b style="color:#8a96a3">↑</b> centro, <b style="color:#d63333">→</b> Guará a Tramandaí. Toque nela para trocar.</p>
+      <div id="tlista" style="display:grid;gap:6px"></div>
+      <div class="row"><button type="button" class="btn" id="tadd">+ Bairro</button><span class="sp"></span><button type="button" class="btn pri" id="tsalvar">Salvar tabela</button></div>
+    </div></details>
+    <details class="sec" data-sec="motivos"><summary><span class="sico">⚠</span><span class="stit"><b>Motivos de problema</b><small>Botões que aparecem ao marcar problema</small></span></summary>
+    <div class="sbody">
+      <p class="muted" style="margin:0">Aparecem como botões quando alguém marca uma entrega com problema.</p>
+      <div class="chips" id="mlista"></div>
+      <div class="row"><input type="text" id="mnovo" maxlength="60" placeholder="Novo motivo" style="flex:1;min-width:0;width:auto"><button type="button" class="btn pri" id="madd">Cadastrar</button></div>
+    </div></details>
+    <h3 class="sgrupo">⚙ Sistema</h3>
+    <details class="sec" data-sec="uso"><summary><span class="sico">📊</span><span class="stit"><b>Uso do plano grátis</b><small>Quanto do plano do Firebase foi usado hoje</small></span></summary>
+    <div class="sbody">
+      <div id="usoTxt" class="muted">Carregando…</div>
+      <div class="barra" id="usoBarra"><i style="width:0"></i></div>
+      <p class="muted" style="margin:0">É uma conta feita pelo próprio mural, perto do número real. Zera de madrugada (umas 4 ou 5 da manhã). O número oficial fica em <a href="https://console.firebase.google.com/project/frete-rapido-5516e/usage" target="_blank" rel="noopener">Firebase → Uso</a>.</p>
+    </div></details>
+    <details class="sec" data-sec="fotos"><summary><span class="sico">🧹</span><span class="stit"><b>Fotos antigas</b><small>Apagar fotos com mais de 60 dias</small></span></summary>
+    <div class="sbody">
+      <p class="muted" style="margin:0">As fotos com mais de 60 dias são apagadas sozinhas quando você abre o mural ou o painel (uma vez por dia). As entregas continuam; só as fotos grandes somem.</p>
+      <div><button type="button" class="btn" id="limpar">Apagar agora as fotos antigas</button></div>
+    </div></details>
+  </section>
+</main>
+</div>
+<nav class="bnav" id="bnav" aria-label="Menu">
+  <button type="button" data-nav="inicio"><b>🏠</b>Início</button>
+  <button type="button" data-nav="equipe"><b>👥</b>Equipe</button>
+  <button type="button" data-nav="dinheiro"><b>💵</b>Dinheiro</button>
+  <button type="button" data-nav="ajustes"><b>⚙️</b>Ajustes</button>
+</nav>
+<div id="sheetRoot"></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="comum.js?v=20261207b"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const soDig=v=>String(v||'').replace(/\D/g,'');
+const real=n=>Number(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const realCurto=n=>'R$ '+Math.round(n).toLocaleString('pt-BR');
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2800)}
+function erro(e){toast(e?.code==='permission-denied'?'Sem permissão. Confira se as regras do Firestore foram publicadas.':'Não consegui salvar. Confira a internet e tente de novo.')}
+let pessoas=[],pararP=null,pararUso=null;
+
+/* ---------- abas ---------- */
+let aba='inicio';
+// caixas de texto crescem até mostrar a mensagem inteira (só dá para medir com a aba aberta)
+function crescerCaixas(){document.querySelectorAll('#t-ajustes textarea').forEach(t=>{if(!t.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+4+'px'})}
+function mostrarAba(t){aba=t;setTimeout(crescerCaixas,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  for(const k of ['inicio','pessoas','acerto','valores','historico','ajustes'])$('#t-'+k).hidden=k!==t;scrollTo(0,0);
+  const nv={inicio:'inicio',pessoas:'equipe',acerto:'dinheiro',valores:'dinheiro',historico:'ajustes',ajustes:'ajustes'}[t];document.querySelectorAll('#bnav [data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===nv));if(t==='inicio'){$('#adia').value=hojeTxt();carregarAcerto();renderInicio()}if(t==='historico')carregarHistorico();
+  if(t==='valores')carregarValores();if(t==='acerto')carregarAcerto()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)mostrarAba(b.dataset.t)});
+const NAV={inicio:'inicio',equipe:'pessoas',dinheiro:'acerto',ajustes:'ajustes'};
+document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){mostrarAba(NAV[n.dataset.nav]);return}
+  const sb=e.target.closest('[data-sub]');if(sb){mostrarAba(sb.dataset.sub);return}
+  const ir=e.target.closest('[data-ir]');if(!ir)return;const k=ir.dataset.ir;
+  if(k==='nova'){mostrarAba('pessoas');abrirPessoa(null)}
+  else if(k==='funcoes'){mostrarAba('pessoas');$('#fncard').open=true;setTimeout(()=>$('#fncard').scrollIntoView({block:'start'}),50)}
+  else if(k==='valores'||k==='historico')mostrarAba(k)});
+// abre um bloco dos Ajustes já aberto e rolado até ele
+function abrirAjuste(sec){mostrarAba('ajustes');const d=document.querySelector(`details.sec[data-sec="${sec}"]`);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start'}),60)}}
+
+/* ---------- início: passos para deixar tudo pronto + resumo de hoje ---------- */
+const DIAS_TXT=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+function passosInicio(){const tg=(avTg&&avTg.ids)||{};
+  return [
+   {k:'loja',t:'Nome da loja',d:geral.loja?'“'+geral.loja+'”':'Vai na mensagem do WhatsApp',ok:!!(geral.loja&&geral.loja.trim()),ir:()=>perguntaLoja()},
+   {k:'tabela',t:'Bairros e valor do frete',d:tabela.length?tabela.length+' bairros cadastrados':'Cadastre os bairros que vocês atendem',ok:tabela.length>0,ir:()=>abrirAjuste('tabela')},
+   {k:'pix',t:'Chave Pix da loja',d:msgCfg.pix?msgCfg.pix:'Para o cliente pagar o frete',ok:!!(msgCfg.pix&&msgCfg.pix.trim()),ir:()=>perguntaPix()},
+   {k:'equipe',t:'Cadastrar sua equipe',d:pessoas.length?pessoas.filter(p=>p.ativo).length+' pessoas com acesso':'Vendedores, freteiros e gerente',ok:pessoas.length>0,ir:()=>mostrarAba('pessoas')},
+   {k:'tg',t:'Avisos no Telegram',d:Object.keys(tg).length?Object.keys(tg).length+' pessoa(s) recebendo':'Receber aviso de entrega nova e problema',ok:Object.keys(tg).length>0,ir:()=>abrirAjuste('tg')}]}
+function renderInicio(){if(!$('#t-inicio')||$('#t-inicio').hidden)return;
+  const d=new Date();$('#ihoje').textContent=`Hoje é ${DIAS_TXT[d.getDay()]}, ${d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}`;
+  const ent=dadosAcerto.filter(e=>e.status==='entregue'),pend=dadosAcerto.filter(e=>e.status==='pendente').length;
+  let receber=0;for(const e of ent){const n=(e.carregadoPor==='Thiago'?'Tiago':e.carregadoPor)||'';const pd=!!(n&&pixDoFreteiro(msgCfg,n));const dst=destinoAcerto(e,pd);if((dst==='mao'||dst==='pixdele')&&!e.acertadoEm)receber+=Number(e.frete)||0}
+  $('#iresumo').innerHTML=`<div><b>${pend}</b><span>para entregar</span></div><div><b>${ent.length}</b><span>entregues</span></div><div><b style="font-size:20px;line-height:1.5">${realCurto(receber)}</b><span>para receber</span></div>`;
+  $('#iacerto').textContent=receber?`💵 Receber ${real(receber)} dos freteiros`:'💵 Ver o acerto de hoje';
+  const l=passosInicio(),feitos=l.filter(p=>p.ok).length,prox=l.find(p=>!p.ok);
+  $('#iprog').innerHTML=feitos===l.length?`<b style="font-size:18px">✅ Tudo pronto!</b><span class="muted">Sua loja está configurada. Toque num item abaixo se quiser mudar algo.</span>`
+    :`<b style="font-size:18px">Deixe tudo pronto</b><div class="prog"><i style="width:${Math.round(feitos/l.length*100)}%"></i></div><span class="muted">${feitos} de ${l.length} feitos</span>`;
+  $('#ipassos').innerHTML=l.map((p,i)=>`<button type="button" class="passo ${p.ok?'feito':p===prox?'agora':''}" data-passo="${i}"><span class="n">${p.ok?'✓':i+1}</span><span><b>${esc(p.t)}</b><span>${esc(p.d)}</span></span><span class="go">›</span></button>`).join('')
+    +(prox?`<button type="button" class="grande am" data-passo="${l.indexOf(prox)}">▶ Continuar: ${esc(prox.t.toLowerCase())}</button>`:'');
+}
+$('#ipassos').addEventListener('click',e=>{const b=e.target.closest('[data-passo]');if(b)passosInicio()[+b.dataset.passo].ir()});
+$('#iacerto').addEventListener('click',()=>mostrarAba('acerto'));
+// uma pergunta por tela
+function pergunta({tit,q,dica,ex,valor,ph,salvar}){
+  abrirSheet(`<h2>${esc(tit)}</h2><p class="pergunta">${esc(q)}</p><p class="muted" style="margin:0">${dica}</p>
+    <input type="text" id="pq" autocomplete="off" placeholder="${esc(ph)}" style="font-size:19px;padding:14px">
+    <div class="ajex"><b>💡 Exemplo</b><span>${ex}</span></div>
+    <button type="button" class="grande vd" id="pqok">✓ Salvar</button><button type="button" class="btn ghost" data-x>Agora não</button>`,
+  s=>{const i=s.querySelector('#pq');i.value=valor||'';setTimeout(()=>i.focus(),80);s.querySelector('[data-x]').onclick=fechar;
+    const ok=async()=>{const v=i.value.trim().replace(/\s+/g,' ');if(!v){i.classList.add('err');toast('Escreva antes de salvar.');return}
+      const b=s.querySelector('#pqok');b.disabled=true;try{await salvar(v);fechar();renderInicio()}catch(e){erro(e);b.disabled=false}};
+    s.querySelector('#pqok').onclick=ok;i.addEventListener('keydown',e=>{if(e.key==='Enter')ok()})})}
+function perguntaLoja(){pergunta({tit:'Nome da loja',q:'Qual é o nome da sua loja?',dica:'Ele vai na mensagem do WhatsApp que o freteiro manda para o cliente.',ex:'<i>Lojas Colombo</i>',valor:geral.loja,ph:'Nome da loja',
+  salvar:async v=>{geral={...geral,loja:v};await db.collection('config').doc('geral').set({...geral,atualizadoEm:Date.now()});preencherGeral();previa();toast('Nome da loja salvo.')}})}
+function perguntaPix(){pergunta({tit:'Chave Pix',q:'Qual é a chave Pix da loja?',dica:'Ela vai na mensagem do WhatsApp para o cliente pagar o frete.',ex:'Pode ser telefone, CPF, CNPJ ou e-mail: <i>(51) 99999-0000</i>',valor:msgCfg.pix,ph:'Chave Pix',
+  salvar:async v=>{const m={...msgDaTela(),pix:v};await db.collection('config').doc('mensagem').set({...m,atualizadoEm:Date.now()});renderMsg(m);toast('Chave Pix salva.')}})}
+
+
+/* ---------- folhas ---------- */
+function abrirSheet(html,onMount){const r=$('#sheetRoot');r.innerHTML=`<div class="scrim"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+  const sc=r.firstChild;sc.addEventListener('click',e=>{if(e.target===sc)fechar()});onMount&&onMount(sc.firstChild)}
+function fechar(){$('#sheetRoot').innerHTML=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')fechar()});
+
+/* ---------- funções (config/funcoes): modelos de permissões que o Bruno cria e edita ---------- */
+let FUNCS=funcoesDe(null),pararF=null;
+// lista de permissões em grupos, cada uma com chave liga/desliga e a explicação
+function permsGrupoHTML(attr){const usadas=new Set();
+  const linha=k=>{usadas.add(k);return `<label class="chk perm"><input type="checkbox" data-${attr}="${k}"><span><b>${esc(PERMS[k])}</b><br><small class="muted">${esc(PERMS_AJUDA[k]||'')}</small></span></label>`};
+  let h=PERMS_GRUPOS.map(([t,ks])=>`<div class="pgrupo"><div class="pgt">${esc(t)}</div>${ks.filter(k=>PERMS[k]).map(linha).join('')}</div>`).join('');
+  const resto=Object.keys(PERMS).filter(k=>!usadas.has(k));if(resto.length)h+=`<div class="pgrupo"><div class="pgt">Outras</div>${resto.map(linha).join('')}</div>`;
+  return h+'<p class="muted" style="margin:0;font-size:13px">As de "👁️ O que aparece" só escondem na tela: quem entende de computador ainda consegue ver os dados. As de lançar, mudar, excluir e pasta são garantidas pelas regras do Firebase.</p>'}
+const nomeFuncao=id=>(FUNCS.find(f=>f.id===id)||{}).nome||'Personalizado';
+const permsTxt=pp=>Object.keys(PERMS).filter(k=>pp[k]).length+' de '+Object.keys(PERMS).length+' permissões';
+function renderFuncoes(){
+  $('#listaF').innerHTML=FUNCS.map(f=>{const n=pessoas.filter(p=>p.funcao===f.id).length;
+    return `<div class="fnrow"><div style="flex:1;min-width:0"><b>${esc(f.nome)}</b><div class="muted">${permsTxt(f.perms)} · ${n} pessoa${n===1?'':'s'}</div>
+      <div class="fnperms">${Object.keys(PERMS).filter(k=>f.perms[k]).map(k=>`<span class="pill p-ok">✓ ${esc(PERMS[k].split(' (')[0])}</span>`).join('')}${Object.keys(PERMS).filter(k=>!f.perms[k]).map(k=>`<span class="pill p-bad">✕ ${esc(PERMS[k].split(' (')[0])}</span>`).join('')}</div></div>
+      <button type="button" class="btn" data-fe="${esc(f.id)}">Editar</button></div>`}).join('');
+}
+$('#listaF').addEventListener('click',e=>{const b=e.target.closest('[data-fe]');if(b)abrirFuncao(FUNCS.find(f=>f.id===b.dataset.fe))});
+$('#novaF').addEventListener('click',()=>abrirFuncao(null));
+let funcsApagadas=[];
+const salvarFuncs=(l,apagou)=>{if(apagou)funcsApagadas=[...new Set([...funcsApagadas,apagou])];
+  return db.collection('config').doc('funcoes').set({lista:l.map(f=>({id:f.id,nome:f.nome,perms:f.perms,naLista:f.naLista})),apagadas:funcsApagadas,atualizadoEm:Date.now()})};
+function abrirFuncao(ed){
+  const st=ed?{...ed,perms:{...ed.perms}}:{id:'',nome:'',naLista:true,perms:Object.fromEntries(Object.keys(PERMS).map(k=>[k,false]))};
+  const usam=ed?pessoas.filter(p=>p.funcao===ed.id):[];
+  abrirSheet(`<h2>${ed?'Editar função':'Nova função'}</h2>
+    <div class="field"><label for="fnn">Nome da função</label><input type="text" id="fnn" maxlength="30" placeholder="Ex.: Estoquista, Caixa, Freteiro extra"></div>
+    <div class="field"><span class="lbl">O que quem tem esta função pode fazer</span><div id="fnp">${permsGrupoHTML('fp')}</div></div>
+    <div class="field"><span class="lbl">Lista de vendedores</span><label class="chk"><input type="checkbox" id="fnl"><span>Quem tem esta função aparece em "Frete por conta do vendedor"</span></label></div>
+    ${ed?`<p class="muted" style="margin:0">${usam.length?`${usam.length} pessoa${usam.length===1?'':'s'} com esta função: ${esc(usam.map(p=>p.nome).join(', '))}.`:'Ninguém tem esta função ainda.'}</p>`:''}
+    ${ed?'<button type="button" class="btn danger" id="fnrem">Apagar esta função</button>':''}
+    <div class="actions"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="fnsave">Salvar</button></div>`,
+  s=>{const q=x=>s.querySelector(x);q('#fnn').value=st.nome;q('#fnl').checked=st.naLista!==false;
+    s.querySelectorAll('[data-fp]').forEach(c=>c.checked=!!st.perms[c.dataset.fp]);
+    q('#fnp').addEventListener('change',e=>{const c=e.target.closest('[data-fp]');if(c)st.perms[c.dataset.fp]=c.checked});
+    q('#fnl').addEventListener('change',e=>st.naLista=e.target.checked);
+    q('[data-x]').addEventListener('click',fechar);
+    q('#fnrem')?.addEventListener('click',async()=>{
+      if(FUNCS.length<=1){toast('Precisa ter pelo menos uma função.');return}
+      if(!confirm(`Apagar a função "${ed.nome}"?${usam.length?` As ${usam.length} pessoas com ela continuam com as mesmas permissões, como "Personalizado".`:''}`))return;
+      try{await salvarFuncs(FUNCS.filter(f=>f.id!==ed.id),ed.id);for(const p of usam)await db.collection('usuarios').doc(p.id).update({funcao:'personalizado',atualizadoEm:Date.now()});
+        fechar();toast('Função apagada')}catch(e){erro(e)}});
+    q('#fnsave').addEventListener('click',async()=>{
+      const nome=q('#fnn').value.trim().replace(/\s+/g,' ');if(!nome){q('#fnn').classList.add('err');toast('Coloque o nome da função.');return}
+      if(FUNCS.some(f=>f.id!==st.id&&f.nome.toLowerCase()===nome.toLowerCase())){toast('Já existe uma função com esse nome.');return}
+      const id=st.id||(semAcento(nome).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'funcao')+(FUNCS.some(f=>f.id===semAcento(nome).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''))?'-'+Date.now().toString(36):'');
+      const nova={id,nome,naLista:st.naLista!==false,perms:Object.fromEntries(Object.keys(PERMS).map(k=>[k,!!st.perms[k]]))};
+      const l=ed?FUNCS.map(f=>f.id===id?nova:f):[...FUNCS,nova];
+      const b=q('#fnsave');b.disabled=true;b.textContent='Salvando…';
+      try{await salvarFuncs(l);
+        if(usam.length&&confirm(`Aplicar estas permissões às ${usam.length} pessoa${usam.length===1?'':'s'} com a função "${nome}" agora?\n(${usam.map(p=>p.nome).join(', ')})`)){
+          for(const p of usam)await db.collection('usuarios').doc(p.id).update({perms:nova.perms,naLista:nova.naLista,atualizadoEm:Date.now()});
+          await atualizarEquipe(pessoas.map(p=>p.funcao===id?{...p,naLista:nova.naLista}:p));
+          toast('Função salva e aplicada a '+usam.length+' pessoa'+(usam.length===1?'':'s'))}
+        else toast(ed?'Função salva':'Função criada. Agora ela aparece no cadastro de pessoas.');
+        fechar()}catch(e){erro(e);b.disabled=false;b.textContent='Salvar'}})})}
+
+/* ---------- pessoas ---------- */
+function renderPessoas(){
+  const l=[...pessoas].sort((a,b)=>(b.ativo===true)-(a.ativo===true)||String(a.nome).localeCompare(String(b.nome)));
+  $('#listaP').innerHTML=l.length?l.map(p=>`<div class="card"><div class="pessoa"><div style="flex:1;min-width:0">
+      <div class="nm">${esc(p.nome)}</div><div class="em">${esc(p.id)}</div>
+      <div class="row" style="gap:6px;margin-top:6px"><span class="pill p-fn">${esc(nomeFuncao(p.funcao))}</span><span class="pill ${p.ativo?'p-ok':'p-bad'}">${p.ativo?'Acesso liberado':'Bloqueado'}</span></div></div>
+      <button type="button" class="btn" data-ed="${esc(p.id)}">Editar</button></div></div>`).join('')
+    :'<div class="card muted">Ninguém cadastrado ainda. Toque em <b>+ Cadastrar pessoa</b>.</div>';
+}
+$('#listaP').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b)abrirPessoa(pessoas.find(p=>p.id===b.dataset.ed))});
+$('#novaP').addEventListener('click',()=>abrirPessoa(null));
+
+const FUNC_ICO={gerente:['👔','Vê e muda todas as entregas'],vendedor:['🛍️','Lança e muda as entregas dele'],entregador:['🚚','Leva as entregas e marca entregue'],estoquista:['📦','Vê só notas e produtos']};
+const PERMS_RAPIDAS=['lancar','verTelefone','verValores','apagar'];
+function abrirPessoa(ed){
+  const f0=FUNCS.find(f=>f.id==='vendedor')||FUNCS[0];
+  const st=ed?{...ed,perms:permsComPadrao(ed.perms,ed.nome,geral.carregadores)}:{id:'',nome:'',funcao:f0.id,perms:{...f0.perms},ativo:true,naLista:f0.naLista};
+  abrirSheet(`<h2>${ed?'Editar '+esc(ed.nome):'Cadastrar pessoa'}</h2><div class="dots" id="pdots"><i></i><i></i><i></i></div>
+    <div data-pst="0" style="display:grid;gap:12px">
+      <p class="pergunta">Quem é a pessoa?</p>
+      <div class="field"><label for="pe">Gmail da pessoa</label><input type="email" id="pe" autocomplete="off" placeholder="nome@gmail.com" ${ed?'disabled':''} style="font-size:18px"></div>
+      <div class="field"><label for="pn">Nome que aparece no mural</label><input type="text" id="pn" autocomplete="off" placeholder="Ex.: Júlio" style="font-size:18px"></div>
+      <div class="ajex"><b>💡 Exemplo</b><span>Gmail <i>joana.vendas@gmail.com</i> e nome <i>Joana</i>. É o mesmo Gmail que ela usa no celular.</span></div>
+    </div>
+    <div data-pst="1" style="display:grid;gap:12px" hidden>
+      <p class="pergunta" id="pq1">O que essa pessoa faz na loja?</p>
+      <div class="roles" id="pf">${FUNCS.map(f=>{const ic=FUNC_ICO[f.id]||['🧑‍💼','Função criada por você'];return `<button type="button" class="role" data-f="${esc(f.id)}"><em>${ic[0]}</em><b>${esc(f.nome)}</b><span>${esc(ic[1])}</span></button>`}).join('')}</div>
+      <div id="pp" style="display:grid;gap:10px"><b>O que vai poder fazer:</b>
+        <div class="pquick">${PERMS_RAPIDAS.map(k=>`<label><span>${esc(PERMS[k])}</span><input type="checkbox" class="sw" data-p="${k}"></label>`).join('')}</div>
+        <details><summary class="vermais" style="cursor:pointer;padding:6px 0">＋ Ver todas as permissões</summary>${permsGrupoHTML('p')}</details></div>
+    </div>
+    <div data-pst="2" style="display:grid;gap:12px" hidden>
+      <p class="pergunta">Pronto para salvar?</p>
+      <div class="pquick"><label><span><b>Acesso liberado</b><br><small class="muted">Desligue para bloquear quem saiu da loja</small></span><input type="checkbox" class="sw" id="pa"></label>
+        <label><span>Aparece na lista de vendedores<br><small class="muted">Opções "Frete por conta do vendedor" e "Vendedor pôs a mais"</small></span><input type="checkbox" class="sw" id="pl"></label></div>
+      <div id="presumo" class="ajex"></div>
+      ${ed?'<button type="button" class="btn danger" id="prem">Remover esta pessoa</button>':''}
+    </div>
+    <div class="actions"><button type="button" class="btn ghost" id="pvolta">Cancelar</button><button type="button" class="btn pri" id="pprox" style="flex:1">Próximo ›</button><button type="button" class="grande vd" id="psave" hidden style="flex:1;padding:12px">✓ Salvar</button></div>`,
+  s=>{
+    const q=x=>s.querySelector(x);
+    q('#pe').value=st.id;q('#pn').value=st.nome||'';
+    const sync=()=>{
+      s.querySelectorAll('#pf [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.funcao));
+      s.querySelectorAll('#pp [data-p]').forEach(c=>c.checked=st.perms[c.dataset.p]===true);
+      q('#pl').checked=st.naLista!==false;q('#pa').checked=st.ativo===true;
+    };sync();
+    q('#pf').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||b.disabled)return;const f=FUNCS.find(x=>x.id===b.dataset.f);if(!f)return;st.funcao=f.id;st.perms={...f.perms};st.naLista=f.naLista;sync()});
+    q('#pp').addEventListener('change',e=>{const c=e.target.closest('[data-p]');if(!c)return;st.perms[c.dataset.p]=c.checked;
+      // se ficou diferente do padrão da função, vira "personalizado"
+      const f=FUNCS.find(x=>x.id===st.funcao);if(f&&Object.keys(PERMS).some(k=>!!f.perms[k]!==!!st.perms[k]))st.funcao='personalizado';sync()});
+    q('#pl').addEventListener('change',e=>st.naLista=e.target.checked);
+    q('#pa').addEventListener('change',e=>st.ativo=e.target.checked);
+    s.addEventListener('input',e=>e.target.classList?.remove('err'));
+    let passo=0;const nomeAgora=()=>q('#pn').value.trim()||'essa pessoa';
+    const irPasso=n=>{passo=n;s.querySelectorAll('[data-pst]').forEach(d=>d.hidden=+d.dataset.pst!==n);s.querySelectorAll('#pdots i').forEach((d,i)=>d.classList.toggle('on',i===n));
+      q('#pvolta').textContent=n?'‹ Voltar':'Cancelar';q('#pprox').hidden=n===2;q('#psave').hidden=n!==2;q('#pq1').textContent=`O que ${nomeAgora()} faz na loja?`;
+      if(n===2){const f=FUNCS.find(x=>x.id===st.funcao);q('#presumo').innerHTML=`<b>📋 Resumo</b><span><b>${esc(nomeAgora())}</b> · ${esc(ed?ed.id:q('#pe').value.trim())}<br>Função: <b>${esc(f?f.nome:'Personalizado')}</b> · pode fazer ${Object.keys(PERMS).filter(k=>st.perms[k]).length} de ${Object.keys(PERMS).length} coisas</span>`}
+      s.closest('.sheet')&&(s.closest('.sheet').scrollTop=0)};
+    const valida0=()=>{const email=(ed?ed.id:q('#pe').value).trim().toLowerCase(),nome=q('#pn').value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){q('#pe').classList.add('err');toast('Coloque o Gmail da pessoa.');return false}
+      if(email===ADMIN_EMAIL){q('#pe').classList.add('err');toast('Esse é o seu e-mail: você já entra como administrador.');return false}
+      if(!ed&&pessoas.some(p=>p.id===email)){q('#pe').classList.add('err');toast('Esse Gmail já está cadastrado.');return false}
+      if(!nome){q('#pn').classList.add('err');toast('Coloque o nome da pessoa.');return false}return true};
+    q('#pprox').addEventListener('click',()=>{if(passo===0&&!valida0())return;irPasso(passo+1)});
+    q('#pvolta').addEventListener('click',()=>passo?irPasso(passo-1):fechar());
+    irPasso(0);
+    q('#prem')?.addEventListener('click',()=>confirmarRemover(ed));
+    q('#psave').addEventListener('click',async()=>{
+      const email=(ed?ed.id:q('#pe').value).trim().toLowerCase(),nome=q('#pn').value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){q('#pe').classList.add('err');toast('Coloque o Gmail da pessoa.');return}
+      if(email===ADMIN_EMAIL){q('#pe').classList.add('err');toast('Esse é o seu e-mail: você já entra como administrador.');return}
+      if(!ed&&pessoas.some(p=>p.id===email)){q('#pe').classList.add('err');toast('Esse Gmail já está cadastrado.');return}
+      if(!nome){q('#pn').classList.add('err');toast('Coloque o nome da pessoa.');return}
+      const btn=q('#psave');btn.disabled=true;btn.textContent='Salvando…';
+      try{
+        const perms=Object.fromEntries(Object.keys(PERMS).map(k=>[k,st.perms[k]===true]));
+        await db.collection('usuarios').doc(email).set({nome,funcao:st.funcao,perms,ativo:st.ativo===true,naLista:st.naLista!==false,atualizadoEm:Date.now()});
+        const outros=pessoas.filter(p=>p.id!==email);await atualizarEquipe([...outros,{id:email,nome,ativo:st.ativo===true,naLista:st.naLista!==false}]);
+        fechar();toast(ed?'Pessoa atualizada':'Pessoa cadastrada. Agora ela já pode entrar com esse Gmail.');
+      }catch(e){erro(e);btn.disabled=false;btn.textContent='Salvar'}
+    });
+  });
+}
+function confirmarRemover(p){
+  abrirSheet(`<h2>Remover ${esc(p.nome)}?</h2><p class="muted" style="margin:0">Ela não entra mais no mural. As entregas que ela lançou continuam lá.</p>
+    <div class="actions"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn bad" data-ok>Remover</button></div>`,
+  s=>s.addEventListener('click',async ev=>{
+    if(ev.target.closest('[data-x]'))abrirPessoa(p);
+    if(ev.target.closest('[data-ok]')){try{await db.collection('usuarios').doc(p.id).delete();await atualizarEquipe(pessoas.filter(x=>x.id!==p.id));fechar();toast('Pessoa removida')}catch(e){erro(e)}}
+  }));
+}
+// nomes que aparecem no formulário do mural
+function atualizarEquipe(lista){
+  const vendedores=[...new Set(lista.filter(p=>p.ativo&&p.naLista!==false).map(p=>p.nome))].sort((a,b)=>a.localeCompare(b));
+  return db.collection('config').doc('equipe').set({vendedores,atualizadoEm:Date.now()});
+}
+
+/* ---------- valores ---------- */
+function mesAtual(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}
+$('#mes').value=mesAtual();
+$('#mes').addEventListener('change',carregarValores);
+let dadosMes=null;
+// ao vivo: apagar, editar ou marcar problema no mural muda os números na hora
+/* ---------- acerto do dia com cada freteiro (só o Bruno vê) ---------- */
+let pararAcerto=null,diaAcerto=null,dadosAcerto=[];
+const hojeTxt=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// para onde foi o dinheiro de cada entrega
+function destinoAcerto(e,pixDele){const p=pagamentoDe(e);
+  if(p==='entrega')return e.acertoPix?(pixDele?'pixdele':'pix'):'mao';
+  if(p==='junto')return 'mao';if(p==='pix'||p==='pago')return 'pix';if(p==='nota')return 'nota';if(p==='vendedor')return 'vendedor';return 'mao'}
+const PAG_TXT={entrega:'Cobrado na entrega',pix:'Pago no Pix (antes)',pago:'Já pago',junto:'Dinheiro junto com a nota',nota:'Frete na nota',vendedor:'Por conta do vendedor'};
+function carregarAcerto(){
+  const d=$('#adia').value||hojeTxt();$('#adia').value=d;
+  if(pararAcerto&&diaAcerto===d){renderAcerto();return}
+  pararAcerto&&pararAcerto();diaAcerto=d;$('#acerto').innerHTML='<div class="muted">Carregando…</div>';
+  pararAcerto=db.collection('entregas').where('data','==',d).onSnapshot(snap=>{contarSnap(snap);dadosAcerto=snap.docs.map(x=>({id:x.id,status:'pendente',...x.data()})).filter(x=>!x.lixeira);if(aba==='acerto')renderAcerto();renderInicio()},
+    ()=>{pararAcerto=null;diaAcerto=null;$('#acerto').innerHTML='<div class="muted">Não consegui carregar. Confira a internet.</div>'});
+}
+$('#adia').addEventListener('change',carregarAcerto);
+function renderAcerto(){
+  const ent=dadosAcerto.filter(e=>e.status==='entregue'),num=v=>Number(v)||0;
+  const pend=dadosAcerto.filter(e=>e.status==='pendente').length,prob=dadosAcerto.filter(e=>e.status==='problema').length;
+  const grupos={};for(const e of ent){const n=(e.carregadoPor==='Thiago'?'Tiago':e.carregadoPor)||'';(grupos[n]=grupos[n]||[]).push(e)}
+  const nomes=Object.keys(grupos).sort((a,b)=>(a?0:1)-(b?0:1)||a.localeCompare(b));
+  let html=pend||prob?`<div class="muted">${pend?`${pend} entrega${pend===1?'':'s'} ainda pendente${pend===1?'':'s'}`:''}${pend&&prob?' · ':''}${prob?`${prob} com problema (não entra na conta)`:''}</div>`:'';
+  if(!ent.length)html+='<div class="card"><span class="muted">Nenhuma entrega marcada como entregue neste dia.</span></div>';
+  let totalRec=0;
+  for(const n of nomes){
+    // freteiro com Pix próprio: o Pix cobrado na entrega caiu na conta dele, então também é para repassar
+    const pd=!!(n&&pixDoFreteiro(msgCfg,n));
+    const l=grupos[n].sort((a,b)=>(a.cliente||'').localeCompare(b.cliente||'')),soma=k=>l.filter(e=>destinoAcerto(e,pd)===k).reduce((s,e)=>s+num(e.frete),0);
+    const mao=soma('mao')+soma('pixdele'),acertado=l.every(e=>e.acertadoEm);totalRec+=mao;
+    html+=`<div class="card acard">
+      <div class="row"><strong style="font-size:18px">${n?'🚚 '+esc(n):'⚠ Sem quem carregou'}</strong><span class="sp"></span><span class="muted">${l.length} entrega${l.length===1?'':'s'}</span></div>
+      ${n?'':'<p class="muted" style="margin:0">Marque no mural quem carregou (segurar o cartão → Quem carregou) para entrar na conta do freteiro.</p>'}
+      ${n?(acertado?`<div class="money ok"><small>✓ Já acertado ${esc(new Date(Math.max(...l.map(e=>e.acertadoEm))).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</small><b>${real(mao)}</b></div>`
+        :mao?`<div class="money"><small>${esc(n)} tem que te entregar</small><b>${real(mao)}</b><small>${soma('pixdele')?'dinheiro + Pix que caiu na conta dele':'em dinheiro'}</small></div>`:`<div class="money ok"><small>Nenhum dinheiro ficou com ${esc(n)}</small><b>✓ Nada a receber</b></div>`):''}
+      ${l.map(e=>{const p=pagamentoDe(e),dst=destinoAcerto(e,pd),ic={mao:'💵',pixdele:'📲',pix:'📲',nota:'🧾',vendedor:'🧑‍💼'}[dst]||'💵';return `<div class="alinha${e.acertadoEm?' ok':''}"><span style="font-size:20px">${ic}</span><span class="cli"><b>${esc(e.cliente||'Sem nome')}</b><small>${esc(e.bairro||'')}${p==='entrega'?'':' · '+esc(PAG_TXT[p]||'')+(p==='vendedor'&&e.fretePor?' ('+esc(e.fretePor)+')':'')}</small></span>
+        ${p==='entrega'?`<button type="button" class="chip" data-apix="${esc(e.id)}" aria-pressed="${!!e.acertoPix}">${e.acertoPix?(pd?'📲 Pix dele':'📲 Pix'):'💵 Dinheiro'}</button>`:''}<span class="v">${real(num(e.frete))}</span></div>`}).join('')}
+      <div class="aresumo">
+        
+        ${soma('pixdele')?`<div class="muted"><span>em dinheiro ${real(soma('mao'))} + no Pix dele ${real(soma('pixdele'))}</span></div>`:''}
+        ${soma('pix')?`<div><span>📲 Pago no Pix</span><b>${real(soma('pix'))}</b></div>`:''}
+        ${soma('nota')?`<div><span>🧾 Frete na nota</span><b>${real(soma('nota'))}</b></div>`:''}
+        ${soma('vendedor')?`<div><span>Por conta do vendedor</span><b>${real(soma('vendedor'))}</b></div>`:''}
+        <div class="atot"><span>Total de fretes</span><b>${real(l.reduce((s,e)=>s+num(e.frete),0))}</b></div>
+      </div>
+      ${n?(acertado?`<div class="row"><span class="sp"></span><button type="button" class="btn ghost" data-desacertar="${esc(n)}">Desfazer o acerto</button></div>`
+        :`<button type="button" class="grande vd" data-acertar="${esc(n)}">${mao?`✓ Recebi ${real(mao)} do ${esc(n)}`:'✓ Marcar como acertado'}</button>`):''}
+    </div>`;
+  }
+  if(nomes.length>1){const t=totalRec;
+    html+=`<div class="card"><div class="row"><strong>Total para receber dos freteiros</strong><span class="sp"></span><b style="font-size:20px">${real(t)}</b></div></div>`}
+  $('#acerto').innerHTML=html;
+}
+$('#acerto').addEventListener('click',async ev=>{
+  const px=ev.target.closest('[data-apix]');
+  if(px){const e=dadosAcerto.find(x=>x.id===px.dataset.apix);if(!e)return;e.acertoPix=!e.acertoPix;renderAcerto();
+    db.collection('entregas').doc(e.id).update({acertoPix:e.acertoPix}).catch(erro);return}
+  const ac=ev.target.closest('[data-acertar],[data-desacertar]');if(!ac)return;
+  const n=ac.dataset.acertar||ac.dataset.desacertar,agora=ac.dataset.acertar?Date.now():null;
+  const l=dadosAcerto.filter(e=>e.status==='entregue'&&((e.carregadoPor==='Thiago'?'Tiago':e.carregadoPor)||'')===n);
+  try{for(const e of l){e.acertadoEm=agora;await db.collection('entregas').doc(e.id).update({acertadoEm:agora})}renderAcerto();toast(agora?'Acerto com '+n+' registrado':'Acerto desfeito')}catch(e){erro(e)}
+});
+
+/* ---------- histórico de alterações (coleção historico; o mural grava, só o Bruno lê) ---------- */
+let histDia=null,histDados=[],pararHist=null;
+function carregarHistorico(){
+  const d=$('#hdia').value||hojeTxt();$('#hdia').value=d;
+  if(pararHist&&histDia===d){renderHistorico();return}
+  pararHist&&pararHist();histDia=d;$('#hlista').innerHTML='<div class="muted">Carregando…</div>';
+  const [y,m,dd]=d.split('-').map(Number),ini=new Date(y,m-1,dd).getTime(),fim=ini+864e5;
+  pararHist=db.collection('historico').where('em','>=',ini).where('em','<',fim).onSnapshot(snap=>{contarSnap(snap);histDados=snap.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>b.em-a.em);if(aba==='historico')renderHistorico()},
+    e=>{pararHist=null;histDia=null;$('#hlista').innerHTML=`<div class="card"><span class="muted">${e?.code==='permission-denied'?'Falta publicar as regras novas do Firebase (com a parte do histórico).':'Não consegui carregar. Confira a internet.'}</span></div>`});
+}
+$('#hdia').addEventListener('change',carregarHistorico);
+$('#hpessoa').addEventListener('change',()=>renderHistorico());
+function renderHistorico(){
+  const pessoas=[...new Set(histDados.map(h=>h.por||'?'))].sort(),sel=$('#hpessoa').value;
+  $('#hpessoa').innerHTML='<option value="">Todas as pessoas</option>'+pessoas.map(p=>`<option${p===sel?' selected':''}>${esc(p)}</option>`).join('');
+  const l=histDados.filter(h=>!sel||h.por===sel);
+  $('#hlista').innerHTML=l.length?l.map(h=>`<div class="card hitem"><div class="row"><b>${esc(new Date(h.em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}</b><span>${esc(h.por||'?')}</span><span class="sp"></span><span class="pill ${/Apagou/.test(h.acao)?'p-bad':/Lançou/.test(h.acao)?'p-ok':''}">${esc(h.acao)}</span></div>
+    <div><b>${esc(h.cliente||'Entrega')}</b>${h.dia?` <span class="muted">· entrega de ${esc(h.dia.split('-').reverse().slice(0,2).join('/'))}</span>`:''}</div>
+    ${(h.mudancas||[]).length?`<ul class="hmud">${h.mudancas.map(m=>`<li><b>${esc(m.campo)}:</b> <s>${esc(m.antes)}</s> → ${esc(m.depois)}</li>`).join('')}</ul>`:''}</div>`).join('')
+    :'<div class="card"><span class="muted">Nada registrado neste dia.</span></div>';
+}
+
+let pararValores=null,mesOuvido=null;
+function carregarValores(){
+  const m=$('#mes').value||mesAtual(),[y,mm]=m.split('-').map(Number),fim=new Date(y,mm,0).getDate();
+  if(pararValores&&mesOuvido===m){if(dadosMes)renderValores();return}
+  pararValores&&pararValores();mesOuvido=m;dadosMes=null;
+  $('#kpis').innerHTML='<div class="muted">Carregando…</div>';$('#chart').innerHTML='';$('#tabPessoas').innerHTML='';$('#tabDias').innerHTML='';
+  pararValores=db.collection('entregas').where('data','>=',m+'-01').where('data','<=',m+'-'+String(fim).padStart(2,'0')).onSnapshot(snap=>{
+    contarSnap(snap);dadosMes={m,fim,l:snap.docs.map(d=>({id:d.id,status:'pendente',...d.data()})).filter(x=>!x.lixeira)};if(aba==='valores')renderValores();
+  },()=>{pararValores=null;mesOuvido=null;$('#kpis').innerHTML='<div class="muted">Não consegui carregar os valores. Confira a internet.</div>'});
+}
+function renderValores(){
+  // entregas com problema não entram em nenhuma conta (as apagadas já não existem mais)
+  const {m,fim}=dadosMes,num=v=>Number(v)||0,l=dadosMes.l.filter(e=>e.status!=='problema'),nProb=dadosMes.l.length-l.length;
+  const ent=l.filter(e=>e.status==='entregue'),soma=(a,f)=>a.reduce((s,e)=>s+f(e),0);
+  const tEnt=soma(ent,e=>num(e.frete)),tLanc=soma(l,e=>num(e.frete));
+  const conta=l.filter(e=>e.fretePor),mais=l.filter(e=>ajusteDe(e).por),sinal=v=>(v>0?'+':'')+real(v);
+  const nomeMes=new Date(m+'-15T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  $('#kpis').innerHTML=[
+    ['Fretes entregues',real(tEnt),`${ent.length} entrega${ent.length===1?'':'s'} em ${nomeMes}`],
+    ['Fretes lançados',real(tLanc),`${l.length} no total, com as pendentes${nProb?` · ${nProb} com problema fora da conta`:''}`],
+    ['Por conta dos vendedores',real(soma(conta,e=>num(e.frete))),`${conta.length} entrega${conta.length===1?'':'s'}`],
+    ['Ajustes dos vendedores',sinal(soma(mais,e=>ajusteDe(e).valor)),`${mais.length} vez${mais.length===1?'':'es'} (somando o que puseram a mais e a menos)`]
+  ].map(([k,v,s])=>`<div class="kpi"><span class="k">${k}</span><span class="v">${v}</span><span class="s">${esc(s)}</span></div>`).join('');
+  // por dia
+  const dias=Array.from({length:fim},(_,i)=>{const d=m+'-'+String(i+1).padStart(2,'0'),x=ent.filter(e=>e.data===d);return {dia:i+1,v:soma(x,e=>num(e.frete)),n:x.length}});
+  desenharGrafico(dias);
+  $('#tabDias').innerHTML=`<table><thead><tr><th>Dia</th><th class="n">Entregas</th><th class="n">Fretes entregues</th></tr></thead><tbody>${dias.filter(d=>d.n).map(d=>`<tr><td>${d.dia}</td><td class="n">${d.n}</td><td class="n">${real(d.v)}</td></tr>`).join('')||'<tr><td colspan="3" class="muted">Nenhuma entrega entregue neste mês.</td></tr>'}</tbody></table>`;
+  // por pessoa
+  const P={},pp=n=>P[n]||(P[n]={n:0,v:0,cn:0,cv:0,mn:0,mv:0});
+  for(const e of l){pp(e.criadoPorNome||'Sem nome');P[e.criadoPorNome||'Sem nome'].n++;P[e.criadoPorNome||'Sem nome'].v+=num(e.frete);
+    if(e.fretePor){pp(e.fretePor).cn++;P[e.fretePor].cv+=num(e.frete)}
+    const aj=ajusteDe(e);if(aj.por){pp(aj.por).mn++;P[aj.por].mv+=aj.valor}}
+  const linhas=Object.entries(P).sort((a,b)=>b[1].v-a[1].v),max=Math.max(1,...linhas.map(([,x])=>x.v));
+  $('#tabPessoas').innerHTML=linhas.length?`<table><thead><tr><th>Nome</th><th class="n">Lançou</th><th class="n">Fretes lançados</th><th class="n">Pagou por conta</th><th class="n">Ajustes</th></tr></thead><tbody>
+    ${linhas.map(([n,x])=>`<tr><td>${esc(n)}</td><td class="n">${x.n}</td><td class="n">${real(x.v)}<div class="hbar" style="width:${x.v/max*100}%"></div></td>
+      <td class="n">${x.cn?`${real(x.cv)} <span class="muted">(${x.cn})</span>`:'—'}</td><td class="n">${x.mn?`${sinal(x.mv)} <span class="muted">(${x.mn})</span>`:'—'}</td></tr>`).join('')}</tbody></table>`
+    :'<p class="muted">Nenhuma entrega neste mês.</p>';
+}
+function desenharGrafico(dias){
+  const box=$('#chart'),W=Math.max(280,box.clientWidth||600),H=220,L=52,R=8,T=12,B=24,iw=W-L-R,ih=H-T-B;
+  const max=Math.max(...dias.map(d=>d.v));
+  if(!max){box.innerHTML='<p class="muted" style="margin:0">Nenhum frete entregue neste mês ainda.</p>';return}
+  // escala com números redondos
+  const passo=Math.pow(10,Math.floor(Math.log10(max/3))),cand=[1,2,2.5,5,10].map(k=>k*passo).find(p=>max/p<=4)||passo*10,top=Math.ceil(max/cand)*cand;
+  const y=v=>T+ih-v/top*ih,bw=iw/dias.length,gap=Math.min(2,bw*.2);
+  let svg=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fretes entregues por dia">`;
+  for(let v=0;v<=top+1e-9;v+=cand)svg+=`<line class="gl" x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}"/><text class="ax" x="${L-6}" y="${y(v)+4}" text-anchor="end">${realCurto(v)}</text>`;
+  dias.forEach((d,i)=>{const x=L+i*bw,h=ih-(y(d.v)-T),bx=x+gap/2,w=bw-gap;
+    if(d.v){const r=Math.min(4,w/2,h);svg+=`<path class="bar" data-i="${i}" d="M${bx},${T+ih} V${y(d.v)+r} Q${bx},${y(d.v)} ${bx+r},${y(d.v)} H${bx+w-r} Q${bx+w},${y(d.v)} ${bx+w},${y(d.v)+r} V${T+ih} Z"/>`}
+    svg+=`<rect class="hit" data-i="${i}" x="${x}" y="${T}" width="${bw}" height="${ih}"/>`;
+    if(d.dia===1||d.dia%5===0)svg+=`<text class="ax" x="${x+bw/2}" y="${H-6}" text-anchor="middle">${d.dia}</text>`});
+  svg+=`<line x1="${L}" x2="${W-R}" y1="${T+ih}" y2="${T+ih}" stroke="var(--line)"/></svg><div class="tip" hidden></div>`;
+  box.innerHTML=svg;
+  const tip=box.querySelector('.tip');
+  const mostrar=ev=>{const h=ev.target.closest('.hit');box.querySelectorAll('.bar.on').forEach(b=>b.classList.remove('on'));if(!h){tip.hidden=true;return}
+    const d=dias[+h.dataset.i];box.querySelector(`.bar[data-i="${h.dataset.i}"]`)?.classList.add('on');
+    tip.innerHTML=`Dia ${d.dia}: <b>${real(d.v)}</b> · ${d.n} entrega${d.n===1?'':'s'}`;tip.hidden=false;
+    const rb=box.getBoundingClientRect(),hb=h.getBoundingClientRect();
+    tip.style.left=Math.min(rb.width-70,Math.max(70,hb.left-rb.left+hb.width/2))+'px';tip.style.top=Math.max(20,(y(d.v)/H)*rb.height-6)+'px'};
+  box.addEventListener('pointermove',mostrar);box.addEventListener('click',mostrar);box.addEventListener('pointerleave',()=>{tip.hidden=true;box.querySelectorAll('.bar.on').forEach(b=>b.classList.remove('on'))});
+}
+let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(dadosMes&&aba==='valores')renderValores()},150)});
+
+/* ---------- ajustes ---------- */
+let tabela=FRETES_PADRAO.map(x=>({...x})),pararT=null,tabelaMexida=false;
+function renderTabela(){$('#tlista').innerHTML=tabela.map((t,i)=>`<div class="trow"><input type="text" data-tn="${i}" value="${esc(t.nome)}" aria-label="Bairro">
+  <input type="text" data-tv="${i}" inputmode="numeric" value="${t.valor===null||t.valor===undefined?'':real(t.valor)}" placeholder="consultar" aria-label="Valor do frete"><button type="button" class="tdir s-${t.dir||direcaoPadrao(t.nome)}" data-tdir="${i}" aria-label="Direção: ${DIRECOES[t.dir||direcaoPadrao(t.nome)].nome}. Toque para trocar">${DIRECOES[t.dir||direcaoPadrao(t.nome)].seta}</button><button type="button" data-tdel="${i}" aria-label="Tirar ${esc(t.nome)}">×</button></div>`).join('')}
+$('#tlista').addEventListener('input',e=>{tabelaMexida=true;const n=e.target.dataset.tn,v=e.target.dataset.tv;
+  if(n!==undefined)tabela[+n].nome=e.target.value;
+  if(v!==undefined){const d=soDig(e.target.value).slice(0,7);tabela[+v].valor=d?Number(d)/100:null;e.target.value=d?real(tabela[+v].valor):''}});
+$('#tlista').addEventListener('click',e=>{const dr=e.target.closest('[data-tdir]');if(dr){tabelaMexida=true;const t=tabela[+dr.dataset.tdir],ord=['norte','centro','sul'];t.dir=ord[(ord.indexOf(t.dir||direcaoPadrao(t.nome))+1)%3];renderTabela();return}
+  const b=e.target.closest('[data-tdel]');if(!b)return;tabelaMexida=true;tabela.splice(+b.dataset.tdel,1);renderTabela()});
+$('#tadd').addEventListener('click',()=>{tabelaMexida=true;tabela.push({nome:'',valor:null,dir:'centro'});renderTabela();$(`[data-tn="${tabela.length-1}"]`).focus()});
+$('#tsalvar').addEventListener('click',async e=>{const l=tabela.map(t=>({nome:t.nome.trim().replace(/\s+/g,' '),valor:t.valor,dir:t.dir||direcaoPadrao(t.nome)})).filter(t=>t.nome);
+  const vistos=new Set();for(const t of l){const k=semAcento(t.nome);if(vistos.has(k)){toast(`"${t.nome}" está repetido na tabela.`);return}vistos.add(k)}
+  const b=e.currentTarget;b.disabled=true;
+  try{await db.collection('config').doc('fretes').set({lista:l,atualizadoEm:Date.now()});tabelaMexida=false;toast('Tabela de fretes salva. Vale para as próximas entregas.')}catch(er){erro(er)}b.disabled=false});
+let motivos=[...MOTIVOS_PADRAO],pararM=null;
+function renderMotivos(){$('#mlista').innerHTML=motivos.map((m,i)=>`<span class="chip" style="display:inline-flex;gap:8px;align-items:center">${esc(m)}<button type="button" data-mdel="${i}" aria-label="Apagar o motivo ${esc(m)}" style="border:0;background:var(--line);border-radius:99px;width:24px;height:24px;line-height:1">×</button></span>`).join('')||'<span class="muted">Nenhum motivo. Cadastre pelo menos um.</span>'}
+/* ---------- loja e entregas (config/geral) ---------- */
+let geral=geralDe(null);
+// as caixas de texto só são preenchidas ao carregar ou voltar ao padrão (para não apagar o que está sendo digitado)
+function preencherGeral(){$('#gloja').value=geral.loja;$('#gcond').value=geral.condominio;renderGeral()}
+// um campo de Pix para cada nome de "Quem carrega" (guarda o que já foi digitado)
+let msgCfg=mensagemDe(null);
+function renderPixFret(){
+  const atual={...msgCfg.pixPor};document.querySelectorAll('#pixfret [data-pixf]').forEach(i=>{atual[i.dataset.pixf]=i.value});
+  $('#pixfret').innerHTML=geral.carregadores.map(n=>`<div class="row"><label style="min-width:70px;font-weight:600">🚚 ${esc(n)}</label><input type="text" data-pixf="${esc(n)}" value="${esc(atual[n]||'')}" maxlength="80" autocomplete="off" placeholder="Vazio = Pix da loja" style="flex:1;min-width:0;width:auto"></div>`).join('');
+}
+function renderGeral(){renderPixFret();renderAvisos();
+  const chips=(l,k)=>l.map((x,i)=>`<span class="chip" style="display:inline-flex;gap:8px;align-items:center">${esc(x)}<button type="button" data-gdel="${k}" data-i="${i}" aria-label="Tirar ${esc(x)}" style="border:0;background:none;padding:0;font-size:16px;line-height:1">×</button></span>`).join('');
+  $('#gcarr').innerHTML=chips(geral.carregadores,'carregadores');$('#gprod').innerHTML=chips(geral.produtos,'produtos');
+}
+document.addEventListener('click',e=>{
+  const d=e.target.closest('[data-gdel]');if(d){const k=d.dataset.gdel;geral[k]=geral[k].filter((_,i)=>i!==+d.dataset.i);renderGeral();return}
+  const a=e.target.closest('[data-add]');if(a){const k=a.dataset.add,inp=$(k==='produtos'?'#gprodnovo':'#gcarrnovo'),v=inp.value.trim().replace(/\s+/g,' ');
+    if(!v){inp.focus();return}if(geral[k].some(x=>x.toLowerCase()===v.toLowerCase())){toast('Já está na lista.');return}
+    geral[k]=[...geral[k],v];inp.value='';renderGeral();toast('Adicionado. Toque em Salvar para valer no mural.')}
+});
+$('#gpadrao').addEventListener('click',()=>{geral=geralDe(null);preencherGeral();previa();toast('Voltou ao padrão. Toque em Salvar para valer no mural.')});
+$('#gsalvar').addEventListener('click',()=>{
+  const loja=$('#gloja').value.trim().replace(/\s+/g,' '),cond=Number(String($('#gcond').value).replace(/\D/g,''));
+  if(!loja){toast('Escreva o nome da loja.');$('#gloja').focus();return}
+  if(!(cond>0)){toast('Coloque o valor do condomínio.');$('#gcond').focus();return}
+  if(!geral.carregadores.length||!geral.produtos.length){toast('Deixe pelo menos um nome e um produto.');return}
+  geral={...geral,loja,condominio:cond};
+  db.collection('config').doc('geral').set({...geral,atualizadoEm:Date.now()}).then(()=>{preencherGeral();toast('Salvo. Vale no mural quando ele for aberto de novo.')}).catch(erro)});
+
+/* ---------- avisos no Google Agenda (privado/avisos: só o Bruno lê e grava; o robô lê daqui) ---------- */
+// regras: {tipo: {pessoas:[nomes ou '__criador'], agenda:true}} (e-mail foi tirado a pedido do Bruno)
+// canais {agenda, telegram}; tgToken = código do robô do Telegram; tgCod {Nome: código do link}; o robô grava privado/telegram {bot, ids:{Nome: chat}, erro}; tipos: nova, entregue, alteracao, problema:<motivo>, problema:__outro
+let avisos={},avRegras={},avCanais={agenda:true,telegram:true},avTgToken='',avTgCod={},avTg={},avCarregado=false,avLemb=30,avTurnos={manha:['08:00','12:00'],tarde:['13:00','18:00'],qualquer:['08:00','18:00']},avExtras=[];
+const AV_FIXOS=['Gerente','Estoquista'],CRIADOR='__criador';
+const avPessoas=()=>[...new Set(['Bruno',...geral.carregadores,...AV_FIXOS,...avExtras])];
+function avTipos(){return [['nova','🚚 Entrega nova'],['entregue','✅ Entrega concluída'],['alteracao','✏ Alguém alterou uma entrega'],
+  ...motivos.map(m=>['problema:'+m,'⚠ Problema: '+m]),['problema:__outro','⚠ Problema: outro motivo']]}
+// lista antiga (antes da personalização): entregas para "emails", problemas para gerente/estoquista
+function avMigrar(d){
+  avisos={...(d.emails||{}),...(d.problemas||{})};avExtras=Object.keys(avisos).filter(n=>!['Bruno',...geral.carregadores,...AV_FIXOS].includes(n));
+  avLemb=Number(d.lembrete)>=0&&d.lembrete!==undefined?Number(d.lembrete):30;if(d.turnos)avTurnos={...avTurnos,...d.turnos};
+  avCanais={agenda:true,telegram:true,...(d.canais||{})};avTgToken=d.tgToken||'';avTgCod={...(d.tgCod||{})};
+  avExtras=[...new Set([...avExtras,...Object.keys(avTgCod).filter(n=>!avPessoas().includes(n))])];
+  if(d.regras){avRegras=d.regras;return}
+  avRegras={nova:{pessoas:Object.keys(d.emails||{}),agenda:true,email:false}};
+  const pb=Object.keys(d.problemas||{});for(const [k] of avTipos())if(k.startsWith('problema:'))avRegras[k]={pessoas:pb,agenda:true,email:false};
+}
+function lerTelaAvisos(){
+  document.querySelectorAll('#avlista [data-av]').forEach(i=>{avisos[i.dataset.av]=i.value.trim().toLowerCase()});
+  const l=+$('#avlemb').value;if($('#avlemb').value!==''&&l>=0)avLemb=l;
+  avTgToken=$('#avtgtoken').value.trim();
+  document.querySelectorAll('#avturnos [data-tu]').forEach(i=>{avTurnos[i.dataset.tu][+i.dataset.k]=i.value});
+}
+// ler=false quando os dados acabaram de chegar do servidor (não pode pegar o que está na tela, que ainda está vazio)
+function renderAvisos(ler=true){
+  if(ler&&$('#avlista').innerHTML)lerTelaAvisos();
+  $('#avlista').innerHTML=avPessoas().map(n=>`<div class="row"><label style="min-width:90px;font-weight:600">${esc(n)}</label><input type="email" data-av="${esc(n)}" value="${esc(avisos[n]||'')}" maxlength="80" autocomplete="off" placeholder="Gmail (vazio = não recebe nada)" style="flex:1;min-width:0;width:auto">${n==='Bruno'?'':`<button type="button" class="btn ghost avtirar" data-avx="${esc(n)}" aria-label="Tirar ${esc(n)} dos avisos" title="Tirar dos avisos">×</button>`}</div>`).join('');
+  const quem=[...avPessoas().map(n=>[n,n]),[CRIADOR,'✍ Quem lançou a nota']];
+  $('#avregras').innerHTML=avTipos().map(([k,t])=>{const r=avRegras[k]||{pessoas:[],agenda:true,email:false};
+    return `<div class="avtipo"><b>${esc(t)}</b><div class="chips">${quem.map(([v,n])=>`<button type="button" class="chip" data-rt="${esc(k)}" data-rp="${esc(v)}" aria-pressed="${(r.pessoas||[]).includes(v)}">${esc(n)}</button>`).join('')}</div></div>`}).join('');
+  renderTeste();renderCadastro();renderTelegram();
+  $('#avcanais').innerHTML=[['telegram','✈ Telegram'],['agenda','📅 Google Agenda']].map(([k,n])=>`<button type="button" class="chip" data-canal="${k}" aria-pressed="${avCanais[k]!==false}">${n}</button>`).join('');
+  $('#avtgtoken').value=avTgToken;
+  $('#avlemb').value=avLemb;
+  $('#avturnos').innerHTML=[['manha','Manhã'],['tarde','Tarde'],['qualquer','Qualquer turno']].map(([k,n])=>`<div class="row" style="flex-wrap:wrap"><label style="flex:1 1 100%;font-weight:600">${n}</label><input type="time" data-tu="${k}" data-k="0" value="${esc(avTurnos[k][0])}" style="width:auto"><span>até</span><input type="time" data-tu="${k}" data-k="1" value="${esc(avTurnos[k][1])}" style="width:auto"></div>`).join('');
+}
+$('#avregras').addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b)return;const k=b.dataset.rt,r=avRegras[k]=avRegras[k]||{pessoas:[],agenda:true,email:false};
+  const v=b.dataset.rp;r.pessoas=(r.pessoas||[]).includes(v)?r.pessoas.filter(x=>x!==v):[...(r.pessoas||[]),v];r.agenda=true;r.email=false;
+  b.setAttribute('aria-pressed',r.pessoas.includes(v))});
+$('#avadd').addEventListener('click',()=>{const v=$('#avnovo').value.trim().replace(/\s+/g,' ');if(!v){$('#avnovo').focus();return}
+  if(avPessoas().some(n=>n.toLowerCase()===v.toLowerCase())){toast('Esse nome já está na lista.');return}
+  avExtras.push(v);$('#avnovo').value='';renderAvisos();toast('Coloque o Gmail e toque em Salvar.')});
+// ---- pegar do cadastro (Pessoas): quem já entra no mural tem o Gmail lá; um toque põe na lista de avisos ----
+const pn1=t=>String(t||'').split(' ')[0].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^th/,'t');
+function renderCadastro(){
+  if(!$('#avcad'))return;
+  const usados=new Set(Object.values(avisos).map(v=>String(v||'').toLowerCase()).filter(Boolean));
+  const eu=auth.currentUser&&String(auth.currentUser.email||'').toLowerCase();
+  const l=[...(eu&&!avisos.Bruno&&!usados.has(eu)?[{id:eu,nome:'Bruno (você)'}]:[]),
+    ...pessoas.filter(p=>p.ativo!==false&&!usados.has(String(p.id).toLowerCase())).sort((a,b)=>(a.nome||'').localeCompare(b.nome||''))];
+  $('#avcad').innerHTML=l.length?l.map(p=>`<button type="button" class="chip" data-cad="${esc(p.id)}">+ ${esc(p.nome||p.id)}</button>`).join(''):'<span class="muted">Todos os cadastrados já estão na lista.</span>';
+}
+$('#avcad').addEventListener('click',e=>{const b=e.target.closest('[data-cad]');if(!b)return;
+  const eu=auth.currentUser&&String(auth.currentUser.email||'').toLowerCase();
+  const p=b.dataset.cad===eu&&!pessoas.some(x=>x.id===eu)?{id:eu,nome:'Bruno'}:pessoas.find(x=>x.id===b.dataset.cad);if(!p)return;lerTelaAvisos();
+  // se combina com uma linha que já existe (mesmo primeiro nome, ou função gerente) e ela está vazia, preenche ela
+  let linha=avPessoas().find(n=>!avisos[n]&&(pn1(n)===pn1(p.nome)||(n==='Gerente'&&p.funcao==='gerente')));
+  if(!linha){linha=p.nome||p.id;if(avPessoas().some(n=>n.toLowerCase()===linha.toLowerCase()))linha=linha+' ('+p.id.split('@')[0]+')';avExtras.push(linha)}
+  avisos[linha]=String(p.id).toLowerCase();
+  renderAvisos(false);toast(`${linha} entrou com o Gmail do cadastro. Escolha o que ele(a) recebe e toque em Salvar.`)});
+
+// ---- ✈ Telegram: o robô do Google confere a cada 5 min quem tocou em "Iniciar" pelo link (código de cada pessoa em tgCod) ----
+const tgNovoCod=()=>Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
+function tgLink(n){return avTg.bot&&avTgCod[n]?`https://t.me/${avTg.bot}?start=${avTgCod[n]}`:''}
+// cada pessoa precisa de um código salvo antes de mandar o link (senão o robô não sabe quem é)
+function garantirCodigos(){
+  if(!avCarregado)return;const novos={};
+  for(const n of avPessoas())if(!avTgCod[n]){avTgCod[n]=tgNovoCod();novos[n]=avTgCod[n]}
+  if(Object.keys(novos).length)db.collection('privado').doc('avisos').set({tgCod:{...avTgCod}},{merge:true}).catch(erro);
+}
+function renderTelegram(){
+  garantirCodigos();
+  const ids=avTg.ids||{},tok=avTgToken;
+  $('#avtgst').innerHTML=!tok?'Ainda sem robô. Siga o "Como criar" acima.'
+    :avTg.erro?`<b style="color:var(--bad)">⚠ ${esc(avTg.erro)}</b> Confira o código e toque em Salvar.`
+    :avTg.bot?`✓ Robô do Telegram: <b>@${esc(avTg.bot)}</b>. Mande o link para cada pessoa; ela abre e toca em <b>Iniciar</b> (liga em até 5 minutos).`
+    :'⏳ Código salvo. Aguardando o robô conferir (até 5 minutos)…';
+  $('#avtgajuda').open=!tok;
+  $('#avtglista').innerHTML=avPessoas().map(n=>{const l=tgLink(n);
+    const acao=ids[n]?'<span class="tgok">✓ Telegram ligado</span>'
+      :!l?'<span class="muted">Link aparece quando o robô estiver pronto</span>'
+      :n==='Bruno'?`<a class="btn" href="${esc(l)}" target="_blank" rel="noopener">Abrir no meu Telegram</a>`
+      :`<a class="btn" href="https://wa.me/?text=${encodeURIComponent(`Oi, ${n}! Para receber os avisos do Mural de Fretes no Telegram, abra este link e toque em "Iniciar":\n${l}`)}" target="_blank" rel="noopener">📲 Mandar no WhatsApp</a><button type="button" class="btn ghost" data-tgcopia="${esc(n)}">📋 Copiar link</button>`;
+    return `<div class="row" style="flex-wrap:wrap"><label style="min-width:90px;font-weight:600">${esc(n)}</label>${acao}</div>`}).join('');
+}
+$('#avtglista').addEventListener('click',e=>{const b=e.target.closest('[data-tgcopia]');if(!b)return;
+  navigator.clipboard.writeText(tgLink(b.dataset.tgcopia)).then(()=>toast('Link copiado. Mande para '+b.dataset.tgcopia+'.'),()=>toast('Não consegui copiar.'))});
+$('#avcanais').addEventListener('click',e=>{const b=e.target.closest('[data-canal]');if(!b)return;const k=b.dataset.canal;
+  avCanais[k]=avCanais[k]===false;b.setAttribute('aria-pressed',avCanais[k]);toast('Toque em Salvar para valer.')});
+let pararTg=null;
+
+// ---- teste: o painel pede em privado/teste; o robô cria o aviso e responde no mesmo documento ----
+let avTeste={},avTesteSel=null,pararTeste=null;
+function renderTeste(){
+  const com=avPessoas().filter(n=>avisos[n]||(avTg.ids||{})[n]);
+  if(!avTesteSel&&com.length)avTesteSel=new Set(com);
+  $('#avtquem').innerHTML=com.length?com.map(n=>`<button type="button" class="chip" data-tq="${esc(n)}" aria-pressed="${avTesteSel.has(n)}">${esc(n)}</button>`).join(''):'<span class="muted">Ninguém com Telegram ligado ou Gmail salvo ainda.</span>';
+  const t=avTeste,h=x=>new Date(x).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+  let st='';
+  if(t.pedidoEm&&t.feitoEm>=t.pedidoEm)st=t.erro&&!(t.tg||[]).length&&!(t.para||[]).length?`⚠ O robô tentou às ${h(t.feitoEm)}, mas deu erro: ${esc(t.erro)}`:`✓ O robô mandou o teste às ${h(t.feitoEm)}.${(t.tg||[]).length?` ✈ Telegram: ${esc(t.tg.join(', '))}.`:''}${(t.para||[]).length?` 📅 Agenda: ${esc(t.para.join(', '))} (apita em uns 2 e 10 minutos).`:''}${t.erro?` <b style="color:var(--bad)">⚠ ${esc(t.erro)}</b>`:''}`;
+  else if(t.pedidoEm)st=Date.now()-t.pedidoEm>7*60000?`⚠ Pedido às ${h(t.pedidoEm)} e o robô ainda não respondeu. Confira se ele está ligado (script.google.com → Execuções).`:`⏳ Pedido às ${h(t.pedidoEm)}. Aguardando o robô (até 5 minutos)…`;
+  $('#avtstatus').innerHTML=st;
+}
+$('#avtquem').addEventListener('click',e=>{const b=e.target.closest('[data-tq]');if(!b)return;avTesteSel=avTesteSel||new Set();const n=b.dataset.tq;avTesteSel.has(n)?avTesteSel.delete(n):avTesteSel.add(n);b.setAttribute('aria-pressed',avTesteSel.has(n))});
+$('#avtenviar').addEventListener('click',()=>{
+  const sel=[...(avTesteSel||[])],para=sel.map(n=>avisos[n]).filter(Boolean),nomes=sel.filter(n=>(avTg.ids||{})[n]);
+  if(!para.length&&!nomes.length){toast('Escolha pelo menos uma pessoa com Telegram ligado ou Gmail salvo.');return}
+  db.collection('privado').doc('teste').set({pedidoEm:Date.now(),para,nomes,feitoEm:0,erro:''}).then(()=>toast('Teste pedido. Aguarde até 5 minutos.')).catch(erro)});
+setInterval(()=>{if(aba==='ajustes'&&avTeste.pedidoEm&&!(avTeste.feitoEm>=avTeste.pedidoEm))renderTeste()},30000);
+
+document.querySelectorAll('[data-avsalvar]').forEach(b=>b.addEventListener('click',()=>salvarAvisos('Avisos salvos. O robô usa na próxima conferida (até 5 min).')));
+// Ajustes em blocos que abrem e fecham; lembra quais estavam abertos
+{let ab=[];try{ab=JSON.parse(localStorage.getItem('painel_secs')||'[]')}catch{}
+  document.querySelectorAll('details.sec').forEach(d=>{if(ab.includes(d.dataset.sec))d.open=true;
+    d.addEventListener('toggle',()=>{if(d.open)setTimeout(crescerCaixas,0);
+      try{localStorage.setItem('painel_secs',JSON.stringify([...document.querySelectorAll('details.sec[open]')].map(x=>x.dataset.sec)))}catch{}})})}
+// × : tira a pessoa de todos os avisos e salva na hora (ex.: vendedor que saiu da loja)
+$('#avlista').addEventListener('click',e=>{const b=e.target.closest('[data-avx]');if(!b)return;const n=b.dataset.avx;
+  if(!confirm(`Tirar ${n} de todos os avisos? O Gmail e o Telegram dele(a) saem desta lista.`))return;
+  lerTelaAvisos();delete avisos[n];delete avTgCod[n];avExtras=avExtras.filter(x=>x!==n);
+  if((avTg.ids||{})[n]){const ids={...avTg.ids};delete ids[n];db.collection('privado').doc('telegram').update({ids}).catch(()=>{})}
+  for(const r of Object.values(avRegras))r.pessoas=(r.pessoas||[]).filter(x=>x!==n);
+  if(avTesteSel)avTesteSel.delete(n);
+  renderAvisos(false);salvarAvisos(n+' não recebe mais avisos.')});
+function salvarAvisos(msg){
+  lerTelaAvisos();const em={};let ruim='';
+  for(const n of avPessoas()){const v=(avisos[n]||'').trim().toLowerCase();if(!v)continue;if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v))ruim=n;em[n]=v}
+  if(ruim){toast('Confira o e-mail de '+ruim+'.');return}
+  for(const [k,[a,b]] of Object.entries(avTurnos))if(!a||!b||a>=b){toast('Confira o horário do turno.');return}
+  if(avTgToken&&!/^\d{5,}:[\w-]{20,}$/.test(avTgToken)){toast('O código do robô do Telegram parece errado. Copie de novo do BotFather.');$('#avtgtoken').focus();return}
+  const cod={};for(const n of avPessoas())if(avTgCod[n])cod[n]=avTgCod[n];
+  db.collection('privado').doc('avisos').set({emails:em,regras:avRegras,lembrete:avLemb,turnos:avTurnos,canais:avCanais,tgToken:avTgToken,tgCod:cod,atualizadoEm:Date.now()})
+    .then(()=>{renderTeste();renderTelegram();toast(msg)}).catch(erro)}
+
+/* ---------- mensagem do WhatsApp (config/mensagem) ---------- */
+function msgDaTela(){const pixPor={};document.querySelectorAll('#pixfret [data-pixf]').forEach(i=>{if(i.value.trim())pixPor[i.dataset.pixf]=i.value.trim()});
+  return {pix:$('#pixkey').value.trim(),pixPor,texto:$('#mtexto').value,textoCobrar:$('#mcobrar').value,textoOutro:$('#moutro').value}}
+function previa(){
+  const m=mensagemDe(msgDaTela()),loja=$('#gloja').value.trim()||geral.loja;
+  const t=montarMsg(m.texto,{nome:'Maria',cliente:'Maria Souza',apresentacao:`Meu nome é Bruno, freteiro da ${loja}.`,loja,valor:real(80),pix:m.pix,cobrar:true,textoCobrar:m.textoCobrar});
+  $('#mprev').textContent=t;const n=[...t].length;
+  $('#mconta').innerHTML=`${n} letras${n>700?' · <b style="color:var(--bad)">Comprida: o cliente pode ter que tocar em "ler mais".</b>':''}`;
+  crescerCaixas();
+}
+function renderMsg(d){const m=mensagemDe(d);msgCfg=m;document.querySelectorAll('#pixfret [data-pixf]').forEach(i=>{i.value=m.pixPor[i.dataset.pixf]||''});renderPixFret();$('#pixkey').value=m.pix;$('#mtexto').value=m.texto;$('#mcobrar').value=m.textoCobrar;$('#moutro').value=m.textoOutro;previa()}
+['#pixkey','#mtexto','#mcobrar','#moutro','#gloja'].forEach(s=>$(s).addEventListener('input',previa));
+$('#mpadrao').addEventListener('click',()=>{renderMsg({pix:$('#pixkey').value,pixPor:msgDaTela().pixPor});toast('Voltou ao texto padrão. Toque em Salvar para valer no mural.')});
+$('#msalvar').addEventListener('click',()=>{const m=msgDaTela();
+  if(!m.texto.trim()||!m.textoOutro.trim()){toast('A mensagem não pode ficar vazia. Use "Voltar ao texto padrão".');return}
+  db.collection('config').doc('mensagem').set({...m,atualizadoEm:Date.now()}).then(()=>{msgCfg=mensagemDe(m);if(aba==='acerto')renderAcerto();toast('Mensagem salva. Vale no mural quando ele for aberto de novo.')}).catch(erro)});
+function salvarMotivos(l,msg){return db.collection('config').doc('motivos').set({lista:l,atualizadoEm:Date.now()}).then(()=>toast(msg)).catch(erro)}
+$('#madd').addEventListener('click',()=>{const v=$('#mnovo').value.trim().replace(/\s+/g,' ');if(!v){toast('Escreva o motivo.');$('#mnovo').focus();return}
+  if(motivos.some(x=>x.toLowerCase()===v.toLowerCase())){toast('Esse motivo já está na lista.');return}
+  $('#mnovo').value='';salvarMotivos([...motivos,v],'Motivo cadastrado')});
+$('#mnovo').addEventListener('keydown',e=>{if(e.key==='Enter')$('#madd').click()});
+$('#mlista').addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(!b)return;const m=motivos[+b.dataset.mdel];
+  salvarMotivos(motivos.filter((_,i)=>i!==+b.dataset.mdel),`"${m}" apagado`)});
+$('#limpar').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;
+  try{const n=await limparFotosAntigas(true);toast(n?`${n} foto${n===1?'':'s'} antiga${n===1?'':'s'} apagada${n===1?'':'s'}`:'Não há fotos antigas para apagar')}catch(er){erro(er)}b.disabled=false});
+
+/* ---------- login ---------- */
+function telaLogin(msg,outra){$('#app').hidden=true;$('#login').hidden=false;$('#loginMsg').innerHTML=msg;$('#gentrar').hidden=!!outra;$('#lsair').hidden=!outra}
+$('#gentrar').addEventListener('click',()=>entrarComGoogle().catch(e=>toast(e&&e.amigavel?e.message:'Não consegui entrar. Tente de novo.')));
+$('#lsair').addEventListener('click',()=>auth.signOut());
+$('#usair').addEventListener('click',()=>auth.signOut());
+auth.onAuthStateChanged(u=>{
+  pararP&&pararP();pararP=null;pararT&&pararT();pararT=null;pararUso&&pararUso();pararUso=null;pararM&&pararM();pararM=null;pararValores&&pararValores();pararValores=null;mesOuvido=null;pararAcerto&&pararAcerto();pararAcerto=null;diaAcerto=null;pararHist&&pararHist();pararHist=null;histDia=null;pararTeste&&pararTeste();pararTeste=null;pararF&&pararF();pararF=null;pararTg&&pararTg();pararTg=null;avCarregado=false;fechar();
+  if(!u){telaLogin('Entre com a conta Google do administrador.');return}
+  if(!ehAdmin(u)){telaLogin(`Só o administrador entra no painel. Você entrou como <b>${esc(u.email)}</b>.`,true);return}
+  $('#login').hidden=true;$('#app').hidden=false;mostrarAba(aba);
+  pararT=db.collection('config').doc('fretes').onSnapshot(d=>{if(tabelaMexida)return;const l=d.exists&&d.data().lista;tabela=(Array.isArray(l)&&l.length?l:FRETES_PADRAO).map(x=>({...x}));renderTabela();renderInicio()},()=>{});
+  pararTeste=db.collection('privado').doc('teste').onSnapshot(d=>{avTeste=d.exists?d.data():{};renderTeste()},()=>{});
+  pararTg=db.collection('privado').doc('telegram').onSnapshot(d=>{avTg=d.exists?d.data():{};if(avCarregado){renderTelegram();renderTeste()}renderInicio()},()=>{});
+  db.collection('privado').doc('avisos').get().then(d=>{avMigrar(d.exists?d.data():{});avCarregado=true;renderAvisos(false)}).catch(()=>renderAvisos());
+  db.collection('config').doc('geral').get().then(d=>{geral=geralDe(d.exists?d.data():null);preencherGeral();previa();renderInicio()}).catch(()=>preencherGeral());
+  db.collection('config').doc('mensagem').get().then(d=>{renderMsg(d.exists?d.data():null);renderInicio()}).catch(()=>renderMsg(null));
+  pararM=db.collection('config').doc('motivos').onSnapshot(d=>{const l=d.exists&&d.data().lista;motivos=Array.isArray(l)?l:[...MOTIVOS_PADRAO];renderMotivos();if($('#avregras').innerHTML)renderAvisos()},()=>{});
+  pararP=db.collection('usuarios').onSnapshot(s=>{contarSnap(s);pessoas=s.docs.map(d=>({id:d.id,...d.data()}));renderPessoas();renderCadastro();renderFuncoes();renderInicio()},e=>erro(e));
+  limparFotosAntigas().catch(()=>{});limparLixeira().catch(()=>{});
+  pararF=db.collection('config').doc('funcoes').onSnapshot(d=>{FUNCS=funcoesDe(d.exists?d.data():null);funcsApagadas=(d.exists&&d.data().apagadas)||[];renderFuncoes();renderPessoas()},()=>{});
+  pararUso=ouvirUso(u=>{const t=textoUso(u),el=$('#avuso');
+    el.hidden=t.nivel==='ok';el.className='avuso '+t.nivel;el.textContent=t.nivel==='alto'?`⚠ Quase no limite grátis de hoje (${t.p}%). Se passar, o mural para até de madrugada.`:`Atenção: o mural já usou ${t.p}% do limite grátis de hoje.`;
+    $('#usoTxt').textContent=`Leituras: ${(u.leituras||0).toLocaleString('pt-BR')} de ${LIMITE_LEITURAS.toLocaleString('pt-BR')} (${t.pl}%) · Gravações: ${(u.gravacoes||0).toLocaleString('pt-BR')} de ${LIMITE_GRAVACOES.toLocaleString('pt-BR')} (${t.pg}%)`;
+    $('#usoBarra').className='barra '+t.nivel;$('#usoBarra i').style.width=Math.min(100,t.p)+'%'});
+});
+})();
+</script>
+</body>
+</html>
