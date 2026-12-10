@@ -75,7 +75,7 @@ section.minhas .rotabtn{display:flex;align-items:center;justify-content:center;g
 section.minhas .rotainfo{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:2px 0 6px}section.minhas .rotainfo button{border:0;background:none;color:var(--accent);font-weight:700;text-decoration:underline;padding:0;font-size:13px}
 .rnum{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:#1a73e8;color:#fff;font-weight:900;font-size:14px;flex:none}
 .rlist{display:grid;gap:6px;margin:4px 0}.rlist .ri{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.rlist .ri small{display:block;color:var(--muted)}.rlist .ri.sem{border-color:#f4c430}
+.rlist .ri small{display:block;color:var(--muted)}.rlist .ri small a{color:var(--accent,#1a73e8);font-weight:700}.rmover{flex:none;align-self:center;font-size:24px;padding:6px 8px;margin:-6px -4px -6px 0;cursor:grab;touch-action:none;user-select:none;color:var(--muted)}.rlist .ri.arrasta{box-shadow:0 6px 18px rgba(0,0,0,.3);border-color:#1a73e8;opacity:.95}.rlist .ri.sem{border-color:#f4c430}
 .rbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.rbar i{display:block;height:100%;background:#1a73e8;transition:width .3s}
 section.minhas h3{background:var(--accent);color:var(--accent-fg);font-size:15px;border-radius:10px;padding:8px 12px}
 section.feitas h3{color:var(--ok)}
@@ -628,16 +628,40 @@ function linksRota(r){const l=r.paradas.map(p=>p.q),partes=[],MAX=10;
     partes.push({de:i+1,ate:i+sub.length,url:'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(origem?'&origin='+encodeURIComponent(origem):'')+'&destination='+encodeURIComponent(dest)+(way.length?'&waypoints='+encodeURIComponent(way.join('|')):'')})}
   return partes}
 function mostrarRota(r){if(!r){toast('Monte a rota de novo.');return}
-  const por=new Map(entregas.map(e=>[e.id,e]));const l=r.ids.map(id=>por.get(id)).filter(Boolean);const partes=linksRota(r);
-  abrirSheet(`<h2>🗺️ Sua rota ${r.dia===hoje()?'de hoje':'do dia '+r.dia.split('-').reverse().slice(0,2).join('/')}</h2>
-    <p class="muted" style="margin:0">${l.length} paradas${r.km?` · uns ${r.km} km`:''}${r.gps?' · saindo de onde você está':''}. Prioridade primeiro, depois manhã, tarde e "depois das".</p>
+  const por=new Map(entregas.map(e=>[e.id,e]));
+  r.ids=r.ids.filter(id=>por.has(id));r.paradas=r.paradas.filter(p=>por.has(p.id));
+  const dtxt=r.dia===hoje()?'de hoje':'do dia '+r.dia.split('-').reverse().slice(0,2).join('/');
+  const item=(id,i)=>{const e=por.get(id),q=(r.paradas.find(p=>p.id===id)||{}).q||enderecoMapa(e),coord=/^-?\d+\.\d+,-?\d+\.\d+$/.test(q),sem=r.sem.includes(id);
+    return `<div class="ri${sem?' sem':''}" data-id="${esc(id)}"><span class="rnum">${i+1}</span><span style="flex:1;min-width:0"><b>${esc(e.cliente||'')}</b><small>${esc(enderecoRua(e))}${e.bairro?' — '+esc(e.bairro):''} · ${esc(turnoTxt(e))}${e.prioridade?' · ⬆ prioridade':''}</small>
+      <small>${sem?'⚠ não achei no mapa: o Google vai procurar pelo nome da rua':coord?'✓ achei no mapa':'≈ achei a rua, o Google procura o número'} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">conferir 📍</a></small></span>
+      <span class="rmover" title="Segure e arraste">☰</span></div>`};
+  const links=()=>{const partes=linksRota(r);return partes.map((p,i)=>`<a class="btn pri" style="text-align:center;font-size:17px" href="${esc(p.url)}" target="_blank" rel="noopener">▶ ${partes.length>1?`Abrir no Google Maps: parte ${i+1} (paradas ${p.de} a ${p.ate})`:'Abrir a rota no Google Maps'}</a>`).join('')+
+    (partes.length>1?'<p class="muted" style="margin:0;font-size:13px">O Google Maps aceita até 10 paradas por vez. Termine a parte 1 e depois toque na parte 2.</p>':'')};
+  abrirSheet(`<h2>🗺️ Sua rota ${dtxt}</h2>
+    <p class="muted" style="margin:0" id="rresumo">${r.ids.length} paradas${r.km&&!r.manual?` · uns ${r.km} km`:''}${r.gps?' · saindo de onde você está':''}. ${r.manual?'Ordem mudada por você.':'Prioridade primeiro, depois manhã, tarde e "depois das".'}</p>
     ${r.sem.length?`<div class="domaviso" style="margin:0">⚠ ${r.sem.length===1?'1 endereço não foi achado':r.sem.length+' endereços não foram achados'} no mapa grátis: ${r.sem.length===1?'ficou':'ficaram'} no fim do grupo. Confira no Google Maps.</div>`:''}
-    <div class="rlist">${l.map((e,i)=>`<div class="ri${r.sem.includes(e.id)?' sem':''}"><span class="rnum">${i+1}</span><span><b>${esc(e.cliente||'')}</b><small>${esc(enderecoRua(e))}${e.bairro?' — '+esc(e.bairro):''} · ${esc(turnoTxt(e))}${e.prioridade?' · ⬆ prioridade':''}${r.sem.includes(e.id)?' · ⚠ não achei no mapa':''}</small></span></div>`).join('')}</div>
-    ${partes.map((p,i)=>`<a class="btn pri" style="text-align:center;font-size:17px" href="${esc(p.url)}" target="_blank" rel="noopener">▶ ${partes.length>1?`Abrir no Google Maps: parte ${i+1} (paradas ${p.de} a ${p.ate})`:'Abrir a rota no Google Maps'}</a>`).join('')}
-    ${partes.length>1?'<p class="muted" style="margin:0;font-size:13px">O Google Maps aceita até 10 paradas por vez. Termine a parte 1 e depois toque na parte 2.</p>':''}
+    <p class="muted" style="margin:0;font-size:14px">✋ Para mudar a ordem, segure o <b>☰</b> e arraste para cima ou para baixo.</p>
+    <div class="rlist" id="rlist">${r.ids.map(item).join('')}</div>
+    <div id="rlinks" style="display:grid;gap:8px">${links()}</div>
     <p class="muted" style="margin:0;font-size:13px">As entregas em "Minhas entregas" ficam nessa ordem no seu celular nesse dia.</p>
     <div class="actions"><button type="button" class="btn ghost" data-x>Fechar</button><button type="button" class="btn" data-refaz>↻ Refazer</button></div>`,
-    s=>{s.querySelector('[data-x]').onclick=fechar;s.querySelector('[data-refaz]').onclick=()=>{fecharTela();abrirRota()}})}
+    s=>{s.querySelector('[data-x]').onclick=fechar;s.querySelector('[data-refaz]').onclick=()=>{fecharTela();abrirRota()};
+      const lista=s.querySelector('#rlist');let arr=null;
+      const salvar=()=>{const ids=[...lista.children].map(d=>d.dataset.id);if(ids.join()===r.ids.join())return;
+        const pm=new Map(r.paradas.map(p=>[p.id,p]));r.ids=ids;r.paradas=ids.map(id=>pm.get(id)).filter(Boolean);r.manual=true;
+        try{localStorage.setItem('fr_rota',JSON.stringify(r))}catch{}
+        lista.querySelectorAll('.rnum').forEach((n,i)=>n.textContent=i+1);s.querySelector('#rlinks').innerHTML=links();
+        s.querySelector('#rresumo').textContent=`${r.ids.length} paradas${r.gps?' · saindo de onde você está':''}. Ordem mudada por você.`;toast('Ordem mudada')};
+      lista.addEventListener('pointerdown',ev=>{const h=ev.target.closest('.rmover');if(!h)return;ev.preventDefault();
+        arr=h.closest('.ri');arr.classList.add('arrasta');try{h.setPointerCapture(ev.pointerId)}catch{}});
+      lista.addEventListener('pointermove',ev=>{if(!arr)return;ev.preventDefault();
+        const outros=[...lista.children].filter(d=>d!==arr);let antes=null;
+        for(const d of outros){const b=d.getBoundingClientRect();if(ev.clientY<b.top+b.height/2){antes=d;break}}
+        if(antes!==arr.nextSibling||(!antes&&lista.lastChild!==arr))lista.insertBefore(arr,antes);
+        // rola a janela quando o dedo chega perto da borda
+        const sh=s.closest('.sheet')||s,bb=sh.getBoundingClientRect();if(ev.clientY<bb.top+60)sh.scrollTop-=12;else if(ev.clientY>bb.bottom-60)sh.scrollTop+=12});
+      const solta=()=>{if(!arr)return;arr.classList.remove('arrasta');arr=null;salvar()};
+      lista.addEventListener('pointerup',solta);lista.addEventListener('pointercancel',solta)})}
 function ajusteTxt(e){const a=ajusteDe(e);if(!a.por&&!a.valor)return '';return a.por+' '+(a.valor?(a.valor>0?'+':'−')+real(Math.abs(a.valor)):'pôs a mais')}
 // pagamento aparece para todos: o entregador precisa saber se cobra ou não
 function pagTagHTML(e,cartao){const p=pagamentoDe(e);

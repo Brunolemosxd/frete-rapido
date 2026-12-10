@@ -241,7 +241,7 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   acha os endereços no mapa grátis OpenStreetMap (Nominatim, 1 por segundo, guardado em localStorage `fr_geo`), ordena por grupo
   (prioridade → manhã/qualquer → tarde → "depois das"; prioridade com "depois das" fica no grupo "depois das"), caminho mais curto
   (vizinho mais perto + 2-opt) e abre o Google Maps com até 10 paradas por link (parte 2, 3...). Ordem guardada só no celular
-  (`fr_rota`, vale para o dia da rota), "ver rota"/"tirar ordem". Endereço não achado vai no fim do grupo com aviso.
+  (`fr_rota`, vale para o dia da rota), "ver rota"/"tirar ordem". Endereço não achado vai no fim do grupo com aviso. Na lista: segurar ☰ e arrastar muda a ordem (grava `manual`), cada parada mostra "✓ achei no mapa" / "≈ achei a rua" / "⚠ não achei" + link "conferir 📍".
 - Tema claro/escuro/automático no topo.
 - Ícone e nome na tela de início do celular: "Mural de Fretes", ícone "MF" branco + faixa amarela + 🚚 em fundo azul
   (`mf-32/180/192/512.png`, `manifest.json` com display "standalone": o ícone abre numa janela própria, sem as páginas de outros sites para trás;
