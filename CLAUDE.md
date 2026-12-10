@@ -235,7 +235,7 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
 - PAINEL NOVO (10/12, em teste, o Bruno ainda vai aprovar): `painel-novo.html` = cópia do painel.html com cara mais fácil (gerado a partir
   do painel.html: menu embaixo 🏠 Início / 👥 Equipe / 💵 Dinheiro / ⚙️ Ajustes; Início com resumo de hoje, "Deixe tudo pronto" (loja, tabela,
   Pix, equipe, Telegram) e atalhos; perguntas de uma tela (nome da loja, Pix); cadastrar pessoa em 3 passos com cartões de função;
-  acerto em cartões "Fulano tem que te entregar R$ X"). O painel.html antigo NÃO mudou. Se aprovado, passa a ser o painel.html
+  acerto em cartões "Fulano tem que te entregar R$ X"). O botão "Painel" do mural (index.html) já abre o painel-novo.html (10/12, pedido do Bruno); o painel.html antigo NÃO mudou e continua no ar. Se aprovado de vez, passa a ser o painel.html
   (e mudanças no painel.html feitas antes disso precisam ir para o novo também).
 - Tema claro/escuro/automático no topo.
 - Ícone e nome na tela de início do celular: "Mural de Fretes", ícone "MF" branco + faixa amarela + 🚚 em fundo azul
