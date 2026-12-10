@@ -464,8 +464,63 @@ function pergunta({tit,q,dica,ex,valor,ph,salvar}){
     s.querySelector('#pqok').onclick=ok;i.addEventListener('keydown',e=>{if(e.key==='Enter')ok()})})}
 function perguntaLoja(){pergunta({tit:'Nome da loja',q:'Qual é o nome da sua loja?',dica:'Ele vai na mensagem do WhatsApp que o freteiro manda para o cliente.',ex:'<i>Lojas Colombo</i>',valor:geral.loja,ph:'Nome da loja',
   salvar:async v=>{geral={...geral,loja:v};await db.collection('config').doc('geral').set({...geral,atualizadoEm:Date.now()});preencherGeral();previa();toast('Nome da loja salvo.')}})}
-function perguntaPix(){pergunta({tit:'Chave Pix',q:'Qual é a chave Pix da loja?',dica:'Ela vai na mensagem do WhatsApp para o cliente pagar o frete.',ex:'Pode ser telefone, CPF, CNPJ ou e-mail: <i>(51) 99999-0000</i>',valor:msgCfg.pix,ph:'Chave Pix',
-  salvar:async v=>{const m={...msgDaTela(),pix:v};await db.collection('config').doc('mensagem').set({...m,atualizadoEm:Date.now()});renderMsg(m);toast('Chave Pix salva.')}})}
+// Pix em partes: tipo da chave (só deixa digitar o que serve), nome de quem recebe e banco
+const PIX_TIPOS={cpf:{n:'CPF',ic:'🪪',ph:'000.000.000-00',num:1},cnpj:{n:'CNPJ',ic:'🏢',ph:'00.000.000/0000-00',num:1},tel:{n:'Celular',ic:'📱',ph:'(00) 00000-0000',num:1},
+  email:{n:'E-mail',ic:'✉️',ph:'nome@gmail.com'},aleat:{n:'Chave aleatória',ic:'🔀',ph:'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'}};
+const BANCOS=['Nubank','Itaú','Bradesco','Banco do Brasil','Caixa','Santander','Inter','Sicredi','Banrisul','C6','PicPay','Mercado Pago'];
+function mascaraPix(t,v){const d=soDig(v);
+  if(t==='cpf'){const x=d.slice(0,11);return x.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1-$2')}
+  if(t==='cnpj'){const x=d.slice(0,14);return x.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2')}
+  if(t==='tel'){const x=d.slice(0,11);if(x.length<=2)return x.length?'('+x:'';if(x.length<=6)return `(${x.slice(0,2)}) ${x.slice(2)}`;
+    return x.length<=10?`(${x.slice(0,2)}) ${x.slice(2,6)}-${x.slice(6)}`:`(${x.slice(0,2)}) ${x.slice(2,7)}-${x.slice(7)}`}
+  if(t==='email')return v.replace(/\s/g,'').toLowerCase();
+  if(t==='aleat'){const x=v.toLowerCase().replace(/[^0-9a-f]/g,'').slice(0,32);return [x.slice(0,8),x.slice(8,12),x.slice(12,16),x.slice(16,20),x.slice(20)].filter(Boolean).join('-')}
+  return v}
+function cpfOk(c){c=soDig(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=+c[i]*(10-i);let d=(s*10)%11%10;if(d!==+c[9])return false;s=0;for(let i=0;i<10;i++)s+=+c[i]*(11-i);return (s*10)%11%10===+c[10]}
+function cnpjOk(c){c=soDig(c);if(c.length!==14||/^(\d)\1+$/.test(c))return false;const calc=n=>{let s=0,p=n-7;for(let i=0;i<n;i++){s+=+c[i]*p--;if(p<2)p=9}const r=s%11;return r<2?0:11-r};return calc(12)===+c[12]&&calc(13)===+c[13]}
+function pixValido(t,v){if(t==='cpf')return cpfOk(v)||'Esse CPF não está certo. Confira os números.';if(t==='cnpj')return cnpjOk(v)||'Esse CNPJ não está certo. Confira os números.';
+  if(t==='tel')return soDig(v).length===11||'Coloque o celular com DDD: 11 números.';if(t==='email')return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(v)||'Esse e-mail não está completo.';
+  if(t==='aleat')return v.replace(/-/g,'').length===32||'A chave aleatória tem 32 letras e números. Copie do app do banco.';return true}
+function adivinharPix(txt){const t=String(txt||'');const e=t.match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i);if(e)return {tipo:'email',chave:e[0]};
+  const a=t.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);if(a)return {tipo:'aleat',chave:a[0]};
+  const d=soDig(t.split(/[-–·]\s*[A-Za-zÀ-ú]/)[0]);if(d.length===14)return {tipo:'cnpj',chave:d};if(d.length===11)return {tipo:cpfOk(d)?'cpf':'tel',chave:d};if(d.length===10)return {tipo:'tel',chave:d};return {tipo:'',chave:''}}
+async function perguntaPix(){
+  let info=null;try{const d=await db.collection('config').doc('mensagem').get();info=d.exists&&d.data().pixInfo}catch{}
+  if(!info){const g=adivinharPix(msgCfg.pix);const resto=String(msgCfg.pix||'').split(/\s[-–·]\s/).slice(1);
+    info={tipo:g.tipo,chave:g.chave,nome:(resto.find(x=>!BANCOS.some(b=>semAcento(b).toLowerCase()===semAcento(x).toLowerCase()))||'').trim(),banco:(resto.find(x=>BANCOS.some(b=>semAcento(b).toLowerCase()===semAcento(x).toLowerCase()))||'').trim()}}
+  const st={tipo:info.tipo||'',chave:info.chave?mascaraPix(info.tipo,info.chave):'',nome:info.nome||'',banco:info.banco||''};
+  abrirSheet(`<h2>Chave Pix</h2>
+    <p class="pergunta">1. Qual é o tipo da chave?</p>
+    <div class="roles" id="ptipos" style="grid-template-columns:repeat(3,1fr)">${Object.entries(PIX_TIPOS).map(([k,t])=>`<button type="button" class="role" data-pt="${k}" style="text-align:center;justify-items:center;padding:10px 6px"><em>${t.ic}</em><b style="font-size:14px">${t.n}</b></button>`).join('')}</div>
+    <div id="pchavebox" style="display:grid;gap:6px" hidden><p class="pergunta" id="pchaveq">2. Qual é a chave?</p>
+      <input type="text" id="pchave" autocomplete="off" style="font-size:20px;padding:14px;letter-spacing:.02em"><span class="muted" id="pchaveaj"></span></div>
+    <div style="display:grid;gap:6px"><p class="pergunta">3. Em nome de quem?</p><span class="muted">O nome que aparece para o cliente na hora de pagar.</span>
+      <input type="text" id="pnome" autocomplete="off" placeholder="Ex.: Bruno Lemos" style="font-size:18px;padding:14px" maxlength="60"></div>
+    <div style="display:grid;gap:6px"><p class="pergunta">4. Qual banco? <small class="muted" style="font-size:15px;font-weight:500">(se quiser)</small></p>
+      <div class="chips" id="pbancos">${BANCOS.map(b=>`<button type="button" class="chip" data-pb="${esc(b)}">${esc(b)}</button>`).join('')}</div>
+      <input type="text" id="pbanco" autocomplete="off" placeholder="Outro banco" maxlength="30"></div>
+    <div class="ajex"><b>👀 Como o cliente vai ver</b><span id="pprev"></span></div>
+    <button type="button" class="grande vd" id="pqok">✓ Salvar chave Pix</button><button type="button" class="btn ghost" data-x>Agora não</button>`,
+  s=>{const q=x=>s.querySelector(x);q('[data-x]').onclick=fechar;
+    const texto=()=>{const t=PIX_TIPOS[st.tipo];return st.chave?`${st.chave}${t?' ('+t.n+')':''}${st.nome?' · '+st.nome:''}${st.banco?' · '+st.banco:''}`:''};
+    const sync=()=>{s.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pt===st.tipo));
+      const t=PIX_TIPOS[st.tipo];q('#pchavebox').hidden=!t;if(t){q('#pchaveq').textContent=`2. Qual é o ${t.n==='Chave aleatória'?'código da chave aleatória':t.n}?`;const i=q('#pchave');i.placeholder=t.ph;i.inputMode=t.num?'numeric':st.tipo==='email'?'email':'text';
+        q('#pchaveaj').textContent=t.num?'Só números: os pontos e traços aparecem sozinhos.':st.tipo==='aleat'?'Copie e cole do app do banco.':''}
+      s.querySelectorAll('[data-pb]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pb===st.banco));
+      q('#pprev').innerHTML=st.chave?'🔑 Pix: '+esc(texto()):'<i>Escolha o tipo e coloque a chave.</i>'};
+    q('#pchave').value=st.chave;q('#pnome').value=st.nome;q('#pbanco').value=BANCOS.includes(st.banco)?'':st.banco;sync();
+    q('#ptipos').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;if(st.tipo!==b.dataset.pt){st.tipo=b.dataset.pt;st.chave='';q('#pchave').value=''}sync();q('#pchave').focus()});
+    q('#pchave').addEventListener('input',e=>{const v=mascaraPix(st.tipo,e.target.value);e.target.value=v;st.chave=v;e.target.classList.remove('err');sync()});
+    q('#pnome').addEventListener('input',e=>{const v=e.target.value.replace(/[^A-Za-zÀ-ÿ\s.'-]/g,'').replace(/\s{2,}/g,' ');if(v!==e.target.value)e.target.value=v;st.nome=v.trim();e.target.classList.remove('err');sync()});
+    q('#pbancos').addEventListener('click',e=>{const b=e.target.closest('[data-pb]');if(!b)return;st.banco=st.banco===b.dataset.pb?'':b.dataset.pb;q('#pbanco').value='';sync()});
+    q('#pbanco').addEventListener('input',e=>{st.banco=e.target.value.trim();sync()});
+    q('#pqok').onclick=async()=>{
+      if(!st.tipo){toast('Escolha o tipo da chave.');return}
+      const ok=pixValido(st.tipo,st.chave);if(ok!==true){q('#pchave').classList.add('err');toast(ok);q('#pchave').focus();return}
+      if(st.nome.split(' ').filter(Boolean).length<2){q('#pnome').classList.add('err');toast('Coloque o nome e o sobrenome de quem recebe.');q('#pnome').focus();return}
+      const b=q('#pqok');b.disabled=true;
+      try{const m={...msgDaTela(),pix:texto()};await db.collection('config').doc('mensagem').set({...m,pixInfo:{tipo:st.tipo,chave:st.chave,nome:st.nome,banco:st.banco},atualizadoEm:Date.now()},{merge:true});
+        renderMsg(m);fechar();renderInicio();toast('Chave Pix salva.')}catch(e){erro(e);b.disabled=false}}})}
 
 
 /* ---------- folhas ---------- */
@@ -976,7 +1031,7 @@ function renderMsg(d){const m=mensagemDe(d);msgCfg=m;document.querySelectorAll('
 $('#mpadrao').addEventListener('click',()=>{renderMsg({pix:$('#pixkey').value,pixPor:msgDaTela().pixPor});toast('Voltou ao texto padrão. Toque em Salvar para valer no mural.')});
 $('#msalvar').addEventListener('click',()=>{const m=msgDaTela();
   if(!m.texto.trim()||!m.textoOutro.trim()){toast('A mensagem não pode ficar vazia. Use "Voltar ao texto padrão".');return}
-  db.collection('config').doc('mensagem').set({...m,atualizadoEm:Date.now()}).then(()=>{msgCfg=mensagemDe(m);if(aba==='acerto')renderAcerto();toast('Mensagem salva. Vale no mural quando ele for aberto de novo.')}).catch(erro)});
+  db.collection('config').doc('mensagem').set({...m,atualizadoEm:Date.now()},{merge:true}).then(()=>{msgCfg=mensagemDe(m);if(aba==='acerto')renderAcerto();toast('Mensagem salva. Vale no mural quando ele for aberto de novo.')}).catch(erro)});
 function salvarMotivos(l,msg){return db.collection('config').doc('motivos').set({lista:l,atualizadoEm:Date.now()}).then(()=>toast(msg)).catch(erro)}
 $('#madd').addEventListener('click',()=>{const v=$('#mnovo').value.trim().replace(/\s+/g,' ');if(!v){toast('Escreva o motivo.');$('#mnovo').focus();return}
   if(motivos.some(x=>x.toLowerCase()===v.toLowerCase())){toast('Esse motivo já está na lista.');return}

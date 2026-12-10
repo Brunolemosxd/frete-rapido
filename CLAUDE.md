@@ -234,7 +234,7 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   mostruário = vendedor tira o tampo do pé antes. Faixa verde "🤝 Normas combinadas com o gerente Jonas" no alto da aba. O Bruno vai acrescentando.
 - PAINEL NOVO (10/12, em teste, o Bruno ainda vai aprovar): `painel-novo.html` = cópia do painel.html com cara mais fácil (gerado a partir
   do painel.html: menu embaixo 🏠 Início / 👥 Equipe / 💵 Dinheiro / ⚙️ Ajustes; Início com resumo de hoje, "Deixe tudo pronto" (loja, tabela,
-  Pix, equipe, Telegram) e atalhos; perguntas de uma tela (nome da loja, Pix); cadastrar pessoa em 3 passos com cartões de função;
+  Pix, equipe, Telegram) e atalhos; perguntas de uma tela (nome da loja; Pix em partes: tipo CPF/CNPJ/Celular/E-mail/Aleatória com máscara e conferência dos números, nome de quem recebe (só letras, nome e sobrenome) e banco em botões; grava `pix` = "chave (Tipo) · Nome · Banco" e `config/mensagem.pixInfo` {tipo,chave,nome,banco} com merge); cadastrar pessoa em 3 passos com cartões de função;
   acerto em cartões "Fulano tem que te entregar R$ X"). O botão "Painel" do mural (index.html) já abre o painel-novo.html (10/12, pedido do Bruno); o painel.html antigo NÃO mudou e continua no ar. Se aprovado de vez, passa a ser o painel.html
   (e mudanças no painel.html feitas antes disso precisam ir para o novo também).
 - Tema claro/escuro/automático no topo.
