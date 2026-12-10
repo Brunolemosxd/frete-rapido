@@ -71,6 +71,12 @@ section h3{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:va
 section.late h3{color:var(--bad)}
 .consbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#6b3fd0;color:#fff;border-radius:12px;padding:10px 12px;font-size:15px}
 .consbar button{border:0;background:#fff;color:#6b3fd0;border-radius:99px;padding:7px 12px;font-weight:700;font-size:14px}
+section.minhas .rotabtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:2px solid #1a73e8;background:#e8f0fe;color:#0b3d91;border-radius:12px;padding:11px;font-weight:800;font-size:16px;margin:8px 0 4px;cursor:pointer}
+section.minhas .rotainfo{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:2px 0 6px}section.minhas .rotainfo button{border:0;background:none;color:var(--accent);font-weight:700;text-decoration:underline;padding:0;font-size:13px}
+.rnum{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:#1a73e8;color:#fff;font-weight:900;font-size:14px;flex:none}
+.rlist{display:grid;gap:6px;margin:4px 0}.rlist .ri{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.rlist .ri small{display:block;color:var(--muted)}.rlist .ri.sem{border-color:#f4c430}
+.rbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.rbar i{display:block;height:100%;background:#1a73e8;transition:width .3s}
 section.minhas h3{background:var(--accent);color:var(--accent-fg);font-size:15px;border-radius:10px;padding:8px 12px}
 section.feitas h3{color:var(--ok)}
 section.feitas{border-top:1px solid var(--line);padding-top:14px}
@@ -556,6 +562,82 @@ function enderecoRua(e){
   const en=separarEndereco(e),rua=(en.rua||base).replace(/\s*\b(casa|n[º°o]?)\.?$/i,'').trim();return en.numero?rua+', '+en.numero:base}
 // o mapa (Maps e Waze) pesquisa só rua e número, igual ao copiar; se cair longe, a pessoa põe o bairro na hora
 function enderecoMapa(e){return enderecoRua(e)}
+
+/* ---------- 🗺️ melhor rota das minhas entregas (Google Maps com várias paradas) ----------
+   Acha cada endereço no mapa grátis do OpenStreetMap (Nominatim, 1 por segundo, guardado no celular),
+   ordena pelo caminho mais curto (vizinho mais perto + 2-opt) respeitando prioridade e turno,
+   e abre o Google Maps com as paradas nessa ordem. A ordem fica só neste celular, só hoje. */
+let minhasAtual=[];
+const CENTRO_PADRAO={lat:-29.985,lon:-50.133}; // Tramandaí: o mapa procura perto daqui quando não tem GPS
+function rotaSalva(){try{const r=JSON.parse(localStorage.getItem('fr_rota')||'null');return r&&r.dia===hoje()&&Array.isArray(r.ids)?r:null}catch{return null}}
+function geoCache(){try{return JSON.parse(localStorage.getItem('fr_geo')||'{}')}catch{return {}}}
+function geoGuardar(k,v){try{const c=geoCache();c[k]=v;const ks=Object.keys(c);if(ks.length>400)for(const x of ks.slice(0,ks.length-400))delete c[x];localStorage.setItem('fr_geo',JSON.stringify(c))}catch{}}
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+function distKm(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);
+  const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function meuLugar(){return new Promise(res=>{if(!navigator.geolocation)return res(null);
+  navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude}),()=>res(null),{enableHighAccuracy:true,timeout:12000,maximumAge:120000})})}
+async function acharNoMapa(e,centro){
+  const rua=(e.rua!==undefined?e.rua:enderecoRua(e).replace(/,\s*\d+\s*$/,'')).trim(),num=String(e.numero||((enderecoRua(e).match(/,\s*(\d+)\s*$/)||[])[1]||'')).trim();
+  const k=semAcento((rua+'|'+num+'|'+(e.bairro||'')).toLowerCase());const c=geoCache();if(c[k])return c[k];
+  const d=0.45,vb=[centro.lon-d,centro.lat+d,centro.lon+d,centro.lat-d].join(',');
+  const tentar=async q=>{const u='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=br&bounded=1&viewbox='+vb+'&accept-language=pt-BR&q='+encodeURIComponent(q);
+    const r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('mapa '+r.status);const j=await r.json();await espera(1100);return j&&j[0]};
+  if(!rua)return null;
+  let achou=null,exato=false;
+  try{if(num){achou=await tentar(rua+' '+num);exato=!!(achou&&achou.address&&achou.address.house_number)}
+    if(!achou&&e.bairro)achou=await tentar(rua+', '+e.bairro);
+    if(!achou)achou=await tentar(rua)}catch{return null}
+  if(!achou)return null;
+  const v={lat:+achou.lat,lon:+achou.lon,exato};geoGuardar(k,v);return v}
+// caminho curto: começa no ponto mais perto de onde estou e vai sempre para o mais perto; depois desfaz cruzamentos (2-opt)
+function ordenar(pts,ini){if(pts.length<2)return pts.slice();const rest=pts.slice(),out=[];let cur=ini||null;
+  if(!cur){// sem GPS: começa pela ponta (o mais longe do meio)
+    const m={lat:rest.reduce((s,p)=>s+p.g.lat,0)/rest.length,lon:rest.reduce((s,p)=>s+p.g.lon,0)/rest.length};rest.sort((a,b)=>distKm(b.g,m)-distKm(a.g,m));out.push(rest.shift());cur=out[0].g}
+  while(rest.length){let bi=0,bd=1e9;rest.forEach((p,i)=>{const dd=distKm(cur,p.g);if(dd<bd){bd=dd;bi=i}});const p=rest.splice(bi,1)[0];out.push(p);cur=p.g}
+  const tot=l=>{let t=ini?distKm(ini,l[0].g):0;for(let i=1;i<l.length;i++)t+=distKm(l[i-1].g,l[i].g);return t};
+  let melhor=out,mt=tot(out),mudou=true,voltas=0;
+  while(mudou&&voltas++<60){mudou=false;for(let i=0;i<melhor.length-1;i++)for(let j=i+1;j<melhor.length;j++){
+    const nv=[...melhor.slice(0,i),...melhor.slice(i,j+1).reverse(),...melhor.slice(j+1)],t=tot(nv);if(t<mt-0.001){melhor=nv;mt=t;mudou=true}}}
+  return melhor}
+function grupoRota(e){if(e.prioridade&&e.turno!=='apos')return 0;return {manha:1,tarde:2,apos:3}[e.turno]??1}
+async function abrirRota(){
+  const lista=minhasAtual.filter(e=>e.status!=='entregue'&&e.status!=='problema'&&(e.endereco||e.rua));
+  if(lista.length<2){toast('Marque pelo menos 2 entregas com o seu nome para montar a rota.');return}
+  let parar=false;
+  abrirSheet(`<h2>🗺️ Montando a melhor rota</h2><p class="muted" style="margin:0" id="rmsg">Pegando onde você está…</p><div class="rbar"><i id="rbar" style="width:4%"></i></div>
+    <p class="muted" style="margin:0;font-size:13px">Leva uns segundos por entrega na primeira vez. Depois fica guardado.</p><div class="actions"><button type="button" class="btn ghost" data-x>Cancelar</button></div>`,
+    s=>s.querySelector('[data-x]').onclick=()=>{parar=true;fechar()});
+  const eu=await meuLugar();if(parar)return;const centro=eu||CENTRO_PADRAO;
+  const pts=[];let i=0;
+  for(const e of lista){if(parar)return;i++;const m=$('#rmsg'),b=$('#rbar');if(m)m.textContent=`Procurando no mapa: ${i} de ${lista.length} (${e.cliente||''})`;if(b)b.style.width=Math.round(i/lista.length*92+4)+'%';
+    pts.push({e,g:await acharNoMapa(e,centro)})}
+  if(parar)return;
+  // por grupo (prioridade → manhã/qualquer turno → tarde → depois das), cada grupo continua de onde o outro parou
+  const grupos=[0,1,2,3].map(g=>pts.filter(p=>grupoRota(p.e)===g));let pos=eu,ordem=[];
+  for(const g of grupos){const com=g.filter(p=>p.g),sem=g.filter(p=>!p.g);const o=ordenar(com,pos);if(o.length)pos=o[o.length-1].g;ordem.push(...o,...sem)}
+  let km=0;{let a=eu;for(const p of ordem){if(!p.g)continue;if(a)km+=distKm(a,p.g);a=p.g}}
+  const r={dia:hoje(),ids:ordem.map(p=>p.e.id),sem:ordem.filter(p=>!p.g).map(p=>p.e.id),km:Math.round(km*1.3),gps:!!eu,
+    paradas:ordem.map(p=>({id:p.e.id,q:p.g&&p.g.exato?p.g.lat.toFixed(6)+','+p.g.lon.toFixed(6):enderecoMapa(p.e)}))};
+  try{localStorage.setItem('fr_rota',JSON.stringify(r))}catch{}
+  fecharTela();mostrarRota(r);
+}
+// o Google Maps aceita até 10 paradas por link: a parte 2 começa onde a parte 1 terminou
+function linksRota(r){const l=r.paradas.map(p=>p.q),partes=[],MAX=10;
+  for(let i=0;i<l.length;i+=MAX){const sub=l.slice(i,i+MAX),dest=sub[sub.length-1],way=sub.slice(0,-1),origem=i?l[i-1]:null;
+    partes.push({de:i+1,ate:i+sub.length,url:'https://www.google.com/maps/dir/?api=1&travelmode=driving'+(origem?'&origin='+encodeURIComponent(origem):'')+'&destination='+encodeURIComponent(dest)+(way.length?'&waypoints='+encodeURIComponent(way.join('|')):'')})}
+  return partes}
+function mostrarRota(r){if(!r){toast('Monte a rota de novo.');return}
+  const por=new Map(entregas.map(e=>[e.id,e]));const l=r.ids.map(id=>por.get(id)).filter(Boolean);const partes=linksRota(r);
+  abrirSheet(`<h2>🗺️ Sua rota de hoje</h2>
+    <p class="muted" style="margin:0">${l.length} paradas${r.km?` · uns ${r.km} km`:''}${r.gps?' · saindo de onde você está':''}. Prioridade primeiro, depois manhã, tarde e "depois das".</p>
+    ${r.sem.length?`<div class="domaviso" style="margin:0">⚠ ${r.sem.length===1?'1 endereço não foi achado':r.sem.length+' endereços não foram achados'} no mapa grátis: ${r.sem.length===1?'ficou':'ficaram'} no fim do grupo. Confira no Google Maps.</div>`:''}
+    <div class="rlist">${l.map((e,i)=>`<div class="ri${r.sem.includes(e.id)?' sem':''}"><span class="rnum">${i+1}</span><span><b>${esc(e.cliente||'')}</b><small>${esc(enderecoRua(e))}${e.bairro?' — '+esc(e.bairro):''} · ${esc(turnoTxt(e))}${e.prioridade?' · ⬆ prioridade':''}${r.sem.includes(e.id)?' · ⚠ não achei no mapa':''}</small></span></div>`).join('')}</div>
+    ${partes.map((p,i)=>`<a class="btn pri" style="text-align:center;font-size:17px" href="${esc(p.url)}" target="_blank" rel="noopener">▶ ${partes.length>1?`Abrir no Google Maps: parte ${i+1} (paradas ${p.de} a ${p.ate})`:'Abrir a rota no Google Maps'}</a>`).join('')}
+    ${partes.length>1?'<p class="muted" style="margin:0;font-size:13px">O Google Maps aceita até 10 paradas por vez. Termine a parte 1 e depois toque na parte 2.</p>':''}
+    <p class="muted" style="margin:0;font-size:13px">As entregas em "Minhas entregas" ficam nessa ordem no seu celular hoje.</p>
+    <div class="actions"><button type="button" class="btn ghost" data-x>Fechar</button><button type="button" class="btn" data-refaz>↻ Refazer</button></div>`,
+    s=>{s.querySelector('[data-x]').onclick=fechar;s.querySelector('[data-refaz]').onclick=()=>{fecharTela();abrirRota()}})}
 function ajusteTxt(e){const a=ajusteDe(e);if(!a.por&&!a.valor)return '';return a.por+' '+(a.valor?(a.valor>0?'+':'−')+real(Math.abs(a.valor)):'pôs a mais')}
 // pagamento aparece para todos: o entregador precisa saber se cobra ou não
 function pagTagHTML(e,cartao){const p=pagamentoDe(e);
@@ -669,7 +751,14 @@ function render(){
   if(P.verPasta)html+=`<button type="button" class="pasta" id="pasta"><span aria-hidden="true">📁</span>Produtos que vão com outras notas${nj?`<span class="n">${nj}</span>`:''}</button>`;
   // as que eu marquei para carregar ficam em cima de tudo, só no meu celular (para os outros fica tudo como sempre)
   const minhas=[...atras,...list].filter(e=>e.status!=='entregue'&&ehMinha(e)).sort((a,b)=>(b.prioridade?1:0)-(a.prioridade?1:0)||ordemTurno(a)-ordemTurno(b)||porDirecao(a,b));
-  if(loaded&&minhas.length)html+=`<section class="minhas"><h3>🚚 Minhas entregas — ${esc(nomeBonito(String(me.nome).split(' ')[0]))} (${minhas.length})</h3><div class="list">${minhas.map(cardHTML).join('')}</div></section>`;
+  // rota montada neste celular para hoje: as minhas ficam na ordem da rota
+  const rota=rotaSalva();if(rota&&dia===hoje()){const pos=id=>{const i=rota.ids.indexOf(id);return i<0?999:i};minhas.sort((a,b)=>pos(a.id)-pos(b.id))}
+  minhasAtual=minhas;
+  const naRota=rota&&dia===hoje()&&minhas.some(e=>rota.ids.includes(e.id));
+  if(loaded&&minhas.length)html+=`<section class="minhas"><h3>🚚 Minhas entregas — ${esc(nomeBonito(String(me.nome).split(' ')[0]))} (${minhas.length})</h3>
+    ${P.verMapa&&minhas.length>=2&&dia===hoje()?`<button type="button" class="rotabtn" id="rota">🗺️ ${naRota?'Refazer a melhor rota':'Montar a melhor rota no Google Maps'}</button>`:''}
+    ${naRota?`<div class="rotainfo"><span>📍 Na ordem da rota (só no seu celular)</span><button type="button" id="rotaver">ver rota</button><button type="button" id="rotatira">tirar ordem</button></div>`:''}
+    <div class="list">${minhas.map(cardHTML).join('')}</div></section>`;
   const atrasOutros=atras.filter(e=>!ehMinha(e));
   if(atrasOutros.length) html+=`<section class="late"><h3>Ficaram para trás (${atrasOutros.length})</h3><div class="list">${atrasOutros.map(cardHTML).join('')}</div></section>`;
   if(!loaded){html+=`<div class="empty"><strong>Carregando o mural…</strong><span>As entregas agendadas aparecem aqui.</span></div>`}
@@ -701,7 +790,7 @@ function ouvirNotas(){
   },()=>{});
 }
 function notasDoDia(d){return notasJ.filter(n=>n.data===d).sort((a,b)=>(b.em||0)-(a.em||0))}
-$('#main').addEventListener('click',e=>{if(e.target.closest('#pasta'))abrirPasta();if(e.target.closest('#voltarHoje')){dia=hoje();renderDays.did=false;render();return}const cp=e.target.closest('[data-copiar]');if(cp)copiar(cp.dataset.copiar,cp.dataset.msg);
+$('#main').addEventListener('click',e=>{if(e.target.closest('#rota')){abrirRota();return}if(e.target.closest('#rotaver')){mostrarRota(rotaSalva());return}if(e.target.closest('#rotatira')){try{localStorage.removeItem('fr_rota')}catch{}render();return}if(e.target.closest('#pasta'))abrirPasta();if(e.target.closest('#voltarHoje')){dia=hoje();renderDays.did=false;render();return}const cp=e.target.closest('[data-copiar]');if(cp)copiar(cp.dataset.copiar,cp.dataset.msg);
   const mi=e.target.closest('[data-min]');if(mi){expandidas.delete(mi.dataset.min);render()}});
 // cada item é um cliente/entrega e pode ter várias fotos (entregas antigas tinham uma foto só)
 let verArquivados=false;

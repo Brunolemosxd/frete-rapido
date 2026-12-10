@@ -237,6 +237,11 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   Pix, equipe, Telegram) e atalhos; perguntas de uma tela (nome da loja; Pix em partes: tipo CPF/CNPJ/Celular/E-mail/Aleatória com máscara e conferência dos números, nome de quem recebe (só letras, nome e sobrenome) e banco em botões; grava `pix` = "chave (Tipo) · Nome · Banco" e `config/mensagem.pixInfo` {tipo,chave,nome,banco} com merge); cadastrar pessoa em 3 passos com cartões de função;
   acerto em cartões "Fulano tem que te entregar R$ X"). O botão "Painel" do mural (index.html) já abre o painel-novo.html (10/12, pedido do Bruno); o painel.html antigo NÃO mudou e continua no ar. Se aprovado de vez, passa a ser o painel.html
   (e mudanças no painel.html feitas antes disso precisam ir para o novo também).
+- 🗺️ ROTA (10/12): em "🚚 Minhas entregas" (2+ entregas, hoje, perm verMapa) botão "Montar a melhor rota no Google Maps": pega o GPS,
+  acha os endereços no mapa grátis OpenStreetMap (Nominatim, 1 por segundo, guardado em localStorage `fr_geo`), ordena por grupo
+  (prioridade → manhã/qualquer → tarde → "depois das"; prioridade com "depois das" fica no grupo "depois das"), caminho mais curto
+  (vizinho mais perto + 2-opt) e abre o Google Maps com até 10 paradas por link (parte 2, 3...). Ordem guardada só no celular
+  (`fr_rota`, vale no dia), "ver rota"/"tirar ordem". Endereço não achado vai no fim do grupo com aviso.
 - Tema claro/escuro/automático no topo.
 - Ícone e nome na tela de início do celular: "Mural de Fretes", ícone "MF" branco + faixa amarela + 🚚 em fundo azul
   (`mf-32/180/192/512.png`, `manifest.json` com display "standalone": o ícone abre numa janela própria, sem as páginas de outros sites para trás;
