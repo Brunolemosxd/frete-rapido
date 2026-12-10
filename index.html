@@ -75,7 +75,7 @@ section.minhas .rotabtn{display:flex;align-items:center;justify-content:center;g
 section.minhas .rotainfo{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin:2px 0 6px}section.minhas .rotainfo button{border:0;background:none;color:var(--accent);font-weight:700;text-decoration:underline;padding:0;font-size:13px}
 .rnum{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:#1a73e8;color:#fff;font-weight:900;font-size:14px;flex:none}
 .rlist{display:grid;gap:6px;margin:4px 0}.rlist .ri{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
-.rlist .ri small{display:block;color:var(--muted)}.rlist .ri small a{color:var(--accent,#1a73e8);font-weight:700}.rmover{flex:none;align-self:center;font-size:24px;padding:6px 8px;margin:-6px -4px -6px 0;cursor:grab;touch-action:none;user-select:none;color:var(--muted)}.rlist .ri.arrasta{box-shadow:0 6px 18px rgba(0,0,0,.3);border-color:#1a73e8;opacity:.95}.rlist .ri.sem{border-color:#f4c430}
+.rlist .ri small{display:block;color:var(--muted)}.rlist .ri small a{color:var(--accent,#1a73e8);font-weight:700}.rfix{display:inline-block;margin-top:6px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.rfix.forte{background:#f4c430;color:#1a1a1a;border-color:#f4c430}.rmover{flex:none;align-self:center;font-size:24px;padding:6px 8px;margin:-6px -4px -6px 0;cursor:grab;touch-action:none;user-select:none;color:var(--muted)}.rlist .ri.arrasta{box-shadow:0 6px 18px rgba(0,0,0,.3);border-color:#1a73e8;opacity:.95}.rlist .ri.sem{border-color:#f4c430}
 .rbar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.rbar i{display:block;height:100%;background:#1a73e8;transition:width .3s}
 section.minhas h3{background:var(--accent);color:var(--accent-fg);font-size:15px;border-radius:10px;padding:8px 12px}
 section.feitas h3{color:var(--ok)}
@@ -577,9 +577,11 @@ function distKm(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lo
   const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function meuLugar(){return new Promise(res=>{if(!navigator.geolocation)return res(null);
   navigator.geolocation.getCurrentPosition(p=>res({lat:p.coords.latitude,lon:p.coords.longitude}),()=>res(null),{enableHighAccuracy:true,timeout:12000,maximumAge:120000})})}
+function geoChave(e){const rua=(e.rua!==undefined?e.rua:enderecoRua(e).replace(/,\s*\d+\s*$/,'')).trim(),num=String(e.numero||((enderecoRua(e).match(/,\s*(\d+)\s*$/)||[])[1]||'')).trim();
+  return semAcento((rua+'|'+num+'|'+(e.bairro||'')).toLowerCase())}
 async function acharNoMapa(e,centro){
   const rua=(e.rua!==undefined?e.rua:enderecoRua(e).replace(/,\s*\d+\s*$/,'')).trim(),num=String(e.numero||((enderecoRua(e).match(/,\s*(\d+)\s*$/)||[])[1]||'')).trim();
-  const k=semAcento((rua+'|'+num+'|'+(e.bairro||'')).toLowerCase());const c=geoCache();if(c[k])return c[k];
+  const k=geoChave(e);const c=geoCache();if(c[k])return c[k];
   const d=0.45,vb=[centro.lon-d,centro.lat+d,centro.lon+d,centro.lat-d].join(',');
   const tentar=async q=>{const u='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=1&countrycodes=br&bounded=1&viewbox='+vb+'&accept-language=pt-BR&q='+encodeURIComponent(q);
     const r=await fetch(u,{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('mapa '+r.status);const j=await r.json();await espera(1100);return j&&j[0]};
@@ -633,7 +635,8 @@ function mostrarRota(r){if(!r){toast('Monte a rota de novo.');return}
   const dtxt=r.dia===hoje()?'de hoje':'do dia '+r.dia.split('-').reverse().slice(0,2).join('/');
   const item=(id,i)=>{const e=por.get(id),q=(r.paradas.find(p=>p.id===id)||{}).q||enderecoMapa(e),coord=/^-?\d+\.\d+,-?\d+\.\d+$/.test(q),sem=r.sem.includes(id);
     return `<div class="ri${sem?' sem':''}" data-id="${esc(id)}"><span class="rnum">${i+1}</span><span style="flex:1;min-width:0"><b>${esc(e.cliente||'')}</b><small>${esc(enderecoRua(e))}${e.bairro?' — '+esc(e.bairro):''} · ${esc(turnoTxt(e))}${e.prioridade?' · ⬆ prioridade':''}</small>
-      <small>${sem?'⚠ não achei no mapa: o Google vai procurar pelo nome da rua':coord?'✓ achei no mapa':'≈ achei a rua, o Google procura o número'} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">conferir 📍</a></small></span>
+      <small>${sem?'⚠ não achei no mapa: o Google vai procurar pelo nome da rua':coord?'✓ achei no mapa':'≈ achei a rua, o Google procura o número'} · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">conferir 📍</a></small>
+      <button type="button" class="rfix${sem||!coord?' forte':''}" data-fix="${esc(id)}">✏️ ${sem?'Corrigir o endereço':coord?'Está errado? Corrigir':'Corrigir o número'}</button></span>
       <span class="rmover" title="Segure e arraste">☰</span></div>`};
   const links=()=>{const partes=linksRota(r);return partes.map((p,i)=>`<a class="btn pri" style="text-align:center;font-size:17px" href="${esc(p.url)}" target="_blank" rel="noopener">▶ ${partes.length>1?`Abrir no Google Maps: parte ${i+1} (paradas ${p.de} a ${p.ate})`:'Abrir a rota no Google Maps'}</a>`).join('')+
     (partes.length>1?'<p class="muted" style="margin:0;font-size:13px">O Google Maps aceita até 10 paradas por vez. Termine a parte 1 e depois toque na parte 2.</p>':'')};
@@ -646,6 +649,7 @@ function mostrarRota(r){if(!r){toast('Monte a rota de novo.');return}
     <p class="muted" style="margin:0;font-size:13px">As entregas em "Minhas entregas" ficam nessa ordem no seu celular nesse dia.</p>
     <div class="actions"><button type="button" class="btn ghost" data-x>Fechar</button><button type="button" class="btn" data-refaz>↻ Refazer</button></div>`,
     s=>{s.querySelector('[data-x]').onclick=fechar;s.querySelector('[data-refaz]').onclick=()=>{fecharTela();abrirRota()};
+      s.addEventListener('click',ev=>{const b=ev.target.closest('[data-fix]');if(b)corrigirParada(r,b.dataset.fix)});
       const lista=s.querySelector('#rlist');let arr=null;
       const salvar=()=>{const ids=[...lista.children].map(d=>d.dataset.id);if(ids.join()===r.ids.join())return;
         const pm=new Map(r.paradas.map(p=>[p.id,p]));r.ids=ids;r.paradas=ids.map(id=>pm.get(id)).filter(Boolean);r.manual=true;
@@ -662,6 +666,37 @@ function mostrarRota(r){if(!r){toast('Monte a rota de novo.');return}
         const sh=s.closest('.sheet')||s,bb=sh.getBoundingClientRect();if(ev.clientY<bb.top+60)sh.scrollTop-=12;else if(ev.clientY>bb.bottom-60)sh.scrollTop+=12});
       const solta=()=>{if(!arr)return;arr.classList.remove('arrasta');arr=null;salvar()};
       lista.addEventListener('pointerup',solta);lista.addEventListener('pointercancel',solta)})}
+// corrigir uma parada da rota: digitando o endereço certo ou usando o GPS na porta do cliente.
+// Fica guardado neste celular (fr_geo): na próxima vez esse endereço já cai no lugar certo.
+function corrigirParada(r,id){const e=entregas.find(x=>x.id===id);if(!e)return;
+  const pronto=(v,txt)=>{geoGuardar(geoChave(e),v);const p=r.paradas.find(x=>x.id===id);if(p)p.q=v.lat.toFixed(6)+','+v.lon.toFixed(6);
+    r.sem=r.sem.filter(x=>x!==id);try{localStorage.setItem('fr_rota',JSON.stringify(r))}catch{}mostrarRota(r);toast(txt)};
+  const ini=[enderecoRua(e),String(e.bairro||'').replace(/\s*\(.*\)\s*/g,' ').trim()].filter(Boolean).join(', ');
+  abrirSheet(`<h2>✏️ Corrigir: ${esc(e.cliente||'')}</h2>
+    <p class="muted" style="margin:0">Na entrega está: <b>${esc(enderecoRua(e))}</b>${e.bairro?' — '+esc(e.bairro):''}</p>
+    <button type="button" class="btn pri" id="caqui" style="font-size:17px">📍 Estou na casa do cliente agora</button>
+    <p class="muted" style="margin:-4px 0 0;font-size:13px">Use quando estiver na frente da casa: guarda o lugar certinho para as próximas vezes.</p>
+    <div class="field"><label for="cq">Ou digite o endereço certo</label><input id="cq" type="text" autocomplete="off" style="font-size:18px"></div>
+    <p class="muted" style="margin:-4px 0 0;font-size:14px">💡 Exemplo: <i>Rua Moacir Silveira 2554, Capão da Canoa</i>. Se não achar, tente sem o número ou só a rua e a cidade.</p>
+    <button type="button" class="btn" id="cbusca">🔎 Procurar no mapa</button>
+    <div id="cres" style="display:grid;gap:6px"></div>
+    <div class="actions"><button type="button" class="btn ghost" id="cvolta">← Voltar para a rota</button></div>`,
+  s=>{const q=x=>s.querySelector(x);q('#cq').value=ini;q('#cvolta').onclick=()=>mostrarRota(r);
+    q('#caqui').onclick=async()=>{const b=q('#caqui');b.disabled=true;b.textContent='Pegando onde você está…';const eu=await meuLugar();
+      if(!eu){b.disabled=false;b.textContent='📍 Estou na casa do cliente agora';toast('Não consegui pegar onde você está. Libere a localização no cadeado 🔒 do navegador.');return}
+      pronto({lat:eu.lat,lon:eu.lon,exato:true},'Guardado: este endereço fica no lugar onde você está.')};
+    const buscar=async()=>{const t=q('#cq').value.trim();if(!t){toast('Digite o endereço.');return}
+      const res=q('#cres');res.innerHTML='<p class="muted" style="margin:0">Procurando…</p>';
+      const d=0.6,c=CENTRO_PADRAO,vb=[c.lon-d,c.lat+d,c.lon+d,c.lat-d].join(',');
+      try{const u='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=5&countrycodes=br&bounded=1&viewbox='+vb+'&accept-language=pt-BR&q='+encodeURIComponent(t);
+        const j=await (await fetch(u,{headers:{'Accept':'application/json'}})).json();
+        if(!j||!j.length){res.innerHTML='<div class="domaviso" style="margin:0">Não achei. Tente sem o número, ou só a rua e a cidade. Também dá para usar "📍 Estou na casa do cliente agora" quando chegar lá.</div>';return}
+        res.innerHTML='<b>Qual é o certo? Toque nele:</b>'+j.map((x,i)=>{const a=x.address||{},cid=a.city||a.town||a.village||a.municipality||'',
+          l1=[a.road||x.name||'',a.house_number||''].filter(Boolean).join(', '),l2=[a.suburb||a.neighbourhood||'',cid].filter(Boolean).join(' — ');
+          return `<button type="button" class="btn" style="text-align:left;display:block" data-ach="${i}"><b>${esc(l1||x.display_name.split(',')[0])}</b><br><small class="muted">${esc(l2)}${a.house_number?' · ✓ com número':' · só a rua'}</small></button>`}).join('');
+        res.onclick=ev=>{const b=ev.target.closest('[data-ach]');if(!b)return;const x=j[+b.dataset.ach];pronto({lat:+x.lat,lon:+x.lon,exato:true},'Corrigido. Toque em ↻ Refazer para ajustar a ordem.')}
+      }catch{res.innerHTML='<div class="domaviso" style="margin:0">Sem internet ou o mapa não respondeu. Tente de novo.</div>'}};
+    q('#cbusca').onclick=buscar;q('#cq').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();buscar()}})})}
 function ajusteTxt(e){const a=ajusteDe(e);if(!a.por&&!a.valor)return '';return a.por+' '+(a.valor?(a.valor>0?'+':'−')+real(Math.abs(a.valor)):'pôs a mais')}
 // pagamento aparece para todos: o entregador precisa saber se cobra ou não
 function pagTagHTML(e,cartao){const p=pagamentoDe(e);
