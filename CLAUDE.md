@@ -242,6 +242,10 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   (prioridade → manhã/qualquer → tarde → "depois das"; prioridade com "depois das" fica no grupo "depois das"), caminho mais curto
   (vizinho mais perto + 2-opt) e abre o Google Maps com até 10 paradas por link (parte 2, 3...). Ordem guardada só no celular
   (`fr_rota`, vale para o dia da rota), "ver rota"/"tirar ordem". Endereço não achado vai no fim do grupo com aviso. Na lista: segurar ☰ e arrastar muda a ordem (grava `manual`), cada parada mostra "✓ achei no mapa" / "≈ achei a rua" / "⚠ não achei" + link "conferir 📍" + botão "✏️ Corrigir" (`corrigirParada`: "📍 Estou na casa do cliente agora" = GPS, ou digitar o endereço e escolher entre até 5 achados; guarda em `fr_geo` pela chave `geoChave(e)`, só neste celular; não muda a entrega; sugestões ordenadas pela distância, até 35 km; "✓ Usar assim mesmo" manda o texto para o Google, `r.txt`).
+- ↕ ORDENAR (11/12): botão "↕ Ordenar: …" embaixo do título do dia (2+ entregas abertas), só neste celular (localStorage `fr_ordem`,
+  `ORDENS`/`abrirOrdenar` no index.html): Por turno (normal), Por lado (flecha), Lado e turno juntos, Por bairro, Por quem carrega,
+  Por pagamento (cobrar primeiro), Loja ou depósito, Por vendedor, Lançadas primeiro, Lançadas por último. Prioridade, Minhas entregas,
+  Ficaram para trás e Entregues continuam no lugar de sempre. Não foi copiado para `lojas/`.
 - Tema claro/escuro/automático no topo.
 - Ícone e nome na tela de início do celular: "Mural de Fretes", ícone "MF" branco + faixa amarela + 🚚 em fundo azul
   (`mf-32/180/192/512.png`, `manifest.json` com display "standalone": o ícone abre numa janela própria, sem as páginas de outros sites para trás;
