@@ -407,6 +407,7 @@ input.err{border-color:var(--bad)}
 .lemail[open]{display:grid;gap:10px}.lemail>*+*{margin-top:10px}.lemail input{width:100%}.lemail .btn{width:100%}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px solid var(--line);background:#fff;color:#1f1f1f;border-radius:12px;padding:13px 16px;font-weight:600;font-size:16px}
 .gbtn svg{width:20px;height:20px}
+.legal{margin:14px 0 0;font-size:13px;text-align:center}.legal a{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -430,6 +431,7 @@ input.err{border-color:var(--bad)}
       <input type="text" inputmode="email" id="lemailv" autocomplete="email" placeholder="seunome@gmail.com" maxlength="80">
       <button type="button" class="btn pri" id="lemailbtn">Mandar o link</button>
       <p id="lemailmsg" role="status"></p></details>
+    <p class="legal"><a href="privacidade.html">Política de privacidade</a> · <a href="excluir-conta.html">Excluir conta e dados</a></p>
   </div>
 </div>
 <div id="app" hidden>
@@ -1516,8 +1518,9 @@ $('#ualerta').addEventListener('click',()=>{
 
 /* ---------- login e conexão ---------- */
 function telaLogin(msg,outraConta){$('#app').hidden=true;$('#login').hidden=false;$('#loginMsg').textContent=msg;$('#gentrar').hidden=!!outraConta;$('#lsair').hidden=!outraConta;$('#lemail').hidden=!!outraConta||!LOGIN_POR_EMAIL;$('#lcriar').hidden=true;$('#lvencida').hidden=true}
-// texto de como assinar (enquanto a cobrança pela Play Store não estiver pronta, a loja fala com o Bruno)
-const comoAssinar=()=>`<p style="margin:0">Planos: <b>${PRECO.mes}</b> ou <b>${PRECO.ano}</b>.</p><a class="btn pri" href="mailto:${CONTATO_ASSINATURA}?subject=${encodeURIComponent('Assinar o Mural de Fretes – '+(LOJA_DADOS&&LOJA_DADOS.nome||''))}">✉️ Quero assinar</a>`;
+// Play Store: o app NÃO mostra preço, botão de assinar nem link de pagamento (regra de pagamentos do Google).
+// Quando o teste acaba, o dono fala com o responsável e o Bruno libera no admin.html.
+const falarResponsavel=()=>`<p style="margin:0">Contato: <b>${CONTATO_ASSINATURA}</b></p>`;
 $('#lcbtn').addEventListener('click',async e=>{const nome=$('#lcnome').value.trim().replace(/\s+/g,' '),cidade=$('#lccidade').value.trim();
   if(nome.length<2){toast('Escreva o nome da loja.');$('#lcnome').focus();return}
   if(cidade.length<2){toast('Escreva a cidade.');$('#lccidade').focus();return}
@@ -1541,17 +1544,16 @@ async function entrar(u){
   try{perfil=await carregarPerfil(u)}catch(e){telaLogin('Sem conexão com a internet. Tente de novo.',true);return}
   if(perfil&&perfil.semLoja){telaLogin(`Olá${u.displayName?', '+u.displayName.split(' ')[0]:''}!`,true);$('#lcemail').textContent=u.email;$('#lcriar').hidden=false;return}
   if(!perfil){telaLogin(`O e-mail ${u.email} ainda não tem acesso a "${LOJA_DADOS?LOJA_DADOS.nome:'a loja'}". Peça ao administrador da loja para cadastrar você no painel.`,true);return}
-  if(!perfil.situacao.ativa){telaLogin(`O período ${LOJA_DADOS.pagoAte?'pago':'grátis'} de "${LOJA_DADOS.nome}" terminou.`,true);
-    $('#lvencida').innerHTML=perfil.admin?`<p style="margin:0">Para continuar usando, assine o Mural de Fretes. As entregas e o cadastro da equipe continuam guardados.</p>${comoAssinar()}`
-      :'<p style="margin:0">Peça ao administrador da loja para renovar a assinatura. As entregas continuam guardadas.</p>';
+  if(!perfil.situacao.ativa){telaLogin(`O período ${LOJA_DADOS.pagoAte?'liberado':'de teste grátis'} de "${LOJA_DADOS.nome}" terminou.`,true);
+    $('#lvencida').innerHTML=perfil.admin?`<p style="margin:0">Para continuar usando, fale com o responsável pelo Mural de Fretes. As entregas e o cadastro da equipe continuam guardados.</p>${falarResponsavel()}`
+      :'<p style="margin:0">Avise o dono da loja. As entregas continuam guardadas.</p>';
     $('#lvencida').hidden=false;return}
   me=perfil;P=perfil.perms;
   $('#login').hidden=true;$('#app').hidden=false;
   $('#unome').textContent='Olá, '+me.nome.split(' ')[0];$('#lojanome').textContent=LOJA_DADOS.nome||'';
   try{const nr=await col('config').doc('normas').get();NORMAS_TXT=nr.exists?String(nr.data().texto||''):''}catch{}
   const sit=perfil.situacao;$('#avteste').hidden=!(me.admin&&(sit.teste||sit.dias<=7));
-  if(!$('#avteste').hidden){$('#avteste').innerHTML=`${sit.teste?'🎁 Teste grátis':'⏳ Assinatura'}: falta${sit.dias===1?'':'m'} <b>${sit.dias} dia${sit.dias===1?'':'s'}</b>. <button type="button" class="lnk" id="avassinar">Assinar</button>`;
-    $('#avassinar').onclick=()=>abrirSheet(`<h2>Assinar o Mural de Fretes</h2>${comoAssinar()}<button type="button" class="btn" data-x>Fechar</button>`,sh=>sh.querySelector('[data-x]').onclick=fechar)}$('#upainel').hidden=!me.admin;$('#uajuda').hidden=!me.admin;$('#fab').hidden=!P.lancar;
+  if(!$('#avteste').hidden){$('#avteste').innerHTML=`${sit.teste?'🎁 Teste grátis':'⏳ Uso liberado'}: falta${sit.dias===1?'':'m'} <b>${sit.dias} dia${sit.dias===1?'':'s'}</b>.`}$('#upainel').hidden=!me.admin;$('#uajuda').hidden=!me.admin;$('#fab').hidden=!P.lancar;
   try{const c=await col('config').doc('equipe').get();VENDEDORES=c.exists?(c.data().vendedores||[]):[]}catch{}
   try{const tf=await col('config').doc('fretes').get();const l=tf.exists&&tf.data().lista;TABELA=Array.isArray(l)&&l.length?l:FRETES_PADRAO.map(x=>({...x}))}catch{}
   try{const mg=await col('config').doc('mensagem').get();MSG=mensagemDe(mg.exists?mg.data():null)}catch{}

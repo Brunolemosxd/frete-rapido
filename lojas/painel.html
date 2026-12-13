@@ -477,15 +477,16 @@ body{padding-bottom:96px}
       <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/carteira.jpg" alt="Tela: 10. Carteira do freteiro" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span>Escolha o valor (ou use −10 / +10) e toque em <b>Pix</b>, <b>Dinheiro</b> ou <b>Na nota</b>. Embaixo aparece o total do dia.</span></li></ol><div class="ajex"><b>💡 Exemplo</b><span>Recebeu R$ 80 em dinheiro: toque em <i>80</i> e depois em <i>💵 Dinheiro</i>. Fica anotado no celular dele.</span></div></div></details>
     <details class="sec" data-sec="aj-acerto"><summary><span class="sico">💵</span><span class="stit"><b>11. Acerto do dia</b><small>Painel → Acerto</small></span></summary>
       <div class="sbody ajtxt"><figure class="ajfig"><img src="ajuda/acerto.jpg" alt="Tela: 11. Acerto do dia" loading="lazy"></figure><ol class="ajnum" style="counter-reset:aj 0"><li><span>Escolha o <b>dia</b>.</span></li><li><span>Se o cliente pagou no Pix na hora, toque em <b>💵 Dinheiro</b> para virar <b>📲 Pix</b>.</span></li><li><span>Recebeu o dinheiro do freteiro? Toque em <b>✓ Recebi</b>.</span></li></ol><div class="ajex"><b>💡 Exemplo</b><span>O Tiago fez 3 entregas e cobrou R$ 70 em dinheiro: aparece "Para receber dele R$ 70". Ele te entrega, você toca em <i>Recebi R$ 70,00 de Tiago</i>.</span></div></div></details>
-    <details class="sec" data-sec="aj-mais"><summary><span class="sico">🆘</span><span class="stit"><b>Dúvidas e problemas</b><small>Lixeira, histórico, assinatura e ajuda</small></span></summary>
+    <details class="sec" data-sec="aj-mais"><summary><span class="sico">🆘</span><span class="stit"><b>Dúvidas e problemas</b><small>Lixeira, histórico, teste grátis e ajuda</small></span></summary>
       <div class="sbody ajtxt"><ul>
 <li><b>Apagaram uma entrega?</b> No mural, botão <b>🗑️ Lixeira</b> → <b>↩ Tirar da lixeira</b>. No fim do mês a lixeira é esvaziada sozinha.</li>
 <li><b>Quem mudou o quê?</b> Painel → <b>⚙️ Ajustes</b> → <b>Histórico</b> (ou o atalho no Início).</li>
 <li><b>Quanto entrou no mês?</b> Painel → <b>💵 Dinheiro</b> → <b>Valores do mês</b>.</li>
-<li><b>Teste grátis:</b> 30 dias. Depois: <b>R$ 49,90 por mês</b> ou <b>R$ 499 por ano</b>. Se vencer, nada é perdido.</li>
+<li><b>Teste grátis:</b> 30 dias. Depois, fale com o responsável pelo Mural de Fretes. Se vencer, nada é perdido.</li>
 <li><b>A pessoa entra e volta para a tela de entrar:</b> confira o Gmail no cadastro e se o acesso está liberado.</li>
 <li><b>Bairro não aparece:</b> cadastre em Ajustes → Tabela de fretes.</li>
 <li><b>Ajuda:</b> <a href="mailto:brunolemosxd@gmail.com">brunolemosxd@gmail.com</a></li>
+<li><b>Privacidade:</b> <a href="privacidade.html" target="_blank" rel="noopener">Política de privacidade</a> · <a href="excluir-conta.html" target="_blank" rel="noopener">Apagar a loja, a conta ou os dados</a></li>
 </ul></div></details>
   </section>
 </main>
@@ -1257,7 +1258,7 @@ auth.onAuthStateChanged(async u=>{
   if(!u){telaLogin('Entre com a conta Google do administrador.');return}
   if(!FIREBASE_PRONTO){telaLogin('O app ainda está sendo preparado.',true);return}
   try{const pf=await carregarPerfil(u);if(pf&&pf.semLoja){telaLogin('Você ainda não tem uma loja. Crie a sua no mural.',true);return}
-    if(pf&&pf.situacao&&!pf.situacao.ativa&&ehAdmin(u)){telaLogin('O período da sua loja terminou. Abra o mural para assinar.',true);return}}
+    if(pf&&pf.situacao&&!pf.situacao.ativa&&ehAdmin(u)){telaLogin('O período da sua loja terminou. Fale com o responsável pelo Mural de Fretes: '+CONTATO_ASSINATURA,true);return}}
   catch(e){telaLogin('Sem conexão com a internet. Tente de novo.',true);return}
   $('#plojanome').textContent=LOJA_DADOS?LOJA_DADOS.nome:'';
   col('config').doc('normas').get().then(d=>{$('#ntexto').value=d.exists?String(d.data().texto||''):''}).catch(()=>{});

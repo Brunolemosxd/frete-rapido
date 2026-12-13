@@ -208,13 +208,14 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   então aparece uma barrinha com o endereço no alto. Chave de assinatura NÃO está no repo (era temporária): se gerar APK novo com
   outra chave, a pessoa precisa desinstalar o antigo antes. Como gerar: SDK (platforms;android-34, build-tools;34.0.0) +
   `MF_KEYSTORE=... MF_KEYPASS=... gradle assembleRelease` em `_apk/`. Como o app só abre o site, mudanças no mural chegam sozinhas.
-- PLAY STORE (09/12, preparado, AINDA NÃO ENVIADO; Bruno espera aprovar o OrçaOn antes): pasta `_playstore/` (projeto Android TWA
-  separado do `_apk/`, pacote `br.com.fretelemos.muraldefretes`, targetSdk 36, AGP 8.11.1), AAB em `_playstore/pacote/`, imagens da
-  loja em `_playstore/imagens/`, guia completo com textos e respostas dos formulários em `_playstore/PLAYSTORE.md`. Páginas novas
-  `privacidade.html` e `excluir-conta.html` (contato brunolemosxd@gmail.com, empresa FRETE LEMOS, D-U-N-S 820409025).
-  Chave de UPLOAD (`mural-upload.jks`, alias `upload`) NÃO está no repo: foi entregue ao Bruno para guardar.
-  Falta: assetlinks.json na raiz do domínio (= repo do OrçaOn) ou domínio próprio; conta de teste para o revisor.
-  "1 mês grátis e depois pago": feito na versão para vender (`lojas/`, item abaixo); cobrança automática pela Play ainda falta.
+- PLAY STORE (13/12, PRONTO PARA ENVIAR; é o app DAS LOJAS, o mural do Bruno NÃO vai para a loja e não muda): pasta `_playstore/`
+  (TWA, pacote `br.com.fretelemos.muraldefretes`, abre `https://brunolemosxd.github.io/frete-rapido/lojas/`, targetSdk 36), AAB assinado em
+  `_playstore/pacote/MuralDeFretesLojas-1.0-versao1.aab`, fotos da loja do mural das lojas em `_playstore/imagens/` (`node lojas/_teste/gerar-fotos-play.js`),
+  guia com textos e respostas em `_playstore/PLAYSTORE.md`. Páginas `lojas/privacidade.html` e `lojas/excluir-conta.html` (links na tela de entrar do
+  mural das lojas e no painel → Dúvidas). COBRANÇA POR FORA (decisão do Bruno 13/12): o app das lojas NÃO mostra preço, "Assinar" nem link de pagamento
+  (regra da Play); acabou o teste = "fale com o responsável" + e-mail; o Bruno libera no lojas/admin.html. Chave de UPLOAD (`mural-upload.jks`) NÃO está
+  no repo (com o Bruno). Falta (Bruno): Play Console, Gmail de teste com loja liberada para o revisor; opcional assetlinks.json na raiz (= repo do OrçaOn).
+  As antigas `privacidade.html`/`excluir-conta.html` da raiz continuam (mural do Bruno).
 - VERSÃO PARA VENDER (09/12, pasta `lojas/`, ver `lojas/LEIA-ME.md`): app separado do mural da loja do Bruno (que NÃO muda), para
   outras lojas, com projeto Firebase NOVO `mural-de-fretes-lojas` (criado 09/12, config já no `lojas/comum.js`, regras publicadas).
   Decisões do Bruno: a loja dele continua no mural atual; cada loja se cadastra sozinha ("Criar minha loja") e o dono é o administrador;

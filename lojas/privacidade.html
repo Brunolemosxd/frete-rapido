@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de Privacidade · Mural de Fretes</title>
+<meta name="description" content="Como o app Mural de Fretes trata os dados das lojas, da equipe e dos clientes.">
+<link rel="icon" href="../mf-32.png">
+<style>
+:root{--bg:#f4f6f8;--surface:#fff;--fg:#17212b;--muted:#5b6b7b;--line:#dde3ea;--accent:#1f5fae}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1720;--surface:#17212b;--fg:#e8eef4;--muted:#9fb0c0;--line:#2a3846;--accent:#6aa7ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 18px;margin-bottom:14px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:20px;margin:0 0 8px}h3{font-size:17px;margin:12px 0 4px}
+.muted{color:var(--muted)}a{color:var(--accent);overflow-wrap:anywhere}
+ul{padding-left:20px;margin:6px 0}li{margin:4px 0}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:16px}.logo img{width:48px;height:48px;border-radius:12px}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><img src="../mf-192.png" alt=""><div><h1>Política de Privacidade</h1><div class="muted">Mural de Fretes · atualizada em 13/12/2026</div></div></div>
+
+  <div class="card">
+    <h2>Quem somos</h2>
+    <p>O Mural de Fretes é um app de trabalho para lojas organizarem as entregas (fretes): o que vai ser entregue, para quem, onde, em que dia,
+      quem leva e como o frete foi pago. O app é desenvolvido e mantido por <b>FRETE LEMOS</b>.</p>
+    <p>Contato sobre privacidade: <a href="mailto:brunolemosxd@gmail.com">brunolemosxd@gmail.com</a></p>
+  </div>
+
+  <div class="card">
+    <h2>Quem usa o app</h2>
+    <ul>
+      <li>O <b>dono da loja</b> cria a loja no app com a própria conta Google e vira o administrador dela.</li>
+      <li>O dono cadastra a <b>equipe</b> (gerente, vendedores, freteiros, estoquista) pelo Gmail de cada pessoa. Só entra quem foi cadastrado.</li>
+      <li>Cada loja só vê os próprios dados. Uma loja nunca vê as entregas ou a equipe de outra.</li>
+      <li>O app é para uso profissional e não é feito para menores de 18 anos.</li>
+    </ul>
+    <p>Para a lei (LGPD), a loja é a responsável pelos dados dos seus clientes, e a FRETE LEMOS guarda esses dados para ela, só para o app funcionar.</p>
+  </div>
+
+  <div class="card">
+    <h2>Quais dados o app guarda</h2>
+    <h3>Da loja</h3>
+    <ul>
+      <li>Nome da loja, cidade, e-mail do dono e data em que a loja foi criada (para o período de teste).</li>
+      <li>Configurações: tabela de fretes por bairro, mensagem do WhatsApp, chaves Pix que a loja escolher cadastrar, normas e motivos.</li>
+    </ul>
+    <h3>Da equipe da loja</h3>
+    <ul>
+      <li>Nome e e-mail da conta Google, usados para entrar no app.</li>
+      <li>Função e o que cada pessoa pode fazer no app.</li>
+      <li>Histórico de ações: quem lançou, mudou, marcou como entregue, mandou para a lixeira ou abriu o WhatsApp/mapa de uma entrega, e quando.</li>
+      <li>Carteira do freteiro: os valores de frete que o próprio freteiro anota.</li>
+    </ul>
+    <h3>Dos clientes da loja (informados pela equipe ao lançar uma entrega)</h3>
+    <ul>
+      <li>Nome, telefone e outros contatos.</li>
+      <li>Endereço e bairro da entrega.</li>
+      <li>Produtos, valor do frete, forma de pagamento e observações.</li>
+      <li>Fotos das notas fiscais (opcionais).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>O que o app NÃO faz</h2>
+    <ul>
+      <li>Não pega a localização do celular, a agenda de contatos nem outros arquivos.</li>
+      <li>A câmera só é usada quando a pessoa toca em "Tirar foto"; a foto é diminuída e guardada só como foto da nota. Não grava vídeo nem áudio.</li>
+      <li>Não mostra anúncios, não usa os dados para propaganda e não vende dados para ninguém.</li>
+      <li>Não recebe pagamentos de clientes: o QR Code do Pix é montado no próprio celular com a chave que a loja cadastrou, e o dinheiro vai direto para a conta da loja ou do freteiro.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Onde os dados ficam</h2>
+    <p>Os dados ficam guardados no Google Firebase (serviço de banco de dados do Google), em servidores na região de São Paulo, e trafegam
+      sempre com conexão protegida (HTTPS). Regras de acesso no servidor garantem que cada pessoa só veja a própria loja e só faça o que o
+      dono liberou; por exemplo, cada freteiro vê só a própria carteira.</p>
+  </div>
+
+  <div class="card">
+    <h2>Com quem os dados são compartilhados</h2>
+    <ul>
+      <li><b>Google Firebase:</b> guarda os dados e faz o login com a conta Google.</li>
+      <li><b>WhatsApp, Google Maps e Waze:</b> só quando a pessoa da equipe toca nesses botões, o app abre esses apps com o telefone ou o endereço
+        do cliente. O envio de qualquer mensagem é feito pela própria pessoa.</li>
+    </ul>
+    <p>Fora isso, os dados não são passados para ninguém, a não ser quando a lei obrigar.</p>
+  </div>
+
+  <div class="card">
+    <h2>Por quanto tempo</h2>
+    <ul>
+      <li>Fotos das notas: apagadas sozinhas depois de 60 dias.</li>
+      <li>Entregas mandadas para a lixeira: apagadas de vez no mês seguinte.</li>
+      <li>Os outros dados ficam enquanto a loja usar o app. Se a loja pedir para ser apagada, tudo dela é apagado em até 15 dias.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>Seus direitos (LGPD)</h2>
+    <p>Qualquer pessoa (dono, equipe ou cliente de uma loja) pode pedir para ver, corrigir ou apagar os seus dados.
+      Veja como pedir em <a href="excluir-conta.html">Excluir conta e dados</a> ou escreva para
+      <a href="mailto:brunolemosxd@gmail.com">brunolemosxd@gmail.com</a>. Respondemos em até 15 dias.</p>
+  </div>
+
+  <div class="card">
+    <h2>Mudanças nesta política</h2>
+    <p>Se esta política mudar, a data no alto da página é atualizada. Mudanças importantes são avisadas no próprio app.</p>
+  </div>
+</main>
+</body>
+</html>

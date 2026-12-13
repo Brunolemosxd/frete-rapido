@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mural de Fretes (Play Store): abre o site pelo Chrome (Trusted Web Activity). Assim o login do Google funciona.
+<!-- Mural de Fretes PARA LOJAS (Play Store): abre /frete-rapido/lojas/ (NÃO o mural da loja do Bruno). Abre o site pelo Chrome (Trusted Web Activity). Assim o login do Google funciona.
      A barrinha do endereço some quando o site tiver o .well-known/assetlinks.json com a impressão digital da chave da Play. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
@@ -15,7 +15,7 @@
             android:exported="true"
             android:label="Mural de Fretes">
             <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="https://brunolemosxd.github.io/frete-rapido/" />
+                android:value="https://brunolemosxd.github.io/frete-rapido/lojas/" />
             <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
                 android:resource="@color/azul" />
             <meta-data android:name="android.support.customtabs.trusted.NAVIGATION_BAR_COLOR"
