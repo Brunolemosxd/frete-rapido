@@ -452,7 +452,7 @@ input.err{border-color:var(--bad)}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="comum.js?v=lojas3"></script>
+<script src="comum.js?v=lojas4"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -520,7 +520,7 @@ function msgWA(e,outro){
   const eu=me?nomeBonito(String(me.nome||'').split(' ')[0]):'';
   return montarMsg(outro?MSG.textoOutro:MSG.texto,{nome:nomeBonito(e.clienteNome||String(e.cliente||'').split(' ')[0]),cliente:nomeBonito(e.cliente)||'o cliente',
     apresentacao:eu?`Meu nome é ${eu}, ${me.funcao==='entregador'||(typeof souFreteiro==='function'&&souFreteiro())?'freteiro da ':'da '}${GERAL.loja}.`:'',loja:GERAL.loja,
-    valor:real(e.frete),pix:(me&&pixDoFreteiro(MSG,me.nome))||MSG.pix,cobrar:pagamentoDe(e)==='entrega'&&Number(e.frete)>0,textoCobrar:MSG.textoCobrar})}
+    valor:real(e.frete),pix:(me&&pixDoFreteiro(MSG,me.nome))||MSG.pix,cobrar:(pagamentoDe(e)==='entrega'||pagamentoDe(e)==='cartao')&&Number(e.frete)>0,textoCobrar:pagamentoDe(e)==='cartao'?'💳 Frete: {valor}, pago no cartão de crédito na hora da entrega.':MSG.textoCobrar})}
 function waLink(f,e,outro){const d=soDig(f);return 'https://wa.me/'+(d.length<=11?'55':'')+d+(e?'?text='+encodeURIComponent(msgWA(e,outro)):'')}
 function soDig(v){return String(v||'').replace(/\D/g,'')}
 function fmtFone(v){const d=soDig(v).slice(0,11);if(!d)return '';if(d.length<3)return '('+d;
@@ -577,6 +577,7 @@ function ajusteTxt(e){const a=ajusteDe(e);if(!a.por&&!a.valor)return '';return a
 // pagamento aparece para todos: o entregador precisa saber se cobra ou não
 function pagTagHTML(e,cartao){const p=pagamentoDe(e);
   if(p==='entrega')return e.frete?`<span class="pill p-pend">💰 Cobrar ${real(e.frete)}</span>`:'';
+  if(p==='cartao')return `<span class="pill p-pend">💳 Cobrar${e.frete?' '+real(e.frete):''} no cartão</span>`;
   if(p==='pix')return '<span class="pill p-ok">✓ Pago no Pix</span>';
   if(p==='junto')return '<span class="pill p-ok">💵 Dinheiro junto com a nota</span>';
   // no cartão o "frete na nota" já aparece embaixo da foto
@@ -588,12 +589,12 @@ function pagTagHTML(e,cartao){const p=pagamentoDe(e);
 function valorHTML(e,V){
   const p=pagamentoDe(e),v=Number(e.frete)||0,aj=ajusteDe(e);
   // sem "ver valores": mostra como é pago, sem o valor (frete na nota já aparece embaixo da foto)
-  if(!V&&!(p==='entrega'&&v)){const t={pix:['v-pago','✓ Pago no Pix'],junto:['v-pago','💵 Dinheiro junto com a nota'],pago:['v-pago','✓ Frete pago'],
+  if(!V&&!((p==='entrega'||p==='cartao')&&v)){const t={pix:['v-pago','✓ Pago no Pix'],junto:['v-pago','💵 Dinheiro junto com a nota'],pago:['v-pago','✓ Frete pago'],
     vendedor:['v-vend','Frete por conta do vendedor '+esc(e.fretePor||'')]}[p];return t?`<div class="vbox ${t[0]}"><div class="vtit">${t[1]}</div></div>`:''}
   if(!v&&p!=='vendedor')return '';
-  const tit={entrega:`💰 Cobrar ${real(v)}`,pix:`✓ ${real(v)} pago no Pix`,junto:`💵 ${real(v)} junto com a nota`,nota:`🧾 ${real(v)} frete na nota`,
+  const tit={entrega:`💰 Cobrar ${real(v)}`,cartao:`💳 Cobrar ${real(v)} no cartão`,pix:`✓ ${real(v)} pago no Pix`,junto:`💵 ${real(v)} junto com a nota`,nota:`🧾 ${real(v)} frete na nota`,
     vendedor:`${real(v)} por conta do vendedor ${esc(e.fretePor||'')}`,pago:`✓ ${real(v)} já pago`}[p]||real(v);
-  const cls={entrega:'v-cobrar',pix:'v-pago',junto:'v-pago',nota:'v-nota',vendedor:'v-vend',pago:'v-pago'}[p]||'';
+  const cls={entrega:'v-cobrar',cartao:'v-cobrar',pix:'v-pago',junto:'v-pago',nota:'v-nota',vendedor:'v-vend',pago:'v-pago'}[p]||'';
   let det='';
   if(V&&e.freteBase!==undefined){
     const base=e.freteConsultar?'Valor combinado':e.condominio&&e.freteBase!==e.freteTabela?'Condomínio':'Tabela';
@@ -998,7 +999,7 @@ function abrirDetalhe(id){
     ${e.fone&&(P.verTelefone||P.verWhats)?`<div><span class="lbl">Telefone</span><div class="fonerow">${P.verTelefone?`<span style="user-select:all">${esc(e.fone)}</span>`:''}${P.verWhats?`<a class="btn sm wa" href="${waLink(e.fone,e)}" target="_blank" rel="noopener">${WA_ICO} WhatsApp</a>`:''}${P.verTelefone?'<button type="button" class="btn sm" data-a="copiar">📋 Copiar</button>':''}</div></div>`:''}
     ${P.verTelefone||P.verWhats?(e.contatos||[]).map(c=>`<div><span class="lbl">Outro contato${c.nome?' — '+esc(c.nome):''}</span><div class="fonerow">${P.verTelefone?`<span style="user-select:all">${esc(c.fone)}</span>`:''}${P.verWhats?`<a class="btn sm wa" href="${waLink(c.fone,e,true)}" target="_blank" rel="noopener">${WA_ICO} WhatsApp</a>`:''}${P.verTelefone?`<button type="button" class="btn sm" data-copiar="${esc(soDig(c.fone))}">📋 Copiar</button>`:''}</div></div>`).join(''):''}
     ${V&&e.frete?`<div><span class="lbl">Valor do frete</span><br><b>${real(e.frete)}</b>${e.freteBase!==undefined&&ajusteDe(e).valor?` <span class="hint">(${e.freteConsultar?'combinado':e.condominio&&e.freteBase!==e.freteTabela?'condomínio':'tabela'} ${real(e.freteBase)} ${ajusteDe(e).valor>0?'+':'−'} ${real(Math.abs(ajusteDe(e).valor))} de ${esc(ajusteDe(e).por)})</span>`:''}</div>`:''}
-    <div><span class="lbl">Pagamento do frete</span><br>${{entrega:'Cobrar na entrega'+(e.frete?' — '+real(e.frete):''),pix:'Já pago no Pix',junto:'Dinheiro junto com a nota',nota:'<b style="color:var(--bad)">🧾 Frete na nota</b>',vendedor:'Por conta do vendedor '+esc(e.fretePor||''),pago:'Já pago'}[pagamentoDe(e)]}</div>
+    <div><span class="lbl">Pagamento do frete</span><br>${{entrega:'Cobrar na entrega'+(e.frete?' — '+real(e.frete):''),cartao:'💳 Cobrar no cartão de crédito na entrega'+(e.frete?' — '+real(e.frete):''),pix:'Já pago no Pix',junto:'Dinheiro junto com a nota',nota:'<b style="color:var(--bad)">🧾 Frete na nota</b>',vendedor:'Por conta do vendedor '+esc(e.fretePor||''),pago:'Já pago'}[pagamentoDe(e)]}</div>
     ${its.length?`<div><span class="lbl">Produtos</span><ul>${its.map(i=>`<li>${esc(qtdNome(i))}${i.local?' — '+locHTML(i.local):''}</li>`).join('')}</ul></div>`:''}
     ${e.observacao?`<div class="obsnota"><b>📝 Observação:</b> ${esc(e.observacao)}</div>`:''}
     ${e.criadoPorNome?`<div><span class="lbl">Lançada por</span><br>${esc(e.criadoPorNome)}</div>`:''}

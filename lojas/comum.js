@@ -125,7 +125,7 @@ const FRETES_PADRAO = [];
 function direcaoPadrao(nome) { return 'centro'; }
 const DIRECOES = { norte: { seta: '←', nome: 'Um lado da cidade (←)' }, centro: { seta: '↑', nome: 'Centro' }, sul: { seta: '→', nome: 'Outro lado da cidade (→)' } };
 const AJUSTES = [-50, -40, -30, -20, -10, 10, 20, 30, 40, 50];
-const PAGAMENTOS = { entrega: 'Cobrar na entrega', pix: 'Já pago no Pix', junto: 'Dinheiro junto com a nota', nota: 'Frete na nota', vendedor: 'Por conta do vendedor' };
+const PAGAMENTOS = { entrega: 'Cobrar na entrega', cartao: '💳 Cartão na entrega', pix: 'Já pago no Pix', junto: 'Dinheiro junto com a nota', nota: 'Frete na nota', vendedor: 'Por conta do vendedor' };
 // Ajuste de valor feito pelo vendedor (entregas antigas usavam aMaisPor/aMaisValor)
 function ajusteDe(e) {
   if (e.freteAjuste !== undefined) return { valor: +e.freteAjuste || 0, por: e.ajustePor || '' };

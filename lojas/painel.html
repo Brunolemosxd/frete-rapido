@@ -209,7 +209,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
 
   <section id="t-acerto" style="display:grid;gap:14px" hidden>
     <div class="row"><h2>Acerto do dia</h2><span class="sp"></span><input type="date" id="adia" aria-label="Dia" style="width:auto"></div>
-    <p class="muted" style="margin:0">Entregas marcadas como entregues no dia, separadas por quem carregou. O valor "Para receber dele" é o que ficou com o freteiro: cobrado na entrega em dinheiro, dinheiro junto com a nota e, se ele tem Pix próprio (Ajustes), o Pix que o cliente pagou na hora. Se o cliente pagou no Pix na hora, toque em <b>💵 Dinheiro</b> para trocar para <b>📲 Pix</b>.</p>
+    <p class="muted" style="margin:0">Entregas marcadas como entregues no dia, separadas por quem carregou. O valor "Para receber dele" é o que ficou com o freteiro: cobrado na entrega em dinheiro, dinheiro junto com a nota e, se ele tem Pix próprio (Ajustes), o Pix que o cliente pagou na hora. Se o cliente pagou no Pix na hora, toque em <b>💵 Dinheiro</b> para trocar para <b>📲 Pix</b>; toque de novo para <b>💳 Cartão</b> (pagou na maquininha). O que foi no cartão não entra no "Para receber dele".</p>
     <div id="acerto" style="display:grid;gap:14px"></div>
   </section>
 
@@ -391,7 +391,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="comum.js?v=lojas3"></script>
+<script src="comum.js?v=lojas4"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -567,9 +567,11 @@ let pararAcerto=null,diaAcerto=null,dadosAcerto=[];
 const hojeTxt=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 // para onde foi o dinheiro de cada entrega
 function destinoAcerto(e,pixDele){const p=pagamentoDe(e);
+  // acertoPix: true = cliente pagou no Pix na hora; 'cartao' = pagou no cartão na hora (maquininha da loja)
+  if(p==='cartao'||(p==='entrega'&&e.acertoPix==='cartao'))return 'cartao';
   if(p==='entrega')return e.acertoPix?(pixDele?'pixdele':'pix'):'mao';
   if(p==='junto')return 'mao';if(p==='pix'||p==='pago')return 'pix';if(p==='nota')return 'nota';if(p==='vendedor')return 'vendedor';return 'mao'}
-const PAG_TXT={entrega:'Cobrado na entrega',pix:'Pago no Pix (antes)',pago:'Já pago',junto:'Dinheiro junto com a nota',nota:'Frete na nota',vendedor:'Por conta do vendedor'};
+const PAG_TXT={entrega:'Cobrado na entrega',cartao:'💳 Cartão na entrega',pix:'Pago no Pix (antes)',pago:'Já pago',junto:'Dinheiro junto com a nota',nota:'Frete na nota',vendedor:'Por conta do vendedor'};
 function carregarAcerto(){
   const d=$('#adia').value||hojeTxt();$('#adia').value=d;
   if(pararAcerto&&diaAcerto===d){renderAcerto();return}
@@ -596,13 +598,14 @@ function renderAcerto(){
       ${n?'':'<p class="muted" style="margin:0">Marque no mural quem carregou (segurar o cartão → Quem carregou) para entrar na conta do freteiro.</p>'}
       <div class="tblwrap"><table><thead><tr><th>Cliente</th><th>Bairro</th><th>Como pagou</th><th class="n">Valor</th></tr></thead><tbody>
       ${l.map(e=>{const p=pagamentoDe(e);return `<tr${e.acertadoEm?' class="ok"':''}><td>${esc(e.cliente||'Sem nome')}</td><td>${esc(e.bairro||'')}</td>
-        <td>${p==='entrega'?`<button type="button" class="chip" data-apix="${esc(e.id)}" aria-pressed="${!!e.acertoPix}">${e.acertoPix?(pd?'📲 Pix dele':'📲 Pix'):'💵 Dinheiro'}</button>`:esc(PAG_TXT[p]||'')+(p==='vendedor'&&e.fretePor?' ('+esc(e.fretePor)+')':'')}</td>
+        <td>${p==='entrega'?`<button type="button" class="chip" data-apix="${esc(e.id)}" aria-pressed="${!!e.acertoPix}">${e.acertoPix==='cartao'?'💳 Cartão':e.acertoPix?(pd?'📲 Pix dele':'📲 Pix'):'💵 Dinheiro'}</button>`:esc(PAG_TXT[p]||'')+(p==='vendedor'&&e.fretePor?' ('+esc(e.fretePor)+')':'')}</td>
         <td class="n">${real(num(e.frete))}</td></tr>`}).join('')}
       </tbody></table></div>
       <div class="aresumo">
         <div><span>💵 Para receber dele</span><b class="amao">${real(mao)}</b></div>
         ${soma('pixdele')?`<div class="muted"><span>em dinheiro ${real(soma('mao'))} + no Pix dele ${real(soma('pixdele'))}</span></div>`:''}
         ${soma('pix')?`<div><span>📲 Pago no Pix</span><b>${real(soma('pix'))}</b></div>`:''}
+        ${soma('cartao')?`<div><span>💳 No cartão (cai na maquininha)</span><b>${real(soma('cartao'))}</b></div>`:''}
         ${soma('nota')?`<div><span>🧾 Frete na nota</span><b>${real(soma('nota'))}</b></div>`:''}
         ${soma('vendedor')?`<div><span>Por conta do vendedor</span><b>${real(soma('vendedor'))}</b></div>`:''}
         <div class="atot"><span>Total de fretes</span><b>${real(l.reduce((s,e)=>s+num(e.frete),0))}</b></div>
@@ -617,7 +620,7 @@ function renderAcerto(){
 }
 $('#acerto').addEventListener('click',async ev=>{
   const px=ev.target.closest('[data-apix]');
-  if(px){const e=dadosAcerto.find(x=>x.id===px.dataset.apix);if(!e)return;e.acertoPix=!e.acertoPix;renderAcerto();
+  if(px){const e=dadosAcerto.find(x=>x.id===px.dataset.apix);if(!e)return;e.acertoPix=!e.acertoPix?true:e.acertoPix===true?'cartao':false;renderAcerto();
     col('entregas').doc(e.id).update({acertoPix:e.acertoPix}).catch(erro);return}
   const ac=ev.target.closest('[data-acertar],[data-desacertar]');if(!ac)return;
   const n=ac.dataset.acertar||ac.dataset.desacertar,agora=ac.dataset.acertar?Date.now():null;
