@@ -458,7 +458,7 @@ function passosInicio(){const tg=(avTg&&avTg.ids)||{};
   return [
    {k:'loja',t:'Nome da loja',d:geral.loja?'“'+geral.loja+'”':'Vai na mensagem do WhatsApp',ok:!!(geral.loja&&geral.loja.trim()),ir:()=>perguntaLoja()},
    {k:'tabela',t:'Bairros e valor do frete',d:tabela.length?tabela.length+' bairros cadastrados':'Cadastre os bairros que vocês atendem',ok:tabela.length>0,ir:()=>abrirAjuste('tabela')},
-   {k:'pix',t:'Chaves Pix (loja e freteiros)',d:'',dl:pixLinhas(),ok:true,ir:()=>listaPix()},
+   {k:'pix',t:'Chaves Pix (loja e equipe)',d:'',dl:pixLinhas(),ok:true,ir:()=>listaPix()},
    {k:'equipe',t:'Cadastrar sua equipe',d:pessoas.length?pessoas.filter(p=>p.ativo).length+' pessoas com acesso':'Vendedores, freteiros e gerente',ok:pessoas.length>0,ir:()=>mostrarAba('pessoas')},
    {k:'tg',t:'Avisos no Telegram',d:Object.keys(tg).length?Object.keys(tg).length+' pessoa(s) recebendo':'Receber aviso de entrega nova e problema',ok:Object.keys(tg).length>0,ir:()=>abrirAjuste('tg')}]}
 function renderInicio(){if(!$('#t-inicio')||$('#t-inicio').hidden)return;
@@ -509,22 +509,46 @@ function adivinharPix(txt){const t=String(txt||'');const e=t.match(/[^\s@]+@[^\s
   const d=soDig(t.split(/[-–·]\s*[A-Za-zÀ-ú]/)[0]);if(d.length===14)return {tipo:'cnpj',chave:d};if(d.length===11)return {tipo:cpfOk(d)?'cpf':'tel',chave:d};if(d.length===10)return {tipo:'tel',chave:d};return {tipo:'',chave:''}}
 // todas as chaves são opcionais: loja + cada freteiro de "Quem carrega"
 const pixDe=n=>n?((msgCfg.pixPor||{})[n]||''):(msgCfg.pix||'');
-function pixLinhas(){return [['🏪 Loja',null],...(geral.carregadores||[]).map(n=>['🚚 '+n,n])].map(([r,n])=>r+': '+(pixDe(n)||'sem chave (opcional)'))}
+
+// nomes com chave: freteiros de "Quem carrega" (mesmo sem chave) + quem já tem chave cadastrada
+function nomesPix(){const l=[...(geral.carregadores||[])];for(const k of Object.keys(msgCfg.pixPor||{}))if(!l.some(n=>pn1(n)===pn1(k)))l.push(k);return l}
+const chaveDoNome=n=>Object.keys(msgCfg.pixPor||{}).find(k=>pn1(k)===pn1(n))||n;
+const pixDeNome=n=>pixDe(chaveDoNome(n));
+const icoPix=n=>(geral.carregadores||[]).some(c=>pn1(c)===pn1(n))?'🚚':'👤';
+function pixLinhas(){return [['🏪 Loja',null],...nomesPix().map(n=>[icoPix(n)+' '+n,n])].map(([r,n])=>r+': '+((n?pixDeNome(n):pixDe(null))||'sem chave (opcional)'))}
 function listaPix(){
-  const quem=[[null,'🏪 Pix da loja','Vai na mensagem quando o freteiro não tem chave própria.'],...(geral.carregadores||[]).map(n=>[n,'🚚 Pix do '+n,'Vai na mensagem que o '+n+' mandar e no QR Code dele.'])];
-  abrirSheet(`<h2>Chaves Pix</h2><p class="muted" style="margin:0">Todas são <b>opcionais</b>. Freteiro sem chave usa a chave da loja. Sem nenhuma chave, a mensagem vai sem a linha do Pix.</p>
+  const quem=[[null,'🏪 Pix da loja','Vai na mensagem quando a pessoa não tem chave própria.'],...nomesPix().map(n=>[chaveDoNome(n),icoPix(n)+' Pix de '+n,'Vai na mensagem do WhatsApp que '+n+' mandar e no QR Code do Pix.'])];
+  abrirSheet(`<h2>Chaves Pix</h2><p class="muted" style="margin:0">Todas são <b>opcionais</b>. Quem não tem chave usa a chave da loja. Sem nenhuma chave, a mensagem vai sem a linha do Pix.</p>
     <div style="display:grid;gap:10px">${quem.map(([n,t,d],i)=>{const v=pixDe(n);return `<div class="card" style="display:grid;gap:6px;padding:12px">
       <b style="font-size:17px">${esc(t)}</b><span class="muted" style="font-size:13px">${esc(d)}</span>
       <span style="font-weight:600">${v?'🔑 '+esc(v):'<i class="muted">Sem chave</i>'}</span>
       <div class="row"><button type="button" class="btn ${v?'':'pri'}" data-pixed="${i}">${v?'✏️ Mudar':'+ Pôr chave'}</button>${v?`<button type="button" class="btn ghost" data-pixdel="${i}">Tirar</button>`:''}</div></div>`}).join('')}</div>
+    <button type="button" class="grande am" data-pixnovo>+ Cadastrar Pix de alguém da equipe</button>
     <button type="button" class="btn ghost" data-x>Fechar</button>`,
   s=>{s.querySelector('[data-x]').onclick=fechar;
     s.addEventListener('click',async e=>{const ed=e.target.closest('[data-pixed]'),dl=e.target.closest('[data-pixdel]');
+      if(e.target.closest('[data-pixnovo]')){escolherPessoaPix();return}
       if(ed){perguntaPix(quem[+ed.dataset.pixed][0],true);return}
       if(dl){const n=quem[+dl.dataset.pixdel][0];if(!confirm('Tirar esta chave Pix?'))return;
         const m=msgDaTela();if(n){const pp={...m.pixPor};delete pp[n];m.pixPor=pp}else m.pix='';
         const extra=n?{pixInfoPor:{...(await infoPor()),[n]:null}}:{pixInfo:null};
         try{await db.collection('config').doc('mensagem').set({...m,...extra,atualizadoEm:Date.now()},{merge:true});renderMsg(m);renderInicio();listaPix();toast('Chave tirada.')}catch(x){erro(x)}}})})}
+function escolherPessoaPix(fn){
+  const ativos=pessoas.filter(p=>p.ativo!==false&&p.nome);
+  const grupos=[{id:'__freteiro',nome:'Freteiro',ic:'🚚',nomes:[...(geral.carregadores||[])]},
+    ...FUNCS.map(f=>({id:f.id,nome:f.nome,ic:{gerente:'🧑‍💼',vendedor:'🛒',entregador:'🛻',estoquista:'📦'}[f.id]||'👤',nomes:ativos.filter(p=>p.funcao===f.id).map(p=>p.nome)})),
+    {id:'personalizado',nome:'Outros',ic:'👤',nomes:ativos.filter(p=>!FUNCS.some(f=>f.id===p.funcao)).map(p=>p.nome)}].filter(g=>g.nomes.length||g.id!=='personalizado');
+  const g=fn&&grupos.find(x=>x.id===fn);
+  abrirSheet(g?`<h2>${g.ic} ${esc(g.nome)}</h2><p class="pergunta">2. Quem é?</p>
+      <div style="display:grid;gap:8px">${g.nomes.length?'':'<p class="muted" style="margin:0">Ninguém com essa função ainda. Cadastre a pessoa na aba <b>Equipe</b> e volte aqui.</p>'}${g.nomes.map((n,i)=>{const v=pixDeNome(n);return `<button type="button" class="passo${v?' feito':''}" data-pn="${i}"><span class="n">${v?'✓':'👤'}</span><span><b>${esc(n)}</b><span>${v?'🔑 '+esc(v):'Sem chave Pix'}</span></span><span class="go">›</span></button>`}).join('')}</div>
+      <button type="button" class="btn ghost" data-volta>← Voltar</button>`
+    :`<h2>Cadastrar Pix</h2><p class="pergunta">1. Qual é a função da pessoa?</p>
+      <div class="roles">${grupos.map(x=>`<button type="button" class="role" data-fn="${esc(x.id)}"><em>${x.ic}</em><b>${esc(x.nome)}</b><span>${x.nomes.length?x.nomes.length+' '+(x.nomes.length===1?'pessoa':'pessoas'):'ninguém ainda'}</span></button>`).join('')||'<p class="muted">Cadastre a equipe primeiro (aba Equipe).</p>'}</div>
+      <button type="button" class="btn ghost" data-volta>← Voltar</button>`,
+  s=>{s.addEventListener('click',e=>{const f=e.target.closest('[data-fn]'),pnb=e.target.closest('[data-pn]');
+    if(e.target.closest('[data-volta]')){g?escolherPessoaPix():listaPix();return}
+    if(f){escolherPessoaPix(f.dataset.fn);return}
+    if(pnb){const n=g.nomes[+pnb.dataset.pn];perguntaPix(chaveDoNome(n),true)}})})}
 async function infoPor(){try{const d=await db.collection('config').doc('mensagem').get();return (d.exists&&d.data().pixInfoPor)||{}}catch{return {}}}
 async function perguntaPix(alvo,daLista){
   let info=null;try{const d=await db.collection('config').doc('mensagem').get();const x=d.exists?d.data():{};info=alvo?(x.pixInfoPor||{})[alvo]:x.pixInfo}catch{}
@@ -532,7 +556,7 @@ async function perguntaPix(alvo,daLista){
   if(!info){const g=adivinharPix(atual);const resto=String(atual||'').split(/\s[-–·]\s/).slice(1);
     info={tipo:g.tipo,chave:g.chave,nome:(resto.find(x=>!BANCOS.some(b=>semAcento(b).toLowerCase()===semAcento(x).toLowerCase()))||'').trim(),banco:(resto.find(x=>BANCOS.some(b=>semAcento(b).toLowerCase()===semAcento(x).toLowerCase()))||'').trim()}}
   const st={tipo:info.tipo||'',chave:info.chave?mascaraPix(info.tipo,info.chave):'',nome:info.nome||'',banco:info.banco||''};
-  abrirSheet(`<h2>${alvo?'🚚 Pix do '+esc(alvo):'🏪 Pix da loja'}</h2><p class="muted" style="margin:0">Opcional.</p>
+  abrirSheet(`<h2>${alvo?icoPix(alvo)+' Pix de '+esc(alvo):'🏪 Pix da loja'}</h2><p class="muted" style="margin:0">Opcional.</p>
     <p class="pergunta">1. Qual é o tipo da chave?</p>
     <div class="roles" id="ptipos" style="grid-template-columns:repeat(3,1fr)">${Object.entries(PIX_TIPOS).map(([k,t])=>`<button type="button" class="role" data-pt="${k}" style="text-align:center;justify-items:center;padding:10px 6px"><em>${t.ic}</em><b style="font-size:14px">${t.n}</b></button>`).join('')}</div>
     <div id="pchavebox" style="display:grid;gap:6px" hidden><p class="pergunta" id="pchaveq">2. Qual é a chave?</p>

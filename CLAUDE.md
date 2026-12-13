@@ -263,6 +263,9 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   CHAVES PIX NO INÍCIO DO PAINEL NOVO (13/12): o cartão "Chaves Pix (loja e freteiros)" (sempre ✓, tudo opcional) mostra uma linha por chave e abre
   `listaPix()` (loja + cada nome de "Quem carrega", "+ Pôr chave" / "✏️ Mudar" / "Tirar"); `perguntaPix(alvo,daLista)` é o mesmo passo a passo
   para a loja (grava `pix` + `pixInfo`) ou para um freteiro (grava `pixPor[nome]` + `pixInfoPor[nome]`).
+  Botão "+ Cadastrar Pix de alguém da equipe" (`escolherPessoaPix`): 1) função (Freteiro = "Quem carrega", depois as FUNCS: Gerente, Vendedor,
+  Entregador, Estoquista; "ninguém ainda" se vazia; "Outros" só se houver) 2) a pessoa (ativos de `usuarios` com a função) → `perguntaPix`.
+  Chave gravada pelo nome (`chaveDoNome`: reaproveita chave de mesmo primeiro nome); o mural acha pelo primeiro nome (`pixDoFreteiro`).
   ATENÇÃO: o texto padrão de cobrança (`MSG_PADRAO.textoCobrar`) ainda diz "Não aceitamos cartão" (não mudei sem o Bruno pedir).
 - Tema claro/escuro/automático no topo.
 - Ícone e nome na tela de início do celular: "Mural de Fretes", ícone "MF" branco + faixa amarela + 🚚 em fundo azul
