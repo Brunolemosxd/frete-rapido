@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Pagar o frete com Pix</title>
+<style>
+:root{--bg:#f2f5f9;--card:#fff;--fg:#14202b;--muted:#5b6876;--line:#d9e0e8;--ok:#1f8f4e}
+@media (prefers-color-scheme:dark){:root{--bg:#0e161e;--card:#17222c;--fg:#eef3f7;--muted:#9fb0bf;--line:#2b3a47;--ok:#2fbf6c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.45}
+main{max-width:440px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 16px;display:grid;gap:12px;text-align:center}
+h1{margin:0;font-size:22px}
+.valor{font-size:34px;font-weight:900}
+.nome{color:var(--muted)}
+.copiar{border:0;border-radius:14px;background:var(--ok);color:#fff;font:inherit;font-size:20px;font-weight:800;padding:16px;cursor:pointer;width:100%}
+.copiar:active{transform:scale(.98)}
+.qr{background:#fff;border-radius:12px;padding:10px;width:230px;height:230px;justify-self:center}
+.qr svg{width:100%;height:100%;display:block}
+.cod{font-family:ui-monospace,monospace;font-size:12px;color:var(--muted);word-break:break-all;background:var(--bg);border-radius:10px;padding:8px;user-select:all;-webkit-user-select:all}
+ol{margin:0;padding-left:22px;text-align:left;display:grid;gap:6px}
+.ok{color:var(--ok);font-weight:800;min-height:1.4em}
+.erro{color:#c53030;font-weight:700}
+small{color:var(--muted)}
+</style>
+</head>
+<body>
+<main>
+  <div class="card" id="box">
+    <h1>📲 Pagar o frete com Pix</h1>
+    <div class="valor" id="valor"></div>
+    <div class="nome" id="nome"></div>
+    <button type="button" class="copiar" id="copiar">📋 Copiar código Pix</button>
+    <div class="ok" id="msg" role="status" aria-live="polite"></div>
+    <ol>
+      <li>Toque no botão verde <b>Copiar código Pix</b>.</li>
+      <li>Abra o app do seu banco e escolha <b>Pix copia e cola</b>.</li>
+      <li>Cole o código, confira o valor e pague.</li>
+      <li>Mande o comprovante no WhatsApp. 🙏</li>
+    </ol>
+  </div>
+  <div class="card">
+    <small>Pagando por outro celular? Leia este QR Code no app do banco:</small>
+    <div class="qr" id="qr"></div>
+    <small>Código Pix:</small>
+    <div class="cod" id="cod"></div>
+  </div>
+</main>
+<script src="qrcode.js?v=1"></script>
+<script>
+(function(){
+  // o código Pix vem depois do # no link (não é mandado para nenhum servidor)
+  var cod='';try{cod=decodeURIComponent(location.hash.slice(1)).trim()}catch(e){}
+  function campos(t){var o={},i=0;while(i+4<=t.length){var id=t.substr(i,2),n=parseInt(t.substr(i+2,2),10);if(isNaN(n))break;o[id]=t.substr(i+4,n);i+=4+n}return o}
+  function crc(p){var c=0xFFFF;for(var i=0;i<p.length;i++){c^=p.charCodeAt(i)<<8;for(var k=0;k<8;k++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase();}
+  var valido=/^000201/.test(cod)&&cod.length>20&&('0000'+crc(cod.slice(0,-4))).slice(-4)===cod.slice(-4).toUpperCase();
+  var box=document.getElementById('box');
+  if(!valido){box.innerHTML='<h1>📲 Pagar o frete com Pix</h1><p class="erro">Este link do Pix está incompleto.</p><p>Peça para a loja mandar o código de novo.</p>';document.querySelectorAll('.card')[1].hidden=true;return}
+  var f=campos(cod),v=parseFloat(f['54']||'');
+  document.getElementById('valor').textContent=v>0?v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'';
+  var nome=(f['59']||'').trim();document.getElementById('nome').textContent=nome&&nome!=='RECEBEDOR'&&nome!=='X'?'para '+nome:'';
+  document.getElementById('cod').textContent=cod;
+  try{var q=qrcode(0,'M');q.addData(cod);q.make();document.getElementById('qr').innerHTML=q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){document.getElementById('qr').hidden=true}
+  var msg=document.getElementById('msg');
+  function deu(){msg.textContent='✓ Copiado! Agora abra o app do banco → Pix copia e cola → colar.'}
+  document.getElementById('copiar').addEventListener('click',function(){
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(cod).then(deu,velho)}else velho();
+    function velho(){var t=document.createElement('textarea');t.value=cod;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();
+      var ok=false;try{ok=document.execCommand('copy')}catch(e){}t.remove();if(ok)deu();else msg.textContent='Segure o dedo no código lá embaixo para copiar.'}
+  });
+})();
+</script>
+</body>
+</html>

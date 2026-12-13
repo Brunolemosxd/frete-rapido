@@ -256,6 +256,10 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   pagamento "💳 Cartão na entrega" (`cartao` em PAGAMENTOS do comum.js, Acerto com "💳 No cartão (cai na maquininha)" e chip Dinheiro → Pix → Cartão,
   nos dois painéis); QR Code / chave Pix (`mostrarPixQR`, `qrcode.js` na raiz, só pelo botão "📲 Mostrar o QR Code do Pix"; nome de quem recebe
   = 2ª parte do texto do Pix "chave · Nome · Banco", cidade CAPAO DA CANOA); editor da mensagem com etiquetas (igual às lojas) no painel.html e
+  painel-novo.html. PIX SEM NOME INVENTADO + LINK (13/12): o nome de quem recebe só aparece se estiver escrito no texto do Pix ("chave · Nome · Banco",
+  `nomeDoPix`); sem nome o código usa RECEBEDOR e a mensagem não põe 👤. "💬 Mandar o link do Pix no WhatsApp" manda o link da página `pix.html`
+  (raiz, serve mural e lojas; `PIX_PAGINA`) com o código depois do # (`*` vira %2A por causa do negrito do WhatsApp): a página confere o CRC,
+  mostra valor, botão verde "📋 Copiar código Pix", passo a passo e QR. "💬 Mandar só o código copia e cola" manda só o código.
   painel-novo.html. ATENÇÃO: o texto padrão de cobrança (`MSG_PADRAO.textoCobrar`) ainda diz "Não aceitamos cartão" (não mudei sem o Bruno pedir).
 - Tema claro/escuro/automático no topo.
 - Ícone e nome na tela de início do celular: "Mural de Fretes", ícone "MF" branco + faixa amarela + 🚚 em fundo azul

@@ -516,31 +516,37 @@ function pixCopiaCola(chave,valor,nome,cidade){const f=(id,v)=>id+String(v.lengt
   let p=f('00','01')+f('26',f('00','br.gov.bcb.pix')+f('01',chave))+f('52','0000')+f('53','986')+(valor>0?f('54',(+valor).toFixed(2)):'')+f('58','BR')+f('59',limpa(nome,25))+f('60',limpa(cidade||'BRASIL',15))+f('62',f('05','***'))+'6304';
   let c=0xFFFF;for(let i=0;i<p.length;i++){c^=p.charCodeAt(i)<<8;for(let k=0;k<8;k++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}
   return p+c.toString(16).toUpperCase().padStart(4,'0')}
+const PIX_PAGINA='https://brunolemosxd.github.io/frete-rapido/pix.html';
 function mostrarPixQR(valor,freteiro,fone){
-  const ops=[];if(MSG.pix)ops.push({id:'loja',rot:'🏪 '+(GERAL.loja||'Loja'),nome:(MSG.pix.split('·')[1]||'').trim()||GERAL.loja||'Loja',txt:MSG.pix});
-  for(const [n,v] of Object.entries(MSG.pixPor||{}))if(v)ops.push({id:'f:'+n,rot:'🚚 '+n,nome:n,txt:v});
+const nomeDoPix=t=>(String(t||'').split('·')[1]||'').trim();// "chave · Nome · Banco": só usa nome se a pessoa escreveu
+  const ops=[];if(MSG.pix)ops.push({id:'loja',rot:'🏪 '+(GERAL.loja||'Loja'),nome:nomeDoPix(MSG.pix),txt:MSG.pix});
+  for(const [n,v] of Object.entries(MSG.pixPor||{}))if(v)ops.push({id:'f:'+n,rot:'🚚 '+n,nome:nomeDoPix(v),txt:v});
   const ov=document.createElement('div');ov.className='pixov';document.body.appendChild(ov);
   const fechar=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)fechar()});
   if(!ops.length){ov.innerHTML=`<div class="pixbox"><h2>📲 Pix do frete</h2><p style="margin:0">Ainda não tem chave Pix cadastrada.</p><p class="muted" style="margin:0">${me&&me.admin?'Cadastre no Painel de Edição → Ajustes → Mensagem do WhatsApp (chave Pix da loja e de cada freteiro).':'Peça ao Bruno para cadastrar a chave Pix no painel.'}</p><button type="button" class="btn pri" data-ok>Entendi</button></div>`;ov.querySelector('[data-ok]').onclick=fechar;return}
   const pref=freteiro&&ops.find(o=>o.id==='f:'+Object.keys(MSG.pixPor||{}).find(n=>pixDoFreteiro({pixPor:{[n]:1}},freteiro)));let atual=(pref||ops[0]).id;
-  const desenhar=()=>{const o=ops.find(x=>x.id===atual),ch=chavePix(o.txt),cod=ch?pixCopiaCola(ch,valor,o.nome,'CAPAO DA CANOA'):'';let svg='';
+  const desenhar=()=>{const o=ops.find(x=>x.id===atual),ch=chavePix(o.txt),cod=ch?pixCopiaCola(ch,valor,o.nome||'RECEBEDOR','CAPAO DA CANOA'):'';let svg='';
     if(cod&&typeof qrcode==='function'){const q=qrcode(0,'M');q.addData(cod);q.make();svg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}
     ov.innerHTML=`<div class="pixbox" role="dialog" aria-modal="true"><h2>📲 Pix do frete</h2>
       ${ops.length>1?`<div class="pixquem">${ops.map(x=>`<button type="button" class="chip" data-quem="${esc(x.id)}" aria-pressed="${x.id===atual}">${esc(x.rot)}</button>`).join('')}</div>`:''}
       ${svg?`<div class="pixqr">${svg}</div>`:`<div class="domaviso" style="margin:0">Não consegui montar o QR Code com essa chave. Passe a chave abaixo para o cliente.</div>`}
       <div class="pixval">${valor>0?real(valor):'Valor a combinar'}</div>
-      <div>para <b>${esc(o.nome)}</b></div><div class="pixchave">Chave: ${esc(o.txt)}</div>
+      ${o.nome?`<div>para <b>${esc(o.nome)}</b></div>`:''}<div class="pixchave">Chave: ${esc(o.txt)}</div>
       <button type="button" class="btn pri" data-chave>📋 Copiar a chave Pix</button>
       ${cod?'<button type="button" class="btn" data-copia>📋 Copiar o Pix copia e cola (já com o valor)</button>':''}
-      <a class="btn" style="background:#25d366;color:#fff;border-color:#25d366;text-align:center;text-decoration:none" data-wa target="_blank" rel="noopener">💬 Mandar a chave no WhatsApp do cliente</a>
+      ${cod?'<a class="btn" style="background:#25d366;color:#fff;border-color:#25d366;text-align:center;text-decoration:none" data-wa target="_blank" rel="noopener">💬 Mandar o link do Pix no WhatsApp</a><a class="btn" style="text-align:center;text-decoration:none" data-wacod target="_blank" rel="noopener">💬 Mandar só o código copia e cola</a>':'<a class="btn" style="background:#25d366;color:#fff;border-color:#25d366;text-align:center;text-decoration:none" data-wa target="_blank" rel="noopener">💬 Mandar a chave no WhatsApp do cliente</a>'}
       <p class="muted" style="margin:0;font-size:13px">O cliente abre o app do banco, escolhe Pix → Ler QR Code (ou Pix copia e cola) e paga. <b>Confira se o dinheiro caiu</b> antes de salvar como pago.</p>
       <button type="button" class="btn" data-ok>Pronto</button></div>`;
     ov.querySelector('[data-ok]').onclick=fechar;
     const chTxt=ch&&ch.startsWith('+55')?ch.slice(3):(ch||o.txt);
     ov.querySelector('[data-chave]').onclick=()=>copiar(chTxt,'Chave Pix copiada. Cole na conversa com o cliente.');
     ov.querySelector('[data-copia]')?.addEventListener('click',()=>copiar(cod,'Pix copia e cola copiado'));
-    const txtWA=`Olá! Segue o Pix para pagar o frete${valor>0?' de '+real(valor):''}:\n🔑 Chave Pix: ${chTxt}\n👤 ${o.nome}${cod?'\n\nSe preferir, use o Pix copia e cola (já vem com o valor):\n'+cod:''}\n\nDepois de pagar, me mande o comprovante, por favor. 🙏`;
-    const tel=String(fone||'').replace(/\D/g,'');ov.querySelector('[data-wa]').href=(tel.length>=10?'https://wa.me/55'+tel:'https://wa.me/')+'?text='+encodeURIComponent(txtWA);
+    // link da página do Pix (o código vai depois do #, não sai do celular do cliente); * vira %2A para o WhatsApp não achar que é negrito
+    const link=cod?PIX_PAGINA+'#'+encodeURIComponent(cod).replace(/\*/g,'%2A'):'';
+    const txtWA=cod?`Olá! Segue o Pix para pagar o frete${valor>0?' de '+real(valor):''}.\n\n👉 Toque no link e depois em *Copiar código Pix*:\n${link}\n\nDepois é só abrir o app do banco, escolher *Pix copia e cola* e colar.\n🔑 Ou use a chave Pix: ${chTxt}${o.nome?'\n👤 '+o.nome:''}\n\nDepois de pagar, me mande o comprovante, por favor. 🙏`
+      :`Olá! Segue o Pix para pagar o frete${valor>0?' de '+real(valor):''}:\n🔑 Chave Pix: ${chTxt}${o.nome?'\n👤 '+o.nome:''}\n\nDepois de pagar, me mande o comprovante, por favor. 🙏`;
+    const tel=String(fone||'').replace(/\D/g,''),wa=t=>(tel.length>=10?'https://wa.me/55'+tel:'https://wa.me/')+'?text='+encodeURIComponent(t);
+    ov.querySelector('[data-wa]').href=wa(txtWA);const wc=ov.querySelector('[data-wacod]');if(wc)wc.href=wa(cod);
     ov.querySelectorAll('[data-quem]').forEach(b=>b.onclick=()=>{atual=b.dataset.quem;desenhar()})};
   desenhar()}
 function setaHTML(e){const d=direcaoDe(e);return d?`<span class="seta s-${d}" title="${DIRECOES[d].nome}" aria-label="${DIRECOES[d].nome}">${DIRECOES[d].seta}</span>`:''}
