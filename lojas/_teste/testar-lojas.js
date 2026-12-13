@@ -22,9 +22,9 @@ const OUT=process.argv[2]||require('os').tmpdir();fs.mkdirSync(OUT,{recursive:tr
  p=await abrir('vencida');console.log('vencida → bloqueio:',await p.isVisible('#lvencida'),'|',(await txt(p,'#lvencida')).slice(0,80),'| app escondido:',await p.isHidden('#app'));await fim(p,'l-vencida');
  // 5) painel do dono: cadastrar pessoa liga membros
  p=await abrir('dono','painel.html');console.log('painel dono → app:',await p.isVisible('#app'),'| loja:',await txt(p,'#plojanome'));
- await p.click('#novaP');await p.waitForTimeout(200);await p.fill('#pe','joana@gmail.com');await p.fill('#pn','Joana');await p.click('#psave');await p.waitForTimeout(500);
+ await p.click('#bnav [data-nav="equipe"]');await p.waitForTimeout(200);await p.click('#novaP');await p.waitForTimeout(200);await p.fill('#pe','joana@gmail.com');await p.fill('#pn','Joana');for(let k=0;k<3&&await p.isHidden('#psave');k++){await p.click('#pprox');await p.waitForTimeout(150)}await p.click('#psave');await p.waitForTimeout(500);
  console.log('   membros joana:',JSON.stringify(await p.evaluate(()=>window.__store.membros['joana@gmail.com'])),'| usuario:',await p.evaluate(()=>!!window.__store['lojas/L1/usuarios']['joana@gmail.com']));
- await p.click('.tab[data-t="ajustes"]');await p.waitForTimeout(300);await p.click('details[data-sec="normas"]>summary');await p.fill('#ntexto','# Teste\nRegra 1');await p.click('#nsalvar');await p.waitForTimeout(300);
+ await p.click('#bnav [data-nav="ajustes"]');await p.waitForTimeout(300);await p.click('details[data-sec="normas"]>summary');await p.fill('#ntexto','# Teste\nRegra 1');await p.click('#nsalvar');await p.waitForTimeout(300);
  console.log('   normas salvas:',JSON.stringify(await p.evaluate(()=>window.__store['lojas/L1/config'].normas.texto)),'| avisos escondidos:',await p.isHidden('details[data-sec="tg"]'));await fim(p,'l-painel');
  // 5b) passo a passo (aba Como usar)
  p=await abrir('dono','painel.html');console.log('ajuda → boas-vindas:',await p.isVisible('#bemvindo'));await fim(p,'l-ajuda-bv');

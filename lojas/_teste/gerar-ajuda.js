@@ -20,7 +20,7 @@ const OUT=path.join(RAIZ,'ajuda');fs.mkdirSync(OUT,{recursive:true});
   await p.screenshot({path:path.join(OUT,nome+'.jpg'),type:'jpeg',quality:78,clip:{x:0,y,width:390,height:h}});
   await p.evaluate(()=>document.querySelectorAll('.__mk').forEach(x=>x.remove()))};
  const abrirSec=(p,k)=>p.evaluate(k=>{document.querySelectorAll('details.sec').forEach(d=>d.open=d.dataset.sec===k)},k);
- const aba=(p,t)=>p.click(`.tab[data-t="${t}"]`);
+ const aba=(p,t)=>p.click(`#bnav [data-nav="${({ajustes:"ajustes",pessoas:"equipe",acerto:"dinheiro"})[t]}"]`);
 
  // ---- painel ----
  let p=await abrir('painel.html');
@@ -35,7 +35,8 @@ const OUT=path.join(RAIZ,'ajuda');fs.mkdirSync(OUT,{recursive:true});
  await aba(p,'pessoas');await p.waitForTimeout(200);
  await foto(p,'pessoas',[['#novaP',1],['#listaP > *:first-child',2]],{altMin:380});
  await p.click('#novaP');await p.waitForTimeout(300);await p.fill('#pe','joana.vendas@gmail.com');await p.fill('#pn','Joana');
- await p.click('#pf [data-f="vendedor"]').catch(()=>{});await p.waitForTimeout(150);
+ await p.click('#pprox');await p.waitForTimeout(150);await p.click('#pf [data-f="vendedor"]').catch(()=>{});await p.waitForTimeout(150);
+ await p.evaluate(()=>{document.querySelectorAll('[data-pst]').forEach(d=>d.hidden=false);document.querySelectorAll('[data-pst="0"] .ajex,#presumo').forEach(d=>d.hidden=true);const s=document.querySelector('#psave');if(s)s.hidden=false});await p.waitForTimeout(150);
  await foto(p,'cadastro',[['#pe',1],['#pn',2],['#pf',3]],{altMin:520});
  await foto(p,'cadastro2',[['#pa',4],['#psave',5]],{altMin:420}).catch(e=>er.push('cadastro2 '+e.message));
  await p.keyboard.press('Escape');await p.waitForTimeout(200);

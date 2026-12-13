@@ -184,6 +184,70 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
 .login .box{width:100%;max-width:380px;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:28px 20px;display:grid;gap:16px;text-align:center}
 .login p{margin:0;color:var(--muted)}
 .login a{color:var(--accent);font-weight:600}
+
+/* ===== painel novo (mais fácil): menu embaixo, início com passos, cartões grandes ===== */
+header .tabs{display:none}
+body{padding-bottom:96px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:15;display:grid;grid-template-columns:repeat(4,1fr);background:var(--surface);border-top:1px solid var(--line);padding:6px 4px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.bnav button{border:0;background:none;color:var(--muted);font:700 13px system-ui,sans-serif;display:grid;gap:2px;justify-items:center;padding:4px 0;cursor:pointer}
+.bnav button b{font-size:24px;line-height:1.25;width:64px;border-radius:14px}
+.bnav button[aria-current="true"]{color:var(--accent)}.bnav button[aria-current="true"] b{background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.hola{display:grid;gap:2px}.hola h2{margin:0;font-size:28px}
+.progw{background:var(--surface);border-radius:16px;padding:14px;box-shadow:var(--shadow);display:grid;gap:6px}
+.prog{height:12px;background:var(--grid);border-radius:9px;overflow:hidden}.prog i{display:block;height:100%;background:#2bb673;border-radius:9px}
+.passo{display:flex;gap:12px;align-items:center;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--surface);width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.passo .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:900 17px system-ui;flex:none;background:var(--grid);color:var(--muted)}
+.passo b{display:block;font-size:17px}.passo span{font-size:14px;color:var(--muted)}.passo .go{margin-left:auto;font-size:26px;color:var(--accent)}
+.passo.feito .n{background:#2bb673;color:#fff}.passo.agora{border-color:#f4c430;background:color-mix(in srgb,#f4c430 12%,var(--surface))}.passo.agora .n{background:#f4c430;color:#000}
+.grande{display:block;width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font:800 19px system-ui,sans-serif;padding:16px;cursor:pointer;text-align:center;text-decoration:none}
+.grande.am{background:#f4c430;color:#000}.grande.vd{background:#2bb673;color:#fff}.grande.cl{background:var(--surface);color:var(--fg);border:2px solid var(--line)}
+.atalhos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.atalho{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:14px 12px;display:grid;gap:4px;text-align:left;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+.atalho em{font-style:normal;font-size:30px}.atalho b{font-size:16px}.atalho span{font-size:13px;color:var(--muted);line-height:1.3}
+.hoje3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.hoje3 div{background:var(--surface);border-radius:14px;padding:10px;text-align:center;box-shadow:var(--shadow)}
+.hoje3 b{display:block;font:900 26px system-ui}.hoje3 span{font-size:13px;color:var(--muted)}
+.subtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--grid);padding:4px;border-radius:14px}
+.subtabs button{border:0;background:none;border-radius:11px;padding:10px;font:700 15px system-ui;color:var(--muted);cursor:pointer}
+.subtabs button[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:var(--shadow)}
+.pergunta{font:800 22px system-ui,sans-serif;margin:0}
+.ajex{display:grid;gap:2px;background:#e9f7ee;color:#14432a;border:1px solid #9fd8b3;border-radius:12px;padding:10px 12px;font-size:15px}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--accent);width:26px;border-radius:9px}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:3px;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.role[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface))}
+.role em{font-style:normal;font-size:30px}.role b{font-size:16px}.role span{font-size:13px;color:var(--muted);line-height:1.3}
+.pquick{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px 12px}
+.pquick label{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}
+.pquick label:last-child{border-bottom:0}
+.sw{appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:20px;background:#c6d0da;position:relative;flex:none;cursor:pointer;transition:background .15s;margin:0}
+.sw::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.sw:checked{background:#2bb673}.sw:checked::after{left:25px}
+.money{background:#fff3c4;border:2px solid #f4c430;border-radius:14px;padding:12px;text-align:center;color:#4a3800}
+.money small{display:block;font-size:15px}.money b{display:block;font:900 34px system-ui;color:#0b1c2c}
+.money.ok{background:#e9f7ee;border-color:#2bb673;color:#14432a}.money.ok b{color:#14432a}
+.alinha{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}.alinha:last-of-type{border-bottom:0}
+.alinha .cli{flex:1;min-width:0}.alinha .cli small{display:block;color:var(--muted);font-size:13px}.alinha .v{font-weight:800;white-space:nowrap}
+.alinha.ok{opacity:.6}
+.vermais{font-size:14px;color:var(--muted)}
+.voltaj{border:0;background:none;color:var(--accent);font:700 16px system-ui;padding:6px 0;cursor:pointer;text-align:left}
+.trocar{display:inline-flex;align-items:center;gap:6px;flex:none;padding:9px 14px;border-radius:999px;background:#1a73e8;color:#fff!important;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 3px 10px rgba(26,115,232,.35);border:2px solid rgba(255,255,255,.25);white-space:nowrap}
+.trocar:active{transform:scale(.97)}.top{align-items:center!important}
+.msgprev{position:sticky;top:var(--hdr,150px);z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.mphead{display:grid;gap:6px}.mpops .chip{font-size:13px;padding:6px 10px}
+.wachat{background:#e5ddd5;border-radius:10px;padding:10px;max-height:32vh;overflow:auto}
+.msgprev.digitando .wachat{max-height:22vh}.msgprev.digitando .mpops,.msgprev.digitando>.muted{display:none}
+.wachat .prev{max-width:92%;box-shadow:0 1px 1px rgba(0,0,0,.15);border-radius:0 10px 10px 10px}
+.prev mark,.msgprev mark{background:#ffe066;color:#111;border-radius:4px;padding:0 2px}
+.msgprev ~ .field textarea,.msgprev ~ .field input,.msgprev ~ details textarea{scroll-margin-top:calc(var(--hdr,150px) + 26vh + 20px)}
+.msgpasso{display:flex;gap:10px;align-items:center;margin-top:6px}.msgpasso small{display:block;color:var(--muted);font-size:13px}
+.mpn{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1a73e8;color:#fff;font-size:16px}
+.ed{min-height:90px;white-space:pre-wrap;overflow-wrap:anywhere;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg,transparent);font-size:16px;line-height:1.7;outline:none}
+.ed:focus{border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.2)}
+.pil{display:inline-block;background:#ffe066;color:#3d2f00;border-radius:999px;padding:0 9px;margin:0 1px;font-size:14px;font-weight:800;line-height:1.6;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.pil.pilc{background:#cdeccf;color:#0d4a14}
+.tokbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 6px}.tokbar>span{font-size:12px;color:var(--muted);width:100%}
+.tok{border:1px solid #e0b400;background:#fff6cc;color:#5a4500;border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.mmais summary{cursor:pointer;font-weight:700;color:var(--accent);padding:6px 0}
 </style>
 </head>
 <body>
@@ -208,10 +272,25 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
 </header>
 <div class="avuso" id="avuso" hidden></div>
 <main class="wrap">
-  <section id="t-pessoas" class="grid" style="display:grid;gap:12px">
+  <section id="t-inicio" style="display:grid;gap:12px" hidden>
+    <div class="hola"><h2 id="iola">👋 Olá!</h2><span class="muted" id="ihoje"></span></div>
     <div class="card bemvindo" id="bemvindo" hidden><b>👋 Primeira vez aqui?</b><span>Veja o passo a passo para deixar o mural pronto para a sua equipe.</span>
       <div class="row"><button type="button" class="btn pri" id="bvabrir">❓ Ver o passo a passo</button><span class="sp"></span><button type="button" class="btn" id="bvfechar">Já sei usar</button></div></div>
-    <div class="row"><h2>Pessoas</h2><span class="sp"></span><button type="button" class="btn pri" id="novaP">+ Cadastrar pessoa</button></div>
+    <div class="hoje3" id="iresumo"></div>
+    <button type="button" class="grande am" id="iacerto">💵 Fazer o acerto de hoje</button>
+    <div class="progw" id="iprog"></div>
+    <div id="ipassos" style="display:grid;gap:10px"></div>
+    <h3 style="margin:8px 0 0">Atalhos</h3>
+    <div class="atalhos">
+      <a class="atalho" href="./"><em>🚚</em><b>Abrir o mural</b><span>Ver e lançar as entregas</span></a>
+      <button type="button" class="atalho" data-ir="nova"><em>➕</em><b>Cadastrar pessoa</b><span>Vendedor, freteiro, gerente…</span></button>
+      <button type="button" class="atalho" data-ir="valores"><em>📊</em><b>Valores do mês</b><span>Quanto entrou de frete</span></button>
+      <button type="button" class="atalho" data-ir="historico"><em>🕓</em><b>Quem mudou o quê</b><span>Histórico das entregas</span></button>
+      <button type="button" class="atalho" data-ir="ajuda"><em>❓</em><b>Como usar</b><span>Passo a passo com fotos</span></button>
+    </div>
+  </section>
+  <section id="t-pessoas" class="grid" style="display:grid;gap:12px">
+    <h2 style="margin:0">👥 Sua equipe</h2><button type="button" class="grande" id="novaP">➕ Cadastrar uma pessoa</button>
     <p class="muted" style="margin:0">Só entra no mural quem estiver aqui com o acesso liberado. Cada pessoa entra com o Gmail dela.</p>
     <div class="ajex"><b>💡 Exemplo</b><span>Toque em <i>+ Cadastrar pessoa</i>, escreva o Gmail <i>joana.vendas@gmail.com</i>, o nome <i>Joana</i>, escolha <i>Vendedor</i> e toque em Salvar. A Joana entra no mural pelo celular com esse Gmail.</span></div>
     <details class="card fncard" id="fncard"><summary><b>🧑‍💼 Funções e permissões</b><span class="muted">Crie e edite as funções (Gerente, Vendedor, Entregador…) e o que cada uma pode fazer</span></summary>
@@ -224,12 +303,14 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
   </section>
 
   <section id="t-acerto" style="display:grid;gap:14px" hidden>
+    <div class="subtabs"><button type="button" data-sub="acerto" aria-pressed="true">💵 Acerto do dia</button><button type="button" data-sub="valores" aria-pressed="false">📊 Valores do mês</button></div>
     <div class="row"><h2>Acerto do dia</h2><span class="sp"></span><input type="date" id="adia" aria-label="Dia" style="width:auto"></div>
-    <p class="muted" style="margin:0">Entregas marcadas como entregues no dia, separadas por quem carregou. O valor "Para receber dele" é o que ficou com o freteiro: cobrado na entrega em dinheiro, dinheiro junto com a nota e, se ele tem Pix próprio (Ajustes), o Pix que o cliente pagou na hora. Se o cliente pagou no Pix na hora, toque em <b>💵 Dinheiro</b> para trocar para <b>📲 Pix</b>; toque de novo para <b>💳 Cartão</b> (pagou na maquininha). O que foi no cartão não entra no "Para receber dele".</p>
+    <div class="ajex"><b>💡 Como funciona</b><span>Cada freteiro tem um cartão com quanto ele tem que te entregar em dinheiro. Se o cliente pagou no Pix na hora, toque em <b>💵 Dinheiro</b> na entrega para virar <b>📲 Pix</b> (mais um toque = <b>💳 Cartão</b>). Recebeu? Toque no botão verde.</span></div>
     <div id="acerto" style="display:grid;gap:14px"></div>
   </section>
 
   <section id="t-historico" style="display:grid;gap:14px" hidden>
+    <button type="button" class="voltaj" data-nav="ajustes">‹ Voltar para Ajustes</button>
     <div class="row"><h2>Histórico</h2><span class="sp"></span><input type="date" id="hdia" aria-label="Dia" style="width:auto"></div>
     <p class="muted" style="margin:0">Quem lançou, alterou, marcou ou apagou entregas no dia escolhido, e o que mudou. Só você vê.</p>
     <div class="row"><select id="hpessoa" style="flex:1;min-width:0"><option value="">Todas as pessoas</option></select></div>
@@ -237,6 +318,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
   </section>
 
   <section id="t-valores" style="display:grid;gap:14px" hidden>
+    <div class="subtabs"><button type="button" data-sub="acerto" aria-pressed="false">💵 Acerto do dia</button><button type="button" data-sub="valores" aria-pressed="true">📊 Valores do mês</button></div>
     <div class="row"><h2>Valores</h2><span class="sp"></span><input type="month" id="mes" aria-label="Mês" style="width:auto"></div>
     <div class="kpis" id="kpis"></div>
     <div class="card">
@@ -251,6 +333,10 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
   </section>
 
   <section id="t-ajustes" style="display:grid;gap:10px" hidden>
+    <div class="atalhos">
+      <button type="button" class="atalho" data-ir="historico"><em>🕓</em><b>Histórico</b><span>Quem mudou cada entrega</span></button>
+      <button type="button" class="atalho" data-ir="funcoes"><em>🧑‍💼</em><b>Funções</b><span>O que cada função pode fazer</span></button>
+    </div>
     <h2>Ajustes</h2>
     <p class="muted" style="margin:0">Toque num assunto para abrir. Cada parte tem o seu botão Salvar.</p>
     <h3 class="sgrupo" hidden>🔔 Avisos</h3>
@@ -394,8 +480,8 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
     <details class="sec" data-sec="aj-mais"><summary><span class="sico">🆘</span><span class="stit"><b>Dúvidas e problemas</b><small>Lixeira, histórico, assinatura e ajuda</small></span></summary>
       <div class="sbody ajtxt"><ul>
 <li><b>Apagaram uma entrega?</b> No mural, botão <b>🗑️ Lixeira</b> → <b>↩ Tirar da lixeira</b>. No fim do mês a lixeira é esvaziada sozinha.</li>
-<li><b>Quem mudou o quê?</b> Painel → <b>Histórico</b>.</li>
-<li><b>Quanto entrou no mês?</b> Painel → <b>Valores</b>.</li>
+<li><b>Quem mudou o quê?</b> Painel → <b>⚙️ Ajustes</b> → <b>Histórico</b> (ou o atalho no Início).</li>
+<li><b>Quanto entrou no mês?</b> Painel → <b>💵 Dinheiro</b> → <b>Valores do mês</b>.</li>
 <li><b>Teste grátis:</b> 30 dias. Depois: <b>R$ 49,90 por mês</b> ou <b>R$ 499 por ano</b>. Se vencer, nada é perdido.</li>
 <li><b>A pessoa entra e volta para a tela de entrar:</b> confira o Gmail no cadastro e se o acesso está liberado.</li>
 <li><b>Bairro não aparece:</b> cadastre em Ajustes → Tabela de fretes.</li>
@@ -404,6 +490,12 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
   </section>
 </main>
 </div>
+<nav class="bnav" id="bnav" aria-label="Menu">
+  <button type="button" data-nav="inicio"><b>🏠</b>Início</button>
+  <button type="button" data-nav="equipe"><b>👥</b>Equipe</button>
+  <button type="button" data-nav="dinheiro"><b>💵</b>Dinheiro</button>
+  <button type="button" data-nav="ajustes"><b>⚙️</b>Ajustes</button>
+</nav>
 <div id="sheetRoot"></div>
 <div class="toast" id="toast" hidden></div>
 
@@ -423,13 +515,162 @@ function erro(e){toast(e?.code==='permission-denied'?'Sem permissão. Confira se
 let pessoas=[],pararP=null,pararUso=null;
 
 /* ---------- abas ---------- */
-let aba=location.hash==='#ajuda'?'ajuda':'pessoas';
+let aba=location.hash==='#ajuda'?'ajuda':'inicio';
 // caixas de texto crescem até mostrar a mensagem inteira (só dá para medir com a aba aberta)
 function crescerCaixas(){document.querySelectorAll('#t-ajustes textarea').forEach(t=>{if(!t.offsetParent)return;t.style.height='auto';t.style.height=t.scrollHeight+4+'px'})}
 function mostrarAba(t){aba=t;setTimeout(crescerCaixas,0);document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  for(const k of ['pessoas','acerto','valores','historico','ajustes','ajuda'])$('#t-'+k).hidden=k!==t;if(t==='historico')carregarHistorico();
+  for(const k of ['inicio','pessoas','acerto','valores','historico','ajustes','ajuda'])$('#t-'+k).hidden=k!==t;scrollTo(0,0);
+  const nv={inicio:'inicio',pessoas:'equipe',acerto:'dinheiro',valores:'dinheiro',historico:'ajustes',ajustes:'ajustes'}[t];document.querySelectorAll('#bnav [data-nav]').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===nv));if(t==='inicio'){$('#adia').value=hojeTxt();carregarAcerto();renderInicio()}if(t==='historico')carregarHistorico();
   if(t==='valores')carregarValores();if(t==='acerto')carregarAcerto()}
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)mostrarAba(b.dataset.t)});
+const NAV={inicio:'inicio',equipe:'pessoas',dinheiro:'acerto',ajustes:'ajustes'};
+document.addEventListener('click',e=>{const n=e.target.closest('[data-nav]');if(n){mostrarAba(NAV[n.dataset.nav]);return}
+  const sb=e.target.closest('[data-sub]');if(sb){mostrarAba(sb.dataset.sub);return}
+  const ir=e.target.closest('[data-ir]');if(!ir)return;const k=ir.dataset.ir;
+  if(k==='nova'){mostrarAba('pessoas');abrirPessoa(null)}
+  else if(k==='funcoes'){mostrarAba('pessoas');$('#fncard').open=true;setTimeout(()=>$('#fncard').scrollIntoView({block:'start'}),50)}
+  else if(k==='valores'||k==='historico'||k==='ajuda')mostrarAba(k)});
+// abre um bloco dos Ajustes já aberto e rolado até ele
+function abrirAjuste(sec){mostrarAba('ajustes');const d=document.querySelector(`details.sec[data-sec="${sec}"]`);if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start'}),60)}}
+
+/* ---------- início: passos para deixar tudo pronto + resumo de hoje ---------- */
+const DIAS_TXT=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+function passosInicio(){const tg=(avTg&&avTg.ids)||{};
+  return [
+   {k:'loja',t:'Nome da loja',d:geral.loja?'“'+geral.loja+'”':'Vai na mensagem do WhatsApp',ok:!!(geral.loja&&geral.loja.trim()),ir:()=>perguntaLoja()},
+   {k:'tabela',t:'Bairros e valor do frete',d:tabela.length?tabela.length+' bairros cadastrados':'Cadastre os bairros que vocês atendem',ok:tabela.length>0,ir:()=>abrirAjuste('tabela')},
+   {k:'pix',t:'Chaves Pix (loja e equipe)',d:'',dl:pixLinhas(),ok:true,ir:()=>listaPix()},
+   {k:'equipe',t:'Cadastrar sua equipe',d:pessoas.length?pessoas.filter(p=>p.ativo).length+' pessoas com acesso':'Vendedores, freteiros e gerente',ok:pessoas.length>0,ir:()=>mostrarAba('pessoas')}]}
+function renderInicio(){if(!$('#t-inicio')||$('#t-inicio').hidden)return;
+  const d=new Date();$('#ihoje').textContent=`Hoje é ${DIAS_TXT[d.getDay()]}, ${d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}`;
+  const ent=dadosAcerto.filter(e=>e.status==='entregue'),pend=dadosAcerto.filter(e=>e.status==='pendente').length;
+  let receber=0;for(const e of ent){const n=(e.carregadoPor==='Thiago'?'Tiago':e.carregadoPor)||'';const pd=!!(n&&pixDoFreteiro(msgCfg,n));const dst=destinoAcerto(e,pd);if((dst==='mao'||dst==='pixdele')&&!e.acertadoEm)receber+=Number(e.frete)||0}
+  $('#iresumo').innerHTML=`<div><b>${pend}</b><span>para entregar</span></div><div><b>${ent.length}</b><span>entregues</span></div><div><b style="font-size:20px;line-height:1.5">${realCurto(receber)}</b><span>para receber</span></div>`;
+  $('#iacerto').textContent=receber?`💵 Receber ${real(receber)} dos freteiros`:'💵 Ver o acerto de hoje';
+  const l=passosInicio(),feitos=l.filter(p=>p.ok).length,prox=l.find(p=>!p.ok);
+  $('#iprog').innerHTML=feitos===l.length?`<b style="font-size:18px">✅ Tudo pronto!</b><span class="muted">Sua loja está configurada. Toque num item abaixo se quiser mudar algo.</span>`
+    :`<b style="font-size:18px">Deixe tudo pronto</b><div class="prog"><i style="width:${Math.round(feitos/l.length*100)}%"></i></div><span class="muted">${feitos} de ${l.length} feitos</span>`;
+  $('#ipassos').innerHTML=l.map((p,i)=>`<button type="button" class="passo ${p.ok?'feito':p===prox?'agora':''}" data-passo="${i}"><span class="n">${p.ok?'✓':i+1}</span><span><b>${esc(p.t)}</b>${p.dl?p.dl.map(x=>`<span style="display:block">${esc(x)}</span>`).join(''):`<span>${esc(p.d)}</span>`}</span><span class="go">›</span></button>`).join('')
+    +(prox?`<button type="button" class="grande am" data-passo="${l.indexOf(prox)}">▶ Continuar: ${esc(prox.t.toLowerCase())}</button>`:'');
+}
+$('#ipassos').addEventListener('click',e=>{const b=e.target.closest('[data-passo]');if(b)passosInicio()[+b.dataset.passo].ir()});
+$('#iacerto').addEventListener('click',()=>mostrarAba('acerto'));
+// uma pergunta por tela
+function pergunta({tit,q,dica,ex,valor,ph,salvar}){
+  abrirSheet(`<h2>${esc(tit)}</h2><p class="pergunta">${esc(q)}</p><p class="muted" style="margin:0">${dica}</p>
+    <input type="text" id="pq" autocomplete="off" placeholder="${esc(ph)}" style="font-size:19px;padding:14px">
+    <div class="ajex"><b>💡 Exemplo</b><span>${ex}</span></div>
+    <button type="button" class="grande vd" id="pqok">✓ Salvar</button><button type="button" class="btn ghost" data-x>Agora não</button>`,
+  s=>{const i=s.querySelector('#pq');i.value=valor||'';setTimeout(()=>i.focus(),80);s.querySelector('[data-x]').onclick=fechar;
+    const ok=async()=>{const v=i.value.trim().replace(/\s+/g,' ');if(!v){i.classList.add('err');toast('Escreva antes de salvar.');return}
+      const b=s.querySelector('#pqok');b.disabled=true;try{await salvar(v);fechar();renderInicio()}catch(e){erro(e);b.disabled=false}};
+    s.querySelector('#pqok').onclick=ok;i.addEventListener('keydown',e=>{if(e.key==='Enter')ok()})})}
+function perguntaLoja(){pergunta({tit:'Nome da loja',q:'Qual é o nome da sua loja?',dica:'Ele vai na mensagem do WhatsApp que o freteiro manda para o cliente.',ex:'<i>Lojas Colombo</i>',valor:geral.loja,ph:'Nome da loja',
+  salvar:async v=>{geral={...geral,loja:v};await col('config').doc('geral').set({...geral,atualizadoEm:Date.now()});preencherGeral();previa();toast('Nome da loja salvo.')}})}
+// Pix em partes: tipo da chave (só deixa digitar o que serve), nome de quem recebe e banco
+const PIX_TIPOS={cpf:{n:'CPF',ic:'🪪',ph:'000.000.000-00',num:1},cnpj:{n:'CNPJ',ic:'🏢',ph:'00.000.000/0000-00',num:1},tel:{n:'Celular',ic:'📱',ph:'(00) 00000-0000',num:1},
+  email:{n:'E-mail',ic:'✉️',ph:'nome@gmail.com'},aleat:{n:'Chave aleatória',ic:'🔀',ph:'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'}};
+const BANCOS=['Nubank','Itaú','Bradesco','Banco do Brasil','Caixa','Santander','Inter','Sicredi','Banrisul','C6','PicPay','Mercado Pago'];
+function mascaraPix(t,v){const d=soDig(v);
+  if(t==='cpf'){const x=d.slice(0,11);return x.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1-$2')}
+  if(t==='cnpj'){const x=d.slice(0,14);return x.replace(/^(\d{2})(\d)/,'$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1/$2').replace(/(\d{4})(\d)/,'$1-$2')}
+  if(t==='tel'){const x=d.slice(0,11);if(x.length<=2)return x.length?'('+x:'';if(x.length<=6)return `(${x.slice(0,2)}) ${x.slice(2)}`;
+    return x.length<=10?`(${x.slice(0,2)}) ${x.slice(2,6)}-${x.slice(6)}`:`(${x.slice(0,2)}) ${x.slice(2,7)}-${x.slice(7)}`}
+  if(t==='email')return v.replace(/\s/g,'').toLowerCase();
+  if(t==='aleat'){const x=v.toLowerCase().replace(/[^0-9a-f]/g,'').slice(0,32);return [x.slice(0,8),x.slice(8,12),x.slice(12,16),x.slice(16,20),x.slice(20)].filter(Boolean).join('-')}
+  return v}
+function cpfOk(c){c=soDig(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;let s=0;for(let i=0;i<9;i++)s+=+c[i]*(10-i);let d=(s*10)%11%10;if(d!==+c[9])return false;s=0;for(let i=0;i<10;i++)s+=+c[i]*(11-i);return (s*10)%11%10===+c[10]}
+function cnpjOk(c){c=soDig(c);if(c.length!==14||/^(\d)\1+$/.test(c))return false;const calc=n=>{let s=0,p=n-7;for(let i=0;i<n;i++){s+=+c[i]*p--;if(p<2)p=9}const r=s%11;return r<2?0:11-r};return calc(12)===+c[12]&&calc(13)===+c[13]}
+function pixValido(t,v){if(t==='cpf')return cpfOk(v)||'Esse CPF não está certo. Confira os números.';if(t==='cnpj')return cnpjOk(v)||'Esse CNPJ não está certo. Confira os números.';
+  if(t==='tel')return soDig(v).length===11||'Coloque o celular com DDD: 11 números.';if(t==='email')return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(v)||'Esse e-mail não está completo.';
+  if(t==='aleat')return v.replace(/-/g,'').length===32||'A chave aleatória tem 32 letras e números. Copie do app do banco.';return true}
+function adivinharPix(txt){const t=String(txt||'');const e=t.match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i);if(e)return {tipo:'email',chave:e[0]};
+  const a=t.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);if(a)return {tipo:'aleat',chave:a[0]};
+  const d=soDig(t.split(/[-–·]\s*[A-Za-zÀ-ú]/)[0]);if(d.length===14)return {tipo:'cnpj',chave:d};if(d.length===11)return {tipo:cpfOk(d)?'cpf':'tel',chave:d};if(d.length===10)return {tipo:'tel',chave:d};return {tipo:'',chave:''}}
+// todas as chaves são opcionais: loja + cada freteiro de "Quem carrega"
+const pixDe=n=>n?((msgCfg.pixPor||{})[n]||''):(msgCfg.pix||'');
+
+// nomes com chave: freteiros de "Quem carrega" (mesmo sem chave) + quem já tem chave cadastrada
+function nomesPix(){const l=[...(geral.carregadores||[])];for(const k of Object.keys(msgCfg.pixPor||{}))if(!l.some(n=>pn1(n)===pn1(k)))l.push(k);return l}
+const chaveDoNome=n=>Object.keys(msgCfg.pixPor||{}).find(k=>pn1(k)===pn1(n))||n;
+const pixDeNome=n=>pixDe(chaveDoNome(n));
+const icoPix=n=>(geral.carregadores||[]).some(c=>pn1(c)===pn1(n))?'🚚':'👤';
+function pixLinhas(){return [['🏪 Loja',null],...nomesPix().map(n=>[icoPix(n)+' '+n,n])].map(([r,n])=>r+': '+((n?pixDeNome(n):pixDe(null))||'sem chave (opcional)'))}
+function listaPix(){
+  const quem=[[null,'🏪 Pix da loja','Vai na mensagem quando a pessoa não tem chave própria.'],...nomesPix().map(n=>[chaveDoNome(n),icoPix(n)+' Pix de '+n,'Vai na mensagem do WhatsApp que '+n+' mandar e no QR Code do Pix.'])];
+  abrirSheet(`<h2>Chaves Pix</h2><p class="muted" style="margin:0">Todas são <b>opcionais</b>. Quem não tem chave usa a chave da loja. Sem nenhuma chave, a mensagem vai sem a linha do Pix.</p>
+    <div style="display:grid;gap:10px">${quem.map(([n,t,d],i)=>{const v=pixDe(n);return `<div class="card" style="display:grid;gap:6px;padding:12px">
+      <b style="font-size:17px">${esc(t)}</b><span class="muted" style="font-size:13px">${esc(d)}</span>
+      <span style="font-weight:600">${v?'🔑 '+esc(v):'<i class="muted">Sem chave</i>'}</span>
+      <div class="row"><button type="button" class="btn ${v?'':'pri'}" data-pixed="${i}">${v?'✏️ Mudar':'+ Pôr chave'}</button>${v?`<button type="button" class="btn ghost" data-pixdel="${i}">Tirar</button>`:''}</div></div>`}).join('')}</div>
+    <button type="button" class="grande am" data-pixnovo>+ Cadastrar Pix de alguém da equipe</button>
+    <button type="button" class="btn ghost" data-x>Fechar</button>`,
+  s=>{s.querySelector('[data-x]').onclick=fechar;
+    s.addEventListener('click',async e=>{const ed=e.target.closest('[data-pixed]'),dl=e.target.closest('[data-pixdel]');
+      if(e.target.closest('[data-pixnovo]')){escolherPessoaPix();return}
+      if(ed){perguntaPix(quem[+ed.dataset.pixed][0],true);return}
+      if(dl){const n=quem[+dl.dataset.pixdel][0];if(!confirm('Tirar esta chave Pix?'))return;
+        const m=msgDaTela();if(n){const pp={...m.pixPor};delete pp[n];m.pixPor=pp}else m.pix='';
+        const extra=n?{pixInfoPor:{...(await infoPor()),[n]:null}}:{pixInfo:null};
+        try{await col('config').doc('mensagem').set({...m,...extra,atualizadoEm:Date.now()},{merge:true});renderMsg(m);renderInicio();listaPix();toast('Chave tirada.')}catch(x){erro(x)}}})})}
+function escolherPessoaPix(fn){
+  const ativos=pessoas.filter(p=>p.ativo!==false&&p.nome);
+  const grupos=[{id:'__freteiro',nome:'Freteiro',ic:'🚚',nomes:[...(geral.carregadores||[])]},
+    ...FUNCS.map(f=>({id:f.id,nome:f.nome,ic:{gerente:'🧑‍💼',vendedor:'🛒',entregador:'🛻',estoquista:'📦'}[f.id]||'👤',nomes:ativos.filter(p=>p.funcao===f.id).map(p=>p.nome)})),
+    {id:'personalizado',nome:'Outros',ic:'👤',nomes:ativos.filter(p=>!FUNCS.some(f=>f.id===p.funcao)).map(p=>p.nome)}].filter(g=>g.nomes.length||g.id!=='personalizado');
+  const g=fn&&grupos.find(x=>x.id===fn);
+  abrirSheet(g?`<h2>${g.ic} ${esc(g.nome)}</h2><p class="pergunta">2. Quem é?</p>
+      <div style="display:grid;gap:8px">${g.nomes.length?'':'<p class="muted" style="margin:0">Ninguém com essa função ainda. Cadastre a pessoa na aba <b>Equipe</b> e volte aqui.</p>'}${g.nomes.map((n,i)=>{const v=pixDeNome(n);return `<button type="button" class="passo${v?' feito':''}" data-pn="${i}"><span class="n">${v?'✓':'👤'}</span><span><b>${esc(n)}</b><span>${v?'🔑 '+esc(v):'Sem chave Pix'}</span></span><span class="go">›</span></button>`}).join('')}</div>
+      <button type="button" class="btn ghost" data-volta>← Voltar</button>`
+    :`<h2>Cadastrar Pix</h2><p class="pergunta">1. Qual é a função da pessoa?</p>
+      <div class="roles">${grupos.map(x=>`<button type="button" class="role" data-fn="${esc(x.id)}"><em>${x.ic}</em><b>${esc(x.nome)}</b><span>${x.nomes.length?x.nomes.length+' '+(x.nomes.length===1?'pessoa':'pessoas'):'ninguém ainda'}</span></button>`).join('')||'<p class="muted">Cadastre a equipe primeiro (aba Equipe).</p>'}</div>
+      <button type="button" class="btn ghost" data-volta>← Voltar</button>`,
+  s=>{s.addEventListener('click',e=>{const f=e.target.closest('[data-fn]'),pnb=e.target.closest('[data-pn]');
+    if(e.target.closest('[data-volta]')){g?escolherPessoaPix():listaPix();return}
+    if(f){escolherPessoaPix(f.dataset.fn);return}
+    if(pnb){const n=g.nomes[+pnb.dataset.pn];perguntaPix(chaveDoNome(n),true)}})})}
+async function infoPor(){try{const d=await col('config').doc('mensagem').get();return (d.exists&&d.data().pixInfoPor)||{}}catch{return {}}}
+async function perguntaPix(alvo,daLista){
+  let info=null;try{const d=await col('config').doc('mensagem').get();const x=d.exists?d.data():{};info=alvo?(x.pixInfoPor||{})[alvo]:x.pixInfo}catch{}
+  const atual=pixDe(alvo);
+  if(!info){const g=adivinharPix(atual);const resto=String(atual||'').split(/\s[-–·]\s/).slice(1);
+    info={tipo:g.tipo,chave:g.chave,nome:(resto.find(x=>!BANCOS.some(b=>semAcento(b).toLowerCase()===semAcento(x).toLowerCase()))||'').trim(),banco:(resto.find(x=>BANCOS.some(b=>semAcento(b).toLowerCase()===semAcento(x).toLowerCase()))||'').trim()}}
+  const st={tipo:info.tipo||'',chave:info.chave?mascaraPix(info.tipo,info.chave):'',nome:info.nome||'',banco:info.banco||''};
+  abrirSheet(`<h2>${alvo?icoPix(alvo)+' Pix de '+esc(alvo):'🏪 Pix da loja'}</h2><p class="muted" style="margin:0">Opcional.</p>
+    <p class="pergunta">1. Qual é o tipo da chave?</p>
+    <div class="roles" id="ptipos" style="grid-template-columns:repeat(3,1fr)">${Object.entries(PIX_TIPOS).map(([k,t])=>`<button type="button" class="role" data-pt="${k}" style="text-align:center;justify-items:center;padding:10px 6px"><em>${t.ic}</em><b style="font-size:14px">${t.n}</b></button>`).join('')}</div>
+    <div id="pchavebox" style="display:grid;gap:6px" hidden><p class="pergunta" id="pchaveq">2. Qual é a chave?</p>
+      <input type="text" id="pchave" autocomplete="off" style="font-size:20px;padding:14px;letter-spacing:.02em"><span class="muted" id="pchaveaj"></span></div>
+    <div style="display:grid;gap:6px"><p class="pergunta">3. Em nome de quem?</p><span class="muted">O nome que aparece para o cliente na hora de pagar.</span>
+      <input type="text" id="pnome" autocomplete="off" placeholder="${alvo?'Ex.: '+esc(alvo)+' Silva':'Ex.: Maria Souza'}" style="font-size:18px;padding:14px" maxlength="60"></div>
+    <div style="display:grid;gap:6px"><p class="pergunta">4. Qual banco? <small class="muted" style="font-size:15px;font-weight:500">(se quiser)</small></p>
+      <div class="chips" id="pbancos">${BANCOS.map(b=>`<button type="button" class="chip" data-pb="${esc(b)}">${esc(b)}</button>`).join('')}</div>
+      <input type="text" id="pbanco" autocomplete="off" placeholder="Outro banco" maxlength="30"></div>
+    <div class="ajex"><b>👀 Como o cliente vai ver</b><span id="pprev"></span></div>
+    <button type="button" class="grande vd" id="pqok">✓ Salvar chave Pix</button><button type="button" class="btn ghost" data-x>Agora não</button>`,
+  s=>{const q=x=>s.querySelector(x);q('[data-x]').onclick=()=>daLista?listaPix():fechar();
+    const texto=()=>{const t=PIX_TIPOS[st.tipo];return st.chave?`${st.chave}${t?' ('+t.n+')':''}${st.nome?' · '+st.nome:''}${st.banco?' · '+st.banco:''}`:''};
+    const sync=()=>{s.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pt===st.tipo));
+      const t=PIX_TIPOS[st.tipo];q('#pchavebox').hidden=!t;if(t){q('#pchaveq').textContent=`2. Qual é o ${t.n==='Chave aleatória'?'código da chave aleatória':t.n}?`;const i=q('#pchave');i.placeholder=t.ph;i.inputMode=t.num?'numeric':st.tipo==='email'?'email':'text';
+        q('#pchaveaj').textContent=t.num?'Só números: os pontos e traços aparecem sozinhos.':st.tipo==='aleat'?'Copie e cole do app do banco.':''}
+      s.querySelectorAll('[data-pb]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pb===st.banco));
+      q('#pprev').innerHTML=st.chave?'🔑 Pix: '+esc(texto()):'<i>Escolha o tipo e coloque a chave.</i>'};
+    q('#pchave').value=st.chave;q('#pnome').value=st.nome;q('#pbanco').value=BANCOS.includes(st.banco)?'':st.banco;sync();
+    q('#ptipos').addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(!b)return;if(st.tipo!==b.dataset.pt){st.tipo=b.dataset.pt;st.chave='';q('#pchave').value=''}sync();q('#pchave').focus()});
+    q('#pchave').addEventListener('input',e=>{const v=mascaraPix(st.tipo,e.target.value);e.target.value=v;st.chave=v;e.target.classList.remove('err');sync()});
+    q('#pnome').addEventListener('input',e=>{const v=e.target.value.replace(/[^A-Za-zÀ-ÿ\s.'-]/g,'').replace(/\s{2,}/g,' ');if(v!==e.target.value)e.target.value=v;st.nome=v.trim();e.target.classList.remove('err');sync()});
+    q('#pbancos').addEventListener('click',e=>{const b=e.target.closest('[data-pb]');if(!b)return;st.banco=st.banco===b.dataset.pb?'':b.dataset.pb;q('#pbanco').value='';sync()});
+    q('#pbanco').addEventListener('input',e=>{st.banco=e.target.value.trim();sync()});
+    q('#pqok').onclick=async()=>{
+      if(!st.tipo){toast('Escolha o tipo da chave.');return}
+      const ok=pixValido(st.tipo,st.chave);if(ok!==true){q('#pchave').classList.add('err');toast(ok);q('#pchave').focus();return}
+      if(st.nome.split(' ').filter(Boolean).length<2){q('#pnome').classList.add('err');toast('Coloque o nome e o sobrenome de quem recebe.');q('#pnome').focus();return}
+      const b=q('#pqok');b.disabled=true;
+      const inf={tipo:st.tipo,chave:st.chave,nome:st.nome,banco:st.banco};
+      try{const m=msgDaTela();let extra;if(alvo){m.pixPor={...m.pixPor,[alvo]:texto()};extra={pixInfoPor:{...(await infoPor()),[alvo]:inf}}}else{m.pix=texto();extra={pixInfo:inf}}
+        await col('config').doc('mensagem').set({...m,...extra,atualizadoEm:Date.now()},{merge:true});
+        renderMsg(m);renderInicio();daLista?listaPix():fechar();toast('Chave Pix salva.')}catch(e){erro(e);b.disabled=false}}})}
+
 
 /* ---------- boas-vindas: leva ao passo a passo até o dono tocar em "Já sei usar" ---------- */
 {let visto=false;try{visto=localStorage.getItem('lojas_ajuda_vista')==='1'}catch{}
@@ -505,30 +746,44 @@ function renderPessoas(){
   $('#listaP').innerHTML=l.length?l.map(p=>`<div class="card"><div class="pessoa"><div style="flex:1;min-width:0">
       <div class="nm">${esc(p.nome)}</div><div class="em">${esc(p.id)}</div>
       <div class="row" style="gap:6px;margin-top:6px"><span class="pill p-fn">${esc(nomeFuncao(p.funcao))}</span><span class="pill ${p.ativo?'p-ok':'p-bad'}">${p.ativo?'Acesso liberado':'Bloqueado'}</span></div></div>
-      <button type="button" class="btn" data-ed="${esc(p.id)}">Editar</button></div></div>`).join('')
+      <button type="button" class="btn" data-ed="${esc(p.id)}">✏️ Editar</button></div></div>`).join('')
     :'<div class="card muted">Ninguém cadastrado ainda. Toque em <b>+ Cadastrar pessoa</b>.</div>';
 }
 $('#listaP').addEventListener('click',e=>{const b=e.target.closest('[data-ed]');if(b)abrirPessoa(pessoas.find(p=>p.id===b.dataset.ed))});
 $('#novaP').addEventListener('click',()=>abrirPessoa(null));
 
+const FUNC_ICO={gerente:['👔','Vê e muda todas as entregas'],vendedor:['🛍️','Lança e muda as entregas dele'],entregador:['🚚','Leva as entregas e marca entregue'],estoquista:['📦','Vê só notas e produtos']};
+const PERMS_RAPIDAS=['lancar','verTelefone','verValores','apagar'];
 function abrirPessoa(ed){
   const f0=FUNCS.find(f=>f.id==='vendedor')||FUNCS[0];
   const st=ed?{...ed,perms:permsComPadrao(ed.perms,ed.nome,geral.carregadores)}:{id:'',nome:'',funcao:f0.id,perms:{...f0.perms},ativo:true,naLista:f0.naLista};
-  abrirSheet(`<h2>${ed?'Editar pessoa':'Cadastrar pessoa'}</h2>
-    <div class="field"><label for="pe">Gmail da pessoa</label><input type="email" id="pe" autocomplete="off" placeholder="nome@gmail.com" ${ed?'disabled':''}></div>
-    <div class="field"><label for="pn">Nome que aparece no mural</label><input type="text" id="pn" autocomplete="off" placeholder="Ex.: Júlio"></div>
-    <div class="field"><span class="lbl">Função</span><div class="chips" id="pf">${FUNCS.map(f=>`<button type="button" class="chip" data-f="${esc(f.id)}">${esc(f.nome)}</button>`).join('')}<button type="button" class="chip" data-f="personalizado" disabled>Personalizado</button></div>
-      <span class="muted">Escolher a função marca as permissões abaixo. Depois você pode ajustar uma por uma.</span></div>
-    <div class="field"><span class="lbl">O que pode fazer</span><div id="pp">${permsGrupoHTML('p')}</div></div>
-    <div class="field"><span class="lbl">Lista de vendedores</span><label class="chk"><input type="checkbox" id="pl"><span>Aparece nas opções "Frete por conta do vendedor" e "Vendedor pôs a mais"</span></label></div>
-    <div class="field"><span class="lbl">Acesso</span><label class="chk"><input type="checkbox" id="pa"><span>Acesso liberado (desmarque para bloquear)</span></label></div>
-    ${ed?'<button type="button" class="btn danger" id="prem">Remover esta pessoa</button>':''}
-    <div class="actions"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="psave">Salvar</button></div>`,
+  abrirSheet(`<h2>${ed?'Editar '+esc(ed.nome):'Cadastrar pessoa'}</h2><div class="dots" id="pdots"><i></i><i></i><i></i></div>
+    <div data-pst="0" style="display:grid;gap:12px">
+      <p class="pergunta">Quem é a pessoa?</p>
+      <div class="field"><label for="pe">Gmail da pessoa</label><input type="email" id="pe" autocomplete="off" placeholder="nome@gmail.com" ${ed?'disabled':''} style="font-size:18px"></div>
+      <div class="field"><label for="pn">Nome que aparece no mural</label><input type="text" id="pn" autocomplete="off" placeholder="Ex.: Júlio" style="font-size:18px"></div>
+      <div class="ajex"><b>💡 Exemplo</b><span>Gmail <i>joana.vendas@gmail.com</i> e nome <i>Joana</i>. É o mesmo Gmail que ela usa no celular.</span></div>
+    </div>
+    <div data-pst="1" style="display:grid;gap:12px" hidden>
+      <p class="pergunta" id="pq1">O que essa pessoa faz na loja?</p>
+      <div class="roles" id="pf">${FUNCS.map(f=>{const ic=FUNC_ICO[f.id]||['🧑‍💼','Função criada por você'];return `<button type="button" class="role" data-f="${esc(f.id)}"><em>${ic[0]}</em><b>${esc(f.nome)}</b><span>${esc(ic[1])}</span></button>`}).join('')}</div>
+      <div id="pp" style="display:grid;gap:10px"><b>O que vai poder fazer:</b>
+        <div class="pquick">${PERMS_RAPIDAS.map(k=>`<label><span>${esc(PERMS[k])}</span><input type="checkbox" class="sw" data-p="${k}"></label>`).join('')}</div>
+        <details><summary class="vermais" style="cursor:pointer;padding:6px 0">＋ Ver todas as permissões</summary>${permsGrupoHTML('p')}</details></div>
+    </div>
+    <div data-pst="2" style="display:grid;gap:12px" hidden>
+      <p class="pergunta">Pronto para salvar?</p>
+      <div class="pquick"><label><span><b>Acesso liberado</b><br><small class="muted">Desligue para bloquear quem saiu da loja</small></span><input type="checkbox" class="sw" id="pa"></label>
+        <label><span>Aparece na lista de vendedores<br><small class="muted">Opções "Frete por conta do vendedor" e "Vendedor pôs a mais"</small></span><input type="checkbox" class="sw" id="pl"></label></div>
+      <div id="presumo" class="ajex"></div>
+      ${ed?'<button type="button" class="btn danger" id="prem">Remover esta pessoa</button>':''}
+    </div>
+    <div class="actions"><button type="button" class="btn ghost" id="pvolta">Cancelar</button><button type="button" class="btn pri" id="pprox" style="flex:1">Próximo ›</button><button type="button" class="grande vd" id="psave" hidden style="flex:1;padding:12px">✓ Salvar</button></div>`,
   s=>{
     const q=x=>s.querySelector(x);
     q('#pe').value=st.id;q('#pn').value=st.nome||'';
     const sync=()=>{
-      s.querySelectorAll('#pf .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.funcao));
+      s.querySelectorAll('#pf [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===st.funcao));
       s.querySelectorAll('#pp [data-p]').forEach(c=>c.checked=st.perms[c.dataset.p]===true);
       q('#pl').checked=st.naLista!==false;q('#pa').checked=st.ativo===true;
     };sync();
@@ -539,7 +794,22 @@ function abrirPessoa(ed){
     q('#pl').addEventListener('change',e=>st.naLista=e.target.checked);
     q('#pa').addEventListener('change',e=>st.ativo=e.target.checked);
     s.addEventListener('input',e=>e.target.classList?.remove('err'));
-    q('[data-x]').addEventListener('click',fechar);
+    let passo=0;const nomeAgora=()=>q('#pn').value.trim()||'essa pessoa';
+    const irPasso=n=>{if(ed){// editando: tudo numa tela só (função logo embaixo do nome)
+        s.querySelectorAll('[data-pst]').forEach(d=>d.hidden=false);q('#pdots').hidden=true;q('#pvolta').textContent='Cancelar';q('#pprox').hidden=true;q('#psave').hidden=false;
+        q('#pq1').textContent=`O que ${nomeAgora()} faz na loja? (toque para trocar)`;s.querySelector('[data-pst="2"] .pergunta').hidden=true;q('#presumo').hidden=true;const ex=s.querySelector('[data-pst="0"] .ajex');if(ex)ex.hidden=true;return}
+      passo=n;s.querySelectorAll('[data-pst]').forEach(d=>d.hidden=+d.dataset.pst!==n);s.querySelectorAll('#pdots i').forEach((d,i)=>d.classList.toggle('on',i===n));
+      q('#pvolta').textContent=n?'‹ Voltar':'Cancelar';q('#pprox').hidden=n===2;q('#psave').hidden=n!==2;q('#pq1').textContent=`O que ${nomeAgora()} faz na loja?`;
+      if(n===2){const f=FUNCS.find(x=>x.id===st.funcao);q('#presumo').innerHTML=`<b>📋 Resumo</b><span><b>${esc(nomeAgora())}</b> · ${esc(ed?ed.id:q('#pe').value.trim())}<br>Função: <b>${esc(f?f.nome:'Personalizado')}</b> · pode fazer ${Object.keys(PERMS).filter(k=>st.perms[k]).length} de ${Object.keys(PERMS).length} coisas</span>`}
+      s.closest('.sheet')&&(s.closest('.sheet').scrollTop=0)};
+    const valida0=()=>{const email=(ed?ed.id:q('#pe').value).trim().toLowerCase(),nome=q('#pn').value.trim();
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){q('#pe').classList.add('err');toast('Coloque o Gmail da pessoa.');return false}
+      if(email===String((LOJA_DADOS&&LOJA_DADOS.dono)||'').toLowerCase()){q('#pe').classList.add('err');toast('Esse é o seu e-mail: você já entra como administrador.');return false}
+      if(!ed&&pessoas.some(p=>p.id===email)){q('#pe').classList.add('err');toast('Esse Gmail já está cadastrado.');return false}
+      if(!nome){q('#pn').classList.add('err');toast('Coloque o nome da pessoa.');return false}return true};
+    q('#pprox').addEventListener('click',()=>{if(passo===0&&!valida0())return;irPasso(passo+1)});
+    q('#pvolta').addEventListener('click',()=>!ed&&passo?irPasso(passo-1):fechar());
+    irPasso(0);
     q('#prem')?.addEventListener('click',()=>confirmarRemover(ed));
     q('#psave').addEventListener('click',async()=>{
       const email=(ed?ed.id:q('#pe').value).trim().toLowerCase(),nome=q('#pn').value.trim();
@@ -595,7 +865,7 @@ function carregarAcerto(){
   const d=$('#adia').value||hojeTxt();$('#adia').value=d;
   if(pararAcerto&&diaAcerto===d){renderAcerto();return}
   pararAcerto&&pararAcerto();diaAcerto=d;$('#acerto').innerHTML='<div class="muted">Carregando…</div>';
-  pararAcerto=col('entregas').where('data','==',d).onSnapshot(snap=>{contarSnap(snap);dadosAcerto=snap.docs.map(x=>({id:x.id,status:'pendente',...x.data()})).filter(x=>!x.lixeira);if(aba==='acerto')renderAcerto()},
+  pararAcerto=col('entregas').where('data','==',d).onSnapshot(snap=>{contarSnap(snap);dadosAcerto=snap.docs.map(x=>({id:x.id,status:'pendente',...x.data()})).filter(x=>!x.lixeira);if(aba==='acerto')renderAcerto();renderInicio()},
     ()=>{pararAcerto=null;diaAcerto=null;$('#acerto').innerHTML='<div class="muted">Não consegui carregar. Confira a internet.</div>'});
 }
 $('#adia').addEventListener('change',carregarAcerto);
@@ -615,13 +885,12 @@ function renderAcerto(){
     html+=`<div class="card acard">
       <div class="row"><strong style="font-size:18px">${n?'🚚 '+esc(n):'⚠ Sem quem carregou'}</strong><span class="sp"></span><span class="muted">${l.length} entrega${l.length===1?'':'s'}</span></div>
       ${n?'':'<p class="muted" style="margin:0">Marque no mural quem carregou (segurar o cartão → Quem carregou) para entrar na conta do freteiro.</p>'}
-      <div class="tblwrap"><table><thead><tr><th>Cliente</th><th>Bairro</th><th>Como pagou</th><th class="n">Valor</th></tr></thead><tbody>
-      ${l.map(e=>{const p=pagamentoDe(e);return `<tr${e.acertadoEm?' class="ok"':''}><td>${esc(e.cliente||'Sem nome')}</td><td>${esc(e.bairro||'')}</td>
-        <td>${p==='entrega'?`<button type="button" class="chip" data-apix="${esc(e.id)}" aria-pressed="${!!e.acertoPix}">${e.acertoPix==='cartao'?'💳 Cartão':e.acertoPix?(pd?'📲 Pix dele':'📲 Pix'):'💵 Dinheiro'}</button>`:esc(PAG_TXT[p]||'')+(p==='vendedor'&&e.fretePor?' ('+esc(e.fretePor)+')':'')}</td>
-        <td class="n">${real(num(e.frete))}</td></tr>`}).join('')}
-      </tbody></table></div>
+      ${n?(acertado?`<div class="money ok"><small>✓ Já acertado ${esc(new Date(Math.max(...l.map(e=>e.acertadoEm))).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</small><b>${real(mao)}</b></div>`
+        :mao?`<div class="money"><small>${esc(n)} tem que te entregar</small><b>${real(mao)}</b><small>${soma('pixdele')?'dinheiro + Pix que caiu na conta dele':'em dinheiro'}</small></div>`:`<div class="money ok"><small>Nenhum dinheiro ficou com ${esc(n)}</small><b>✓ Nada a receber</b></div>`):''}
+      ${l.map(e=>{const p=pagamentoDe(e),dst=destinoAcerto(e,pd),ic={mao:'💵',cartao:'💳',pixdele:'📲',pix:'📲',nota:'🧾',vendedor:'🧑‍💼'}[dst]||'💵';return `<div class="alinha${e.acertadoEm?' ok':''}"><span style="font-size:20px">${ic}</span><span class="cli"><b>${esc(e.cliente||'Sem nome')}</b><small>${esc(e.bairro||'')}${p==='entrega'?'':' · '+esc(PAG_TXT[p]||'')+(p==='vendedor'&&e.fretePor?' ('+esc(e.fretePor)+')':'')}</small></span>
+        ${p==='entrega'?`<button type="button" class="chip" data-apix="${esc(e.id)}" aria-pressed="${!!e.acertoPix}">${e.acertoPix==='cartao'?'💳 Cartão':e.acertoPix?(pd?'📲 Pix dele':'📲 Pix'):'💵 Dinheiro'}</button>`:''}<span class="v">${real(num(e.frete))}</span></div>`}).join('')}
       <div class="aresumo">
-        <div><span>💵 Para receber dele</span><b class="amao">${real(mao)}</b></div>
+        
         ${soma('pixdele')?`<div class="muted"><span>em dinheiro ${real(soma('mao'))} + no Pix dele ${real(soma('pixdele'))}</span></div>`:''}
         ${soma('pix')?`<div><span>📲 Pago no Pix</span><b>${real(soma('pix'))}</b></div>`:''}
         ${soma('cartao')?`<div><span>💳 No cartão (cai na maquininha)</span><b>${real(soma('cartao'))}</b></div>`:''}
@@ -629,8 +898,8 @@ function renderAcerto(){
         ${soma('vendedor')?`<div><span>Por conta do vendedor</span><b>${real(soma('vendedor'))}</b></div>`:''}
         <div class="atot"><span>Total de fretes</span><b>${real(l.reduce((s,e)=>s+num(e.frete),0))}</b></div>
       </div>
-      ${n?(acertado?`<div class="row"><span class="pill p-ok">✓ Acertado ${esc(new Date(Math.max(...l.map(e=>e.acertadoEm))).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}))}</span><span class="sp"></span><button type="button" class="btn ghost" data-desacertar="${esc(n)}">Desfazer</button></div>`
-        :`<button type="button" class="btn pri" data-acertar="${esc(n)}">${mao?`✓ Recebi ${real(mao)} de ${esc(n)}`:'✓ Marcar como acertado'}</button>`):''}
+      ${n?(acertado?`<div class="row"><span class="sp"></span><button type="button" class="btn ghost" data-desacertar="${esc(n)}">Desfazer o acerto</button></div>`
+        :`<button type="button" class="grande vd" data-acertar="${esc(n)}">${mao?`✓ Recebi ${real(mao)} do ${esc(n)}`:'✓ Marcar como acertado'}</button>`):''}
     </div>`;
   }
   if(nomes.length>1){const t=totalRec;
@@ -992,16 +1261,17 @@ auth.onAuthStateChanged(async u=>{
   catch(e){telaLogin('Sem conexão com a internet. Tente de novo.',true);return}
   $('#plojanome').textContent=LOJA_DADOS?LOJA_DADOS.nome:'';
   col('config').doc('normas').get().then(d=>{$('#ntexto').value=d.exists?String(d.data().texto||''):''}).catch(()=>{});
+  {const pn=(u.displayName||'').split(' ')[0];$('#iola').textContent='👋 Olá'+(pn?', '+pn:'')+'!'}
   if(!ehAdmin(u)){telaLogin(`Só o administrador entra no painel. Você entrou como <b>${esc(u.email)}</b>.`,true);return}
   $('#login').hidden=true;$('#app').hidden=false;mostrarAba(aba);if(aba==='ajuda'){const d=document.querySelector('details[data-sec="aj-prim"]');if(d)d.open=true}
-  pararT=col('config').doc('fretes').onSnapshot(d=>{if(tabelaMexida)return;const l=d.exists&&d.data().lista;tabela=(Array.isArray(l)&&l.length?l:FRETES_PADRAO).map(x=>({...x}));renderTabela()},()=>{});
+  pararT=col('config').doc('fretes').onSnapshot(d=>{if(tabelaMexida)return;const l=d.exists&&d.data().lista;tabela=(Array.isArray(l)&&l.length?l:FRETES_PADRAO).map(x=>({...x}));renderTabela();renderInicio()},()=>{});
   pararTeste=col('privado').doc('teste').onSnapshot(d=>{avTeste=d.exists?d.data():{};renderTeste()},()=>{});
-  pararTg=col('privado').doc('telegram').onSnapshot(d=>{avTg=d.exists?d.data():{};if(avCarregado){renderTelegram();renderTeste()}},()=>{});
+  pararTg=col('privado').doc('telegram').onSnapshot(d=>{avTg=d.exists?d.data():{};if(avCarregado){renderTelegram();renderTeste()}renderInicio()},()=>{});
   col('privado').doc('avisos').get().then(d=>{avMigrar(d.exists?d.data():{});avCarregado=true;renderAvisos(false)}).catch(()=>renderAvisos());
-  col('config').doc('geral').get().then(d=>{geral=geralDe(d.exists?d.data():null);preencherGeral();previa()}).catch(()=>preencherGeral());
-  col('config').doc('mensagem').get().then(d=>renderMsg(d.exists?d.data():null)).catch(()=>renderMsg(null));
+  col('config').doc('geral').get().then(d=>{geral=geralDe(d.exists?d.data():null);preencherGeral();previa();renderInicio()}).catch(()=>preencherGeral());
+  col('config').doc('mensagem').get().then(d=>{renderMsg(d.exists?d.data():null);renderInicio()}).catch(()=>renderMsg(null));
   pararM=col('config').doc('motivos').onSnapshot(d=>{const l=d.exists&&d.data().lista;motivos=Array.isArray(l)?l:[...MOTIVOS_PADRAO];renderMotivos();if($('#avregras').innerHTML)renderAvisos()},()=>{});
-  pararP=col('usuarios').onSnapshot(s=>{contarSnap(s);pessoas=s.docs.map(d=>({id:d.id,...d.data()}));renderPessoas();renderCadastro();renderFuncoes()},e=>erro(e));
+  pararP=col('usuarios').onSnapshot(s=>{contarSnap(s);pessoas=s.docs.map(d=>({id:d.id,...d.data()}));renderPessoas();renderCadastro();renderFuncoes();renderInicio()},e=>erro(e));
   limparFotosAntigas().catch(()=>{});limparLixeira().catch(()=>{});
   pararF=col('config').doc('funcoes').onSnapshot(d=>{FUNCS=funcoesDe(d.exists?d.data():null);funcsApagadas=(d.exists&&d.data().apagadas)||[];renderFuncoes();renderPessoas()},()=>{});
   if(false)pararUso=ouvirUso(u=>{const t=textoUso(u),el=$('#avuso');
