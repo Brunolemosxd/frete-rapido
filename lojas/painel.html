@@ -664,7 +664,7 @@ function renderHistorico(){
   $('#hpessoa').innerHTML='<option value="">Todas as pessoas</option>'+pessoas.map(p=>`<option${p===sel?' selected':''}>${esc(p)}</option>`).join('');
   const l=histDados.filter(h=>!sel||h.por===sel);
   $('#hlista').innerHTML=l.length?l.map(h=>`<div class="card hitem"><div class="row"><b>${esc(new Date(h.em).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}</b><span>${esc(h.por||'?')}</span><span class="sp"></span><span class="pill ${/Apagou/.test(h.acao)?'p-bad':/Lançou/.test(h.acao)?'p-ok':''}">${esc(h.acao)}</span></div>
-    <div><b>${esc(h.cliente||'Entrega')}</b>${h.dia?` <span class="muted">· entrega de ${esc(h.dia.split('-').reverse().slice(0,2).join('/'))}</span>`:''}</div>
+    <div><b>${esc(h.cliente||'Entrega')}</b>${h.dia?` <span class="muted">· ${h.entregaId?'entrega de':'dia'} ${esc(h.dia.split('-').reverse().slice(0,2).join('/'))}</span>`:''}</div>
     ${(h.mudancas||[]).length?`<ul class="hmud">${h.mudancas.map(m=>`<li><b>${esc(m.campo)}:</b> <s>${esc(m.antes)}</s> → ${esc(m.depois)}</li>`).join('')}</ul>`:''}</div>`).join('')
     :'<div class="card"><span class="muted">Nada registrado neste dia.</span></div>';
 }

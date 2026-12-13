@@ -183,6 +183,11 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   e no apagar) {entregaId, cliente, dia, acao, mudancas:[{campo,antes,depois}], por, porEmail, uid, em}. Compara com a cópia do
   servidor (`servidor`, de cada snapshot), ignora vazio = "não". Regras: cria só em nome próprio, ninguém muda/apaga, só admin lê.
   Entregas novas também gravam `criadoPorEmail` (para o aviso "quem lançou a nota").
+  13/12 ("toda ação"): `anotar(acao,titulo,dia,id,repete)` / `anotarEntrega` gravam também ações sem campo mudado: pasta (nota nova,
+  foto, detalhe, arquivar, tirar), carteira (anotou/apagou), avisos do dia (liga/desliga), motivo novo, e, por entrega: abriu
+  WhatsApp, Google Maps/Waze, ligou, copiou endereço/telefone (no máximo 1 vez a cada 10 min por entrega). `nomeAcao` dá nome certo
+  (Marcou quem carregou, Mudou o dia, Pôs post-it, Prioridade, Liberou caminhão; resto = "Editou a entrega"). Igual em `lojas/`.
+  Sem regra nova (mesmos campos; entregaId vazio para o que não é entrega; painel mostra "· dia DD/MM").
 - Painel → Ajustes organizado em blocos que abrem e fecham (`details.sec`, lembra os abertos em localStorage `painel_secs`),
   em 3 grupos: 🔔 Avisos (✈ Telegram, 👥 Quem recebe cada aviso, 🧪 Testar, 📅 Google Agenda), 🚚 Mural (💬 Mensagem do
   WhatsApp, 🏪 Loja e entregas, 🗺️ Tabela de fretes, ⚠ Motivos) e ⚙ Sistema (📊 Uso do plano, 🧹 Fotos antigas).

@@ -786,7 +786,8 @@ function listaPastaHTML(){
   if(arqs.length)h+=`<button type="button" class="arqbtn" data-togarq>📦 Arquivados (${arqs.length}) ${verArquivados?'▲':'▼'}</button>${verArquivados?arqs.map(n=>itemPastaHTML(n,true)).join(''):''}`;
   return h;
 }
-function salvarNota(id,dados,ok){return col('notasjuntas').doc(id).update(dados).then(()=>ok&&toast(ok))
+function salvarNota(id,dados,ok){return col('notasjuntas').doc(id).update(dados).then(()=>{ok&&toast(ok);const n=notasJ.find(x=>x.id===id);
+  anotar('texto' in dados?'Pasta: escreveu o detalhe':'arquivada' in dados?(dados.arquivada?'Pasta: arquivou (entregue)':'Pasta: tirou do arquivo'):/tirada/i.test(ok||'')?'Pasta: tirou uma foto':'Pasta: juntou uma foto','📁 '+((dados.texto??n?.texto)||'Item da pasta'),n?.data)})
   .catch(e=>{e?.code==='permission-denied'?toast('Sem permissão. Tente de novo daqui a pouco.'):e?.code==='resource-exhausted'?toast('O mural está cheio por hoje. Fale com o administrador da loja.'):toast('Não consegui salvar. Tente de novo.')})}
 function abrirPasta(){
   abrirSheet(`<h2>📁 Produtos que vão com outras notas</h2><p style="margin:0;color:var(--muted)">${esc(nomeDia(dia))}</p>
@@ -800,7 +801,7 @@ function abrirPasta(){
     if(ev.target.closest('[data-a="foto"]')){
       const d=dia;pegarFoto(async b=>{toast('Enviando a foto…');
         try{const id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-          await col('notasjuntas').doc(id).set({data:d,texto:'',fotos:[await fotoGrande(b)],arquivada:false,em:Date.now(),porUid:me.uid,porNome:me.nome});
+          await col('notasjuntas').doc(id).set({data:d,texto:'',fotos:[await fotoGrande(b)],arquivada:false,em:Date.now(),porUid:me.uid,porNome:me.nome});anotar('Pasta: guardou nota nova','📁 Pasta de produtos',d);
           toast('Guardada. Se for mais de uma nota, toque em "+ foto".')}
         catch(e){e?.code==='permission-denied'?semPermissao():e?.code==='resource-exhausted'?toast('O mural está cheio por hoje. Fale com o administrador da loja.'):toast('Não consegui guardar a foto. Tente de novo.')}
       });return}
@@ -834,7 +835,7 @@ function confirmarTirarFoto(id){
     <div class="actions two"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn bad" data-ok>Tirar</button></div>`,
   s=>s.addEventListener('click',async ev=>{
     if(ev.target.closest('[data-x]'))abrirPasta();
-    if(ev.target.closest('[data-ok]')){try{await col('notasjuntas').doc(id).delete();toast('Tirada da pasta')}catch(e){e?.code==='permission-denied'?semPermissao():toast('Não consegui tirar.')}abrirPasta()}
+    if(ev.target.closest('[data-ok]')){try{await col('notasjuntas').doc(id).delete();toast('Tirada da pasta');const n=notasJ.find(x=>x.id===id);anotar('Pasta: tirou da pasta','📁 '+(n?.texto||'Item da pasta'),n?.data)}catch(e){e?.code==='permission-denied'?semPermissao():toast('Não consegui tirar.')}abrirPasta()}
   }));
 }
 
@@ -902,11 +903,24 @@ async function registrar(id,acao,antes,depois){
     contarGravacao(1);
   }catch{} // sem as regras novas publicadas, só não registra (o mural segue normal)
 }
+// ações sem campo mudado (pasta, carteira, avisos, WhatsApp, mapa...) também vão para o Histórico do painel
+const jaAnotou=new Map();
+function anotar(acao,titulo,dia_,id,repete){const k=acao+'|'+(id||titulo);if(repete){const t=jaAnotou.get(k);if(t&&Date.now()-t<repete)return}jaAnotou.set(k,Date.now());
+  registrar(id||'',acao,null,{cliente:titulo||'',data:dia_||''})}
+const anotarEntrega=(e,acao,repete)=>e&&anotar(acao,e.cliente||'Entrega',e.data,e.id,repete);
+function nomeAcao(d,antes){const k=Object.keys(d).filter(x=>!/^(atualizadoEm|carregadoEm|acertoPix)$/.test(x));
+  if(k.length===1){const x=k[0],v=d[x];
+    if(x==='carregadoPor')return v?'Marcou quem carregou':'Tirou quem carregou';
+    if(x==='data')return 'Mudou o dia da entrega';
+    if(x==='postits')return (v||[]).length>(antes?.postits||[]).length?'Pôs um post-it':'Mexeu nos post-its';
+    if(x==='prioridade')return v?'Pôs prioridade':'Tirou a prioridade';
+    if(x==='aguardaCaminhao'||x==='soCaminhao')return v?'Marcou nota do caminhão':'Liberou a nota do caminhão'}
+  return 'Editou a entrega'}
 async function salvar(id,dados,novo){
   try{const ref=col('entregas').doc(id);novo?await ref.set(dados):await ref.update(dados);contarGravacao(1);
     const antes=servidor.get(id);
     if(novo)registrar(id,'Lançou a entrega',null,dados);
-    else registrar(id,dados.status&&antes&&dados.status!==antes.status?(dados.status==='entregue'?'Marcou como entregue':dados.status==='problema'?'Marcou problema':'Voltou para pendente'):'Alterou a entrega',antes||{},{...antes,...dados});
+    else registrar(id,dados.status&&antes&&dados.status!==antes.status?(dados.status==='entregue'?'Marcou como entregue':dados.status==='problema'?'Marcou problema':'Voltou para pendente'):nomeAcao(dados,antes),antes||{},{...antes,...dados});
     servidor.set(id,{...(antes||{}),...JSON.parse(JSON.stringify(dados))});
     return true}
   catch(e){if(e?.code==='permission-denied')semPermissao();
@@ -1011,7 +1025,7 @@ function abrirProblema(id){
     if(ev.target.closest('[data-cad]')){const v=s.querySelector('#pobs').value.trim().replace(/\s+/g,' ');
       if(!v){toast('Escreva o motivo no campo "Outro motivo".');s.querySelector('#pobs').focus();return}
       if(MOTIVOS.some(x=>x.toLowerCase()===v.toLowerCase())){toast('Esse motivo já está na lista.');return}
-      try{await col('config').doc('motivos').set({lista:[...MOTIVOS,v],atualizadoEm:Date.now()});MOTIVOS=[...MOTIVOS,v];abrirProblema(id);toast('Motivo cadastrado')}
+      try{await col('config').doc('motivos').set({lista:[...MOTIVOS,v],atualizadoEm:Date.now()});MOTIVOS=[...MOTIVOS,v];anotar('Cadastrou motivo de problema: '+v,'⚠ Motivos');abrirProblema(id);toast('Motivo cadastrado')}
       catch(e){e?.code==='permission-denied'?semPermissao():toast('Não consegui cadastrar. Tente de novo.')}return}
     const m=ev.target.closest('[data-m]');if(m){fechar();setStatus(id,'problema',m.dataset.m);return}
     if(ev.target.closest('[data-ok]')){const v=s.querySelector('#pobs').value.trim();fechar();setStatus(id,'problema',v||'Problema na entrega')}
@@ -1086,6 +1100,14 @@ function confirmar(html,ok,nao='Cancelar'){return new Promise(res=>{let feito=fa
     sh=>sh.addEventListener('click',ev=>{if(ev.target.closest('[data-n]')){feito=true;fechar();res(false)}if(ev.target.closest('[data-s]')){feito=true;fechar();res(true)}}));
   const o=new MutationObserver(()=>{if(!document.querySelector('#sheetRoot .scrim')){o.disconnect();if(!feito)res(false)}});o.observe($('#sheetRoot'),{childList:true})})}
 
+/* ---------- Histórico: abriu WhatsApp / mapa ou copiou endereço/telefone de uma entrega ---------- */
+document.addEventListener('click',ev=>{const t=ev.target.closest('a[href],[data-copiar]');if(!t||!me)return;
+  const cx=t.closest('[data-id],[data-eid]');const e=cx&&(entregas.find(x=>x.id===(cx.dataset.id||cx.dataset.eid))||lixo.find(x=>x.id===(cx.dataset.id||cx.dataset.eid)));if(!e)return;
+  const h=t.getAttribute('href')||'';
+  const acao=/wa\.me\//.test(h)?'Abriu o WhatsApp do cliente':/waze\.com/.test(h)?'Abriu o Waze':/google\.com\/maps/.test(h)?'Abriu o Google Maps':/^tel:/.test(h)?'Ligou para o cliente'
+    :t.dataset.copiar!=null?(/endere/i.test(t.dataset.msg||'')?'Copiou o endereço':'Copiou o telefone'):'';
+  if(acao)anotarEntrega(e,acao,6e5)},true);
+
 /* ---------- WhatsApp / Maps de uma entrega que está com OUTRO freteiro: avisa antes de abrir ---------- */
 const souFreteiro=()=>!!me&&GERAL.carregadores.some(c=>primeiroNome(c)===primeiroNome(me.nome));
 document.addEventListener('click',async ev=>{
@@ -1132,11 +1154,11 @@ function abrirCarteira(){
     const v=ev.target.closest('[data-cv]');if(v){$('#cpv').value=Math.max(0,val()+ +v.dataset.cv);return}
     const q=ev.target.closest('[data-cq]');if(q){$('#cpv').value=q.dataset.cq;return}
     const del=ev.target.closest('[data-cdel]');if(del){const x=cartLista.find(y=>y.id===del.dataset.cdel);
-      if(x&&confirm(`Apagar ${real(x.valor)} (${FORMAS_CART[x.forma]?.[1]||''}) da carteira?`))col('carteira').doc(x.id).delete().then(()=>{contarGravacao(1);toast('Apagado')}).catch(()=>toast('Não consegui apagar.'));return}
+      if(x&&confirm(`Apagar ${real(x.valor)} (${FORMAS_CART[x.forma]?.[1]||''}) da carteira?`))col('carteira').doc(x.id).delete().then(()=>{contarGravacao(1);toast('Apagado');anotar('Carteira: apagou '+real(x.valor)+' ('+(FORMAS_CART[x.forma]?.[1]||'')+')','💼 Carteira de '+me.nome,x.dia)}).catch(()=>toast('Não consegui apagar.'));return}
     const f=ev.target.closest('[data-cf]');if(!f)return;
     const valor=val();if(!valor){toast('Coloque o valor do frete.');$('#cpv').focus();return}
     const obs=$('#cpobs').value.trim();f.disabled=true;
-    try{await col('carteira').doc('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({uid:me.uid,porEmail:me.email,por:me.nome,dia:cartDia,valor,forma:f.dataset.cf,obs,em:Date.now()});
+    try{await col('carteira').doc('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({uid:me.uid,porEmail:me.email,por:me.nome,dia:cartDia,valor,forma:f.dataset.cf,obs,em:Date.now()});anotar('Carteira: anotou '+real(valor)+' ('+(FORMAS_CART[f.dataset.cf]?.[1]||'')+')'+(obs?' — '+obs:''),'💼 Carteira de '+me.nome,cartDia);
       contarGravacao(1);toast(`${real(valor)} no ${FORMAS_CART[f.dataset.cf][1]} anotado`);$('#cpv').value=70;$('#cpobs').value=''}
     catch(er){toast(er?.code==='permission-denied'?'Sem permissão. Fale com o administrador da loja.':'Não consegui anotar. Confira a internet.')}
     f.disabled=false};
@@ -1481,7 +1503,7 @@ $('#ualerta').addEventListener('click',()=>{
   abrirSheet(tela(),sh=>{sh.addEventListener('click',async ev=>{
     if(ev.target.closest('[data-x]'))return fechar();
     const b=ev.target.closest('[data-al]');if(!b)return;const k=b.dataset.al,ligar=!alertasHoje().includes(k);b.disabled=true;
-    try{await col('config').doc('alerta').set({[k]:ligar?{dia:hoje(),por:me.nome,em:Date.now()}:null},{merge:true});
+    try{await col('config').doc('alerta').set({[k]:ligar?{dia:hoje(),por:me.nome,em:Date.now()}:null},{merge:true});anotar((ligar?'Ligou':'Desligou')+' o aviso '+(k==='chuva'?'🌧️ Está chovendo':'📦 Muitas entregas'),'🌦️ Avisos do dia',hoje());
       ALERTA={...ALERTA,[k]:ligar?{dia:hoje()}:null};botaoAlerta();sh.innerHTML='<div class="grab"></div>'+tela();
       toast(ligar?'Aviso ligado para hoje.':'Aviso desligado.')}catch(er){b.disabled=false;toast('Não consegui salvar. Confira a internet.')}})})});
 
