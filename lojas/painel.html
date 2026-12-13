@@ -94,6 +94,7 @@ input.err{border-color:var(--bad)}
 .avuso{padding:10px 14px;font-weight:700;font-size:15px;text-align:center}
 .avuso.medio{background:#f4c430;color:#3d2e00}
 .avuso.alto{background:#c53030;color:#fff}
+.trow.thead{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:-2px}.trow.thead span{padding-left:4px}
 .trow{display:grid;grid-template-columns:1fr 96px 40px 30px;gap:6px;align-items:center}
 .tdir{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;height:38px;font-size:24px;font-weight:900;line-height:1}
 .tdir.s-norte{color:#2b6fd6}.tdir.s-sul{color:#d63333}.tdir.s-centro{color:#8a96a3}
@@ -316,8 +317,13 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
     <details class="sec" data-sec="tabela"><summary><span class="sico">🗺️</span><span class="stit"><b>Tabela de fretes</b><small>Valor de cada bairro e lado da entrega</small></span></summary>
     <div class="sbody">
       <div class="ajex"><b>💡 Exemplo</b><span>Toque em <i>+ Bairro</i>, escreva <i>Centro</i> e o valor <i>60</i>. Faça o mesmo para cada bairro e toque em Salvar tabela.</span></div>
-      <p class="muted" style="margin:0">O vendedor escolhe o bairro e o valor vem daqui; ele só consegue ajustar de −50 a +50. Deixe o valor vazio para "a consultar".
-        A flecha é o lado da entrega: <b style="color:#2b6fd6">←</b> Araçá a Terra de Areia, <b style="color:#8a96a3">↑</b> centro, <b style="color:#d63333">→</b> Guará a Tramandaí. Toque nela para trocar.</p>
+      <p class="muted" style="margin:0">O vendedor escolhe o bairro e o frete vem daqui (ele só pode mudar de −R$ 50 a +R$ 50). Deixe o valor vazio quando o frete for "a consultar".</p>
+      <div class="ajex"><b>🧭 Para que serve a flecha?</b><span>Para juntar as entregas que ficam para o mesmo lado, e o freteiro fazer todas na mesma viagem. Pense na sua loja no meio da cidade:<br>
+        <b style="color:#2b6fd6;font-size:18px">←</b> bairros de <b>um lado</b> da cidade<br>
+        <b style="color:#8a96a3;font-size:18px">↑</b> <b>centro</b> ou perto da loja<br>
+        <b style="color:#d63333;font-size:18px">→</b> bairros do <b>outro lado</b><br>
+        Toque na flecha do bairro para trocar. Se não quiser usar, deixe todas em <b>↑</b>.</span></div>
+      <div class="trow thead" aria-hidden="true"><span>Bairro</span><span>Frete (R$)</span><span>Lado</span><span></span></div>
       <div id="tlista" style="display:grid;gap:6px"></div>
       <div class="row"><button type="button" class="btn" id="tadd">+ Bairro</button><span class="sp"></span><button type="button" class="btn pri" id="tsalvar">Salvar tabela</button></div>
     </div></details>
@@ -385,7 +391,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="comum.js?v=lojas2"></script>
+<script src="comum.js?v=lojas3"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -706,8 +712,8 @@ let rz;window.addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>
 
 /* ---------- ajustes ---------- */
 let tabela=FRETES_PADRAO.map(x=>({...x})),pararT=null,tabelaMexida=false;
-function renderTabela(){$('#tlista').innerHTML=tabela.map((t,i)=>`<div class="trow"><input type="text" data-tn="${i}" value="${esc(t.nome)}" aria-label="Bairro">
-  <input type="text" data-tv="${i}" inputmode="numeric" value="${t.valor===null||t.valor===undefined?'':real(t.valor)}" placeholder="consultar" aria-label="Valor do frete"><button type="button" class="tdir s-${t.dir||direcaoPadrao(t.nome)}" data-tdir="${i}" aria-label="Direção: ${DIRECOES[t.dir||direcaoPadrao(t.nome)].nome}. Toque para trocar">${DIRECOES[t.dir||direcaoPadrao(t.nome)].seta}</button><button type="button" data-tdel="${i}" aria-label="Tirar ${esc(t.nome)}">×</button></div>`).join('')}
+function renderTabela(){$('#tlista').innerHTML=tabela.map((t,i)=>`<div class="trow"><input type="text" data-tn="${i}" value="${esc(t.nome)}" placeholder="Nome do bairro" aria-label="Bairro">
+  <input type="text" data-tv="${i}" inputmode="numeric" value="${t.valor===null||t.valor===undefined?'':real(t.valor)}" placeholder="R$" aria-label="Valor do frete em reais"><button type="button" class="tdir s-${t.dir||direcaoPadrao(t.nome)}" data-tdir="${i}" aria-label="Direção: ${DIRECOES[t.dir||direcaoPadrao(t.nome)].nome}. Toque para trocar">${DIRECOES[t.dir||direcaoPadrao(t.nome)].seta}</button><button type="button" data-tdel="${i}" aria-label="Tirar ${esc(t.nome)}">×</button></div>`).join('')}
 $('#tlista').addEventListener('input',e=>{tabelaMexida=true;const n=e.target.dataset.tn,v=e.target.dataset.tv;
   if(n!==undefined)tabela[+n].nome=e.target.value;
   if(v!==undefined){const d=soDig(e.target.value).slice(0,7);tabela[+v].valor=d?Number(d)/100:null;e.target.value=d?real(tabela[+v].valor):''}});

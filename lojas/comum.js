@@ -121,16 +121,8 @@ const MOTIVOS_PADRAO = ['Cliente ausente', 'Endereço errado', 'Produto faltando
 function semAcento(t) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
 // Loja nova começa sem bairros: o administrador cadastra a tabela no painel.
 const FRETES_PADRAO = [];
-// Direção da entrega para aproveitar viagem: norte = Araçá até Terra de Areia (← azul),
-// sul = Guará até Tramandaí (→ vermelha), centro = o resto (↑ cinza). O Bruno muda no painel.
-function direcaoPadrao(nome) {
-  const n = semAcento(nome);
-  const NORTE = ['araca', 'arco iris', 'guarani', 'nova guarani', 'jardim beira-mar', 'zona norte', 'praia do barco', 'capao novo (centro)', 'capao novo (village)',
-    'arroio teixeira', 'ctg joao sobrinho', 'estrada da laguna', 'curumim (centro)', 'novo curumim', 'santa rita de cassia (curumim)', 'arroio do sal (centro)', 'terra de areia (centro)'];
-  const SUL = ['guara', 'atlantida', 'figueirinha', 'xangri-la (centro)', 'nova xangri-la', 'remanso', 'marina maristela', 'arpoador', 'noiva do mar', 'rainha do mar',
-    'mariapolis', 'atlantida sul', 'imbe', 'tramandai', 'nova tramandai'];
-  return NORTE.includes(n) ? 'norte' : SUL.includes(n) ? 'sul' : 'centro';
-}
+// Direção da entrega (← um lado, ↑ centro, → outro lado): cada loja escolhe na tabela do painel; bairro novo começa no centro.
+function direcaoPadrao(nome) { return 'centro'; }
 const DIRECOES = { norte: { seta: '←', nome: 'Um lado da cidade (←)' }, centro: { seta: '↑', nome: 'Centro' }, sul: { seta: '→', nome: 'Outro lado da cidade (→)' } };
 const AJUSTES = [-50, -40, -30, -20, -10, 10, 20, 30, 40, 50];
 const PAGAMENTOS = { entrega: 'Cobrar na entrega', pix: 'Já pago no Pix', junto: 'Dinheiro junto com a nota', nota: 'Frete na nota', vendedor: 'Por conta do vendedor' };
