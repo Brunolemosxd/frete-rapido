@@ -396,6 +396,10 @@ input.err{border-color:var(--bad)}
 .login .box{width:100%;max-width:380px;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:28px 20px;display:grid;gap:16px;text-align:center}
 .login h1{font-size:34px}
 .login p{margin:0;color:var(--muted)}
+.pixov{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;overflow:auto}
+.pixbox{background:var(--surface);color:var(--text,inherit);border-radius:18px;padding:18px;max-width:380px;width:100%;display:grid;gap:10px;text-align:center}
+.pixbox h2{margin:0;font-size:20px}.pixqr{background:#fff;border-radius:12px;padding:10px;justify-self:center;width:250px;height:250px}.pixqr svg{width:100%;height:100%;display:block}
+.pixquem{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pixval{font-size:26px;font-weight:900}.pixchave{font-size:13px;color:var(--muted);word-break:break-all}
 .camov{position:fixed;inset:0;z-index:9999;background:#000;display:flex;flex-direction:column}
 .camov video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
 .camov .camst{position:absolute;top:40%;left:16px;right:16px;color:#fff;text-align:center;font-size:17px;line-height:1.4}
@@ -407,6 +411,8 @@ input.err{border-color:var(--bad)}
 .lemail[open]{display:grid;gap:10px}.lemail>*+*{margin-top:10px}.lemail input{width:100%}.lemail .btn{width:100%}
 .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;border:1.5px solid var(--line);background:#fff;color:#1f1f1f;border-radius:12px;padding:13px 16px;font-weight:600;font-size:16px}
 .gbtn svg{width:20px;height:20px}
+.trocar{display:inline-flex;align-items:center;gap:6px;flex:none;padding:9px 14px;border-radius:999px;background:#1a73e8;color:#fff!important;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 3px 10px rgba(26,115,232,.35);border:2px solid rgba(255,255,255,.25);white-space:nowrap}
+.trocar:active{transform:scale(.97)}.top{align-items:center!important}
 </style>
 </head>
 <body>
@@ -427,8 +433,9 @@ input.err{border-color:var(--bad)}
 
 <header>
   <div class="wrap">
-    <div class="top"><h1>Frete <span>Rápido</span></h1><span class="sync" id="sync">Conectando…</span></div>
-    <div class="usr"><span id="unome"></span><button type="button" id="unormas">📜 Normas</button><button type="button" id="uconsultar" hidden>🔎 Consultar</button><button type="button" id="ualerta" hidden>🌦️ Avisos</button><button type="button" id="ulixo" hidden>🗑️ Lixeira</button><a href="painel-novo.html" id="upainel" hidden>Painel</a><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div>
+    <div class="top"><h1>Frete <span>Rápido</span></h1><a href="painel-novo.html" id="upainel" class="trocar" hidden>⚙️ Painel de Edição</a></div>
+    <div style="display:flex;justify-content:flex-end"><span class="sync" id="sync">Conectando…</span></div>
+    <div class="usr"><span id="unome"></span><button type="button" id="unormas">📜 Normas</button><button type="button" id="uconsultar" hidden>🔎 Consultar</button><button type="button" id="ualerta" hidden>🌦️ Avisos</button><button type="button" id="ulixo" hidden>🗑️ Lixeira</button><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div>
     <div class="days" id="days" role="tablist" aria-label="Dias"></div>
   </div>
 </header>
@@ -445,7 +452,8 @@ input.err{border-color:var(--bad)}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="comum.js?v=20261207b"></script>
+<script src="qrcode.js?v=1"></script>
+<script src="comum.js?v=20261213a"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -495,6 +503,46 @@ function abrirOrdenar(){
     <div class="actions"><button type="button" class="btn ghost" data-x>Fechar</button></div>`,
   s=>{s.querySelector('[data-x]').onclick=fechar;s.addEventListener('click',ev=>{const b=ev.target.closest('[data-ord]');if(!b)return;
     ORDEM=b.dataset.ord;try{localStorage.setItem('fr_ordem',ORDEM)}catch{}fecharTela();toast('Ordem: '+ORDENS[ORDEM].nome.replace(/^\S+\s/,''));window.scrollTo({top:0})})})}
+/* ---------- 📲 QR Code do Pix (frete "Já pago no Pix"): Pix copia e cola + QR, sem internet ---------- */
+const cpfValido=c=>{if(!/^\d{11}$/.test(c)||/^(\d)\1+$/.test(c))return false;const dv=n=>{let s=0;for(let i=0;i<n;i++)s+=+c[i]*(n+1-i);const r=s*10%11;return r===10?0:r};return dv(9)===+c[9]&&dv(10)===+c[10]};
+// tira a chave do texto que o dono escreveu (ex.: "(51) 99999-0000 (Celular) · Bruno · Nubank")
+function chavePix(txt){const t=String(txt||'').trim();if(!t)return null;
+  const em=t.match(/[^\s@()·,;]+@[^\s@()·,;]+\.[a-z]{2,}/i);if(em)return em[0].toLowerCase();
+  const al=t.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);if(al)return al[0].toLowerCase();
+  const seg=t.split(/·|\|/)[0],d=seg.replace(/\(\s*(celular|cpf|cnpj|telefone|e-?mail|aleat\S*)\s*\)/ig,'').replace(/\D/g,''),cel=/cel|tel|whats|fone/i.test(t)||/^\s*(\+|\()/.test(seg);
+  if(d.length===14)return d;if(d.length===11)return cel||!cpfValido(d)?'+55'+d:d;if(d.length===10)return '+55'+d;if((d.length===12||d.length===13)&&d.startsWith('55'))return '+'+d;return null}
+function pixCopiaCola(chave,valor,nome,cidade){const f=(id,v)=>id+String(v.length).padStart(2,'0')+v;
+  const limpa=(x,n)=>semAcento(x).toUpperCase().replace(/[^A-Z0-9 ]/g,'').replace(/\s+/g,' ').trim().slice(0,n)||'X';
+  let p=f('00','01')+f('26',f('00','br.gov.bcb.pix')+f('01',chave))+f('52','0000')+f('53','986')+(valor>0?f('54',(+valor).toFixed(2)):'')+f('58','BR')+f('59',limpa(nome,25))+f('60',limpa(cidade||'BRASIL',15))+f('62',f('05','***'))+'6304';
+  let c=0xFFFF;for(let i=0;i<p.length;i++){c^=p.charCodeAt(i)<<8;for(let k=0;k<8;k++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}
+  return p+c.toString(16).toUpperCase().padStart(4,'0')}
+function mostrarPixQR(valor,freteiro,fone){
+  const ops=[];if(MSG.pix)ops.push({id:'loja',rot:'🏪 '+(GERAL.loja||'Loja'),nome:(MSG.pix.split('·')[1]||'').trim()||GERAL.loja||'Loja',txt:MSG.pix});
+  for(const [n,v] of Object.entries(MSG.pixPor||{}))if(v)ops.push({id:'f:'+n,rot:'🚚 '+n,nome:n,txt:v});
+  const ov=document.createElement('div');ov.className='pixov';document.body.appendChild(ov);
+  const fechar=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov)fechar()});
+  if(!ops.length){ov.innerHTML=`<div class="pixbox"><h2>📲 Pix do frete</h2><p style="margin:0">Ainda não tem chave Pix cadastrada.</p><p class="muted" style="margin:0">${me&&me.admin?'Cadastre no Painel de Edição → Ajustes → Mensagem do WhatsApp (chave Pix da loja e de cada freteiro).':'Peça ao Bruno para cadastrar a chave Pix no painel.'}</p><button type="button" class="btn pri" data-ok>Entendi</button></div>`;ov.querySelector('[data-ok]').onclick=fechar;return}
+  const pref=freteiro&&ops.find(o=>o.id==='f:'+Object.keys(MSG.pixPor||{}).find(n=>pixDoFreteiro({pixPor:{[n]:1}},freteiro)));let atual=(pref||ops[0]).id;
+  const desenhar=()=>{const o=ops.find(x=>x.id===atual),ch=chavePix(o.txt),cod=ch?pixCopiaCola(ch,valor,o.nome,'CAPAO DA CANOA'):'';let svg='';
+    if(cod&&typeof qrcode==='function'){const q=qrcode(0,'M');q.addData(cod);q.make();svg=q.createSvgTag({cellSize:4,margin:2,scalable:true})}
+    ov.innerHTML=`<div class="pixbox" role="dialog" aria-modal="true"><h2>📲 Pix do frete</h2>
+      ${ops.length>1?`<div class="pixquem">${ops.map(x=>`<button type="button" class="chip" data-quem="${esc(x.id)}" aria-pressed="${x.id===atual}">${esc(x.rot)}</button>`).join('')}</div>`:''}
+      ${svg?`<div class="pixqr">${svg}</div>`:`<div class="domaviso" style="margin:0">Não consegui montar o QR Code com essa chave. Passe a chave abaixo para o cliente.</div>`}
+      <div class="pixval">${valor>0?real(valor):'Valor a combinar'}</div>
+      <div>para <b>${esc(o.nome)}</b></div><div class="pixchave">Chave: ${esc(o.txt)}</div>
+      <button type="button" class="btn pri" data-chave>📋 Copiar a chave Pix</button>
+      ${cod?'<button type="button" class="btn" data-copia>📋 Copiar o Pix copia e cola (já com o valor)</button>':''}
+      <a class="btn" style="background:#25d366;color:#fff;border-color:#25d366;text-align:center;text-decoration:none" data-wa target="_blank" rel="noopener">💬 Mandar a chave no WhatsApp do cliente</a>
+      <p class="muted" style="margin:0;font-size:13px">O cliente abre o app do banco, escolhe Pix → Ler QR Code (ou Pix copia e cola) e paga. <b>Confira se o dinheiro caiu</b> antes de salvar como pago.</p>
+      <button type="button" class="btn" data-ok>Pronto</button></div>`;
+    ov.querySelector('[data-ok]').onclick=fechar;
+    const chTxt=ch&&ch.startsWith('+55')?ch.slice(3):(ch||o.txt);
+    ov.querySelector('[data-chave]').onclick=()=>copiar(chTxt,'Chave Pix copiada. Cole na conversa com o cliente.');
+    ov.querySelector('[data-copia]')?.addEventListener('click',()=>copiar(cod,'Pix copia e cola copiado'));
+    const txtWA=`Olá! Segue o Pix para pagar o frete${valor>0?' de '+real(valor):''}:\n🔑 Chave Pix: ${chTxt}\n👤 ${o.nome}${cod?'\n\nSe preferir, use o Pix copia e cola (já vem com o valor):\n'+cod:''}\n\nDepois de pagar, me mande o comprovante, por favor. 🙏`;
+    const tel=String(fone||'').replace(/\D/g,'');ov.querySelector('[data-wa]').href=(tel.length>=10?'https://wa.me/55'+tel:'https://wa.me/')+'?text='+encodeURIComponent(txtWA);
+    ov.querySelectorAll('[data-quem]').forEach(b=>b.onclick=()=>{atual=b.dataset.quem;desenhar()})};
+  desenhar()}
 function setaHTML(e){const d=direcaoDe(e);return d?`<span class="seta s-${d}" title="${DIRECOES[d].nome}" aria-label="${DIRECOES[d].nome}">${DIRECOES[d].seta}</span>`:''}
 const MOTIVOS_BASE=typeof MOTIVOS_PADRAO!=='undefined'?MOTIVOS_PADRAO:['Cliente ausente','Endereço errado','Produto faltando','Produto avariado','Não coube no carro','Remarcar'];
 let MOTIVOS=[...MOTIVOS_BASE];
@@ -544,7 +592,7 @@ function msgWA(e,outro){
   const eu=me?nomeBonito(String(me.nome||'').split(' ')[0]):'';
   return montarMsg(outro?MSG.textoOutro:MSG.texto,{nome:nomeBonito(e.clienteNome||String(e.cliente||'').split(' ')[0]),cliente:nomeBonito(e.cliente)||'o cliente',
     apresentacao:eu?`Meu nome é ${eu}, ${me.admin||me.funcao==='entregador'?'freteiro da ':'da '}${GERAL.loja}.`:'',loja:GERAL.loja,
-    valor:real(e.frete),pix:(me&&pixDoFreteiro(MSG,me.nome))||MSG.pix,cobrar:pagamentoDe(e)==='entrega'&&Number(e.frete)>0,textoCobrar:MSG.textoCobrar})}
+    valor:real(e.frete),pix:(me&&pixDoFreteiro(MSG,me.nome))||MSG.pix,cobrar:(pagamentoDe(e)==='entrega'||pagamentoDe(e)==='cartao')&&Number(e.frete)>0,textoCobrar:pagamentoDe(e)==='cartao'?'💳 Frete: {valor}, pago no cartão de crédito na hora da entrega.':MSG.textoCobrar})}
 function waLink(f,e,outro){const d=soDig(f);return 'https://wa.me/'+(d.length<=11?'55':'')+d+(e?'?text='+encodeURIComponent(msgWA(e,outro)):'')}
 function soDig(v){return String(v||'').replace(/\D/g,'')}
 function fmtFone(v){const d=soDig(v).slice(0,11);if(!d)return '';if(d.length<3)return '('+d;
@@ -745,6 +793,7 @@ function ajusteTxt(e){const a=ajusteDe(e);if(!a.por&&!a.valor)return '';return a
 // pagamento aparece para todos: o entregador precisa saber se cobra ou não
 function pagTagHTML(e,cartao){const p=pagamentoDe(e);
   if(p==='entrega')return e.frete?`<span class="pill p-pend">💰 Cobrar ${real(e.frete)}</span>`:'';
+  if(p==='cartao')return `<span class="pill p-pend">💳 Cobrar${e.frete?' '+real(e.frete):''} no cartão</span>`;
   if(p==='pix')return '<span class="pill p-ok">✓ Pago no Pix</span>';
   if(p==='junto')return '<span class="pill p-ok">💵 Dinheiro junto com a nota</span>';
   // no cartão o "frete na nota" já aparece embaixo da foto
@@ -756,12 +805,12 @@ function pagTagHTML(e,cartao){const p=pagamentoDe(e);
 function valorHTML(e,V){
   const p=pagamentoDe(e),v=Number(e.frete)||0,aj=ajusteDe(e);
   // sem "ver valores": mostra como é pago, sem o valor (frete na nota já aparece embaixo da foto)
-  if(!V&&!(p==='entrega'&&v)){const t={pix:['v-pago','✓ Pago no Pix'],junto:['v-pago','💵 Dinheiro junto com a nota'],pago:['v-pago','✓ Frete pago'],
+  if(!V&&!((p==='entrega'||p==='cartao')&&v)){const t={pix:['v-pago','✓ Pago no Pix'],junto:['v-pago','💵 Dinheiro junto com a nota'],pago:['v-pago','✓ Frete pago'],
     vendedor:['v-vend','Frete por conta do vendedor '+esc(e.fretePor||'')]}[p];return t?`<div class="vbox ${t[0]}"><div class="vtit">${t[1]}</div></div>`:''}
   if(!v&&p!=='vendedor')return '';
-  const tit={entrega:`💰 Cobrar ${real(v)}`,pix:`✓ ${real(v)} pago no Pix`,junto:`💵 ${real(v)} junto com a nota`,nota:`🧾 ${real(v)} frete na nota`,
+  const tit={entrega:`💰 Cobrar ${real(v)}`,cartao:`💳 Cobrar ${real(v)} no cartão`,pix:`✓ ${real(v)} pago no Pix`,junto:`💵 ${real(v)} junto com a nota`,nota:`🧾 ${real(v)} frete na nota`,
     vendedor:`${real(v)} por conta do vendedor ${esc(e.fretePor||'')}`,pago:`✓ ${real(v)} já pago`}[p]||real(v);
-  const cls={entrega:'v-cobrar',pix:'v-pago',junto:'v-pago',nota:'v-nota',vendedor:'v-vend',pago:'v-pago'}[p]||'';
+  const cls={entrega:'v-cobrar',cartao:'v-cobrar',pix:'v-pago',junto:'v-pago',nota:'v-nota',vendedor:'v-vend',pago:'v-pago'}[p]||'';
   let det='';
   if(V&&e.freteBase!==undefined){
     const base=e.freteConsultar?'Valor combinado':e.condominio&&e.freteBase!==e.freteTabela?'Condomínio':'Tabela';
@@ -1195,7 +1244,7 @@ function abrirDetalhe(id){
     ${e.fone&&(P.verTelefone||P.verWhats)?`<div><span class="lbl">Telefone</span><div class="fonerow">${P.verTelefone?`<span style="user-select:all">${esc(e.fone)}</span>`:''}${P.verWhats?`<a class="btn sm wa" href="${waLink(e.fone,e)}" target="_blank" rel="noopener">${WA_ICO} WhatsApp</a>`:''}${P.verTelefone?'<button type="button" class="btn sm" data-a="copiar">📋 Copiar</button>':''}</div></div>`:''}
     ${P.verTelefone||P.verWhats?(e.contatos||[]).map(c=>`<div><span class="lbl">Outro contato${c.nome?' — '+esc(c.nome):''}</span><div class="fonerow">${P.verTelefone?`<span style="user-select:all">${esc(c.fone)}</span>`:''}${P.verWhats?`<a class="btn sm wa" href="${waLink(c.fone,e,true)}" target="_blank" rel="noopener">${WA_ICO} WhatsApp</a>`:''}${P.verTelefone?`<button type="button" class="btn sm" data-copiar="${esc(soDig(c.fone))}">📋 Copiar</button>`:''}</div></div>`).join(''):''}
     ${V&&e.frete?`<div><span class="lbl">Valor do frete</span><br><b>${real(e.frete)}</b>${e.freteBase!==undefined&&ajusteDe(e).valor?` <span class="hint">(${e.freteConsultar?'combinado':e.condominio&&e.freteBase!==e.freteTabela?'condomínio':'tabela'} ${real(e.freteBase)} ${ajusteDe(e).valor>0?'+':'−'} ${real(Math.abs(ajusteDe(e).valor))} de ${esc(ajusteDe(e).por)})</span>`:''}</div>`:''}
-    <div><span class="lbl">Pagamento do frete</span><br>${{entrega:'Cobrar na entrega'+(e.frete?' — '+real(e.frete):''),pix:'Já pago no Pix',junto:'Dinheiro junto com a nota',nota:'<b style="color:var(--bad)">🧾 Frete na nota</b>',vendedor:'Por conta do vendedor '+esc(e.fretePor||''),pago:'Já pago'}[pagamentoDe(e)]}</div>
+    <div><span class="lbl">Pagamento do frete</span><br>${{entrega:'Cobrar na entrega'+(e.frete?' — '+real(e.frete):''),cartao:'💳 Cobrar no cartão de crédito na entrega'+(e.frete?' — '+real(e.frete):''),pix:'Já pago no Pix',junto:'Dinheiro junto com a nota',nota:'<b style="color:var(--bad)">🧾 Frete na nota</b>',vendedor:'Por conta do vendedor '+esc(e.fretePor||''),pago:'Já pago'}[pagamentoDe(e)]}</div>
     ${its.length?`<div><span class="lbl">Produtos</span><ul>${its.map(i=>`<li>${esc(qtdNome(i))}${i.local?' — '+locHTML(i.local):''}</li>`).join('')}</ul></div>`:''}
     ${e.observacao?`<div class="obsnota"><b>📝 Observação:</b> ${esc(e.observacao)}</div>`:''}
     ${e.criadoPorNome?`<div><span class="lbl">Lançada por</span><br>${esc(e.criadoPorNome)}</div>`:''}
@@ -1488,6 +1537,7 @@ function abrirForm(ed){
         <div class="field" id="bajv"><span class="lbl">Qual vendedor mudou o valor</span><div class="chips" id="cajv" role="group" aria-label="Qual vendedor mudou o valor">${nomesHTML}</div></div>
         <span class="lbl">Como o frete é pago ${R}</span>
         <div class="pags" id="fpags">${Object.entries(PAGAMENTOS).map(([k,t])=>`<button type="button" class="chip" data-pag="${k}">${t}</button>`).join('')}</div>
+        <button type="button" class="btn" id="fpixqr" hidden style="justify-self:start">📲 Mostrar o QR Code do Pix</button>
         <div class="field" id="bvend"><span class="lbl">Qual vendedor paga o frete</span><div class="chips" id="cvend" role="group" aria-label="Qual vendedor paga o frete">${nomesHTML}</div></div></div>
     </div>
     <div class="field"><label for="fobs">Observação (opcional)</label><textarea id="fobs" rows="3" placeholder="Ex.: subir pela escada, portão azul, ligar antes"></textarea></div>
@@ -1513,7 +1563,7 @@ function abrirForm(ed){
       q('#bajv').hidden=!st.ajuste;
       s.querySelectorAll('#cajv .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.ajustePor));
       s.querySelectorAll('#fpags .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pag===st.pag));
-      q('#bvend').hidden=st.pag!=='vendedor';
+      q('#bvend').hidden=st.pag!=='vendedor';q('#fpixqr').hidden=st.pag!=='pix';
       s.querySelectorAll('#cvend .chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.fretePor));
       q('#fitens').innerHTML=st.itens.map((t,i)=>`<div class="pitem${errLocal&&!t.local?' err':''}"><span class="nm">${esc(t.nome)}</span>
         <button type="button" class="x" data-del="${i}" aria-label="Tirar ${esc(t.nome)}">×</button>
@@ -1555,6 +1605,7 @@ function abrirForm(ed){
     q('#cajv').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.ajustePor=b.dataset.v;q('#cajv').classList.remove('err');sync()}});
     q('#fcond').addEventListener('click',()=>{st.condominio=!st.condominio;sync()});
     q('#fpags').addEventListener('click',e=>{const b=e.target.closest('[data-pag]');if(b){st.pag=b.dataset.pag;q('#fpags').classList.remove('err');sync()}});
+    q('#fpixqr').addEventListener('click',()=>mostrarPixQR(totalFrete(),st.carregadoPor,q('#fone')?.value||st.fone));
     q('#cvend').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.fretePor=b.dataset.v;q('#cvend').classList.remove('err');sync()}});
     // sugestões de bairro enquanto digita (sem ligar para acento)
     const sugs=q('#fsugs');

@@ -158,6 +158,24 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
 .login .box{width:100%;max-width:380px;background:var(--surface);border-radius:20px;box-shadow:var(--shadow);padding:28px 20px;display:grid;gap:16px;text-align:center}
 .login p{margin:0;color:var(--muted)}
 .login a{color:var(--accent);font-weight:600}
+.trocar{display:inline-flex;align-items:center;gap:6px;flex:none;padding:9px 14px;border-radius:999px;background:#1a73e8;color:#fff!important;font-weight:800;font-size:15px;text-decoration:none;box-shadow:0 3px 10px rgba(26,115,232,.35);border:2px solid rgba(255,255,255,.25);white-space:nowrap}
+.trocar:active{transform:scale(.97)}.top{align-items:center!important}
+.msgprev{position:sticky;top:var(--hdr,150px);z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.mphead{display:grid;gap:6px}.mpops .chip{font-size:13px;padding:6px 10px}
+.wachat{background:#e5ddd5;border-radius:10px;padding:10px;max-height:32vh;overflow:auto}
+.msgprev.digitando .wachat{max-height:22vh}.msgprev.digitando .mpops,.msgprev.digitando>.muted{display:none}
+.wachat .prev{max-width:92%;box-shadow:0 1px 1px rgba(0,0,0,.15);border-radius:0 10px 10px 10px}
+.prev mark,.msgprev mark{background:#ffe066;color:#111;border-radius:4px;padding:0 2px}
+.msgprev ~ .field textarea,.msgprev ~ .field input,.msgprev ~ details textarea{scroll-margin-top:calc(var(--hdr,150px) + 26vh + 20px)}
+.msgpasso{display:flex;gap:10px;align-items:center;margin-top:6px}.msgpasso small{display:block;color:var(--muted);font-size:13px}
+.mpn{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1a73e8;color:#fff;font-size:16px}
+.ed{min-height:90px;white-space:pre-wrap;overflow-wrap:anywhere;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg,transparent);font-size:16px;line-height:1.7;outline:none}
+.ed:focus{border-color:#1a73e8;box-shadow:0 0 0 3px rgba(26,115,232,.2)}
+.pil{display:inline-block;background:#ffe066;color:#3d2f00;border-radius:999px;padding:0 9px;margin:0 1px;font-size:14px;font-weight:800;line-height:1.6;user-select:none;-webkit-user-select:none;white-space:nowrap}
+.pil.pilc{background:#cdeccf;color:#0d4a14}
+.tokbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 6px}.tokbar>span{font-size:12px;color:var(--muted);width:100%}
+.tok{border:1px solid #e0b400;background:#fff6cc;color:#5a4500;border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.mmais summary{cursor:pointer;font-weight:700;color:var(--accent);padding:6px 0}
 </style>
 </head>
 <body>
@@ -174,7 +192,8 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
 <div id="app" hidden>
 <header>
   <div class="wrap">
-    <div class="top"><h1>Painel <span>Frete Rápido</span></h1><div class="usr"><a href="./">Mural</a><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div></div>
+    <div class="top"><h1>Painel de <span>Edição</span></h1><a href="./" class="trocar">🚚 Mural de Fretes</a></div>
+    <div class="usr" style="justify-content:flex-start;margin:-2px 0 4px"><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div>
     <div class="tabs" role="tablist"><button class="tab" role="tab" data-t="pessoas">Pessoas</button><button class="tab" role="tab" data-t="acerto">Acerto</button><button class="tab" role="tab" data-t="valores">Valores</button><button class="tab" role="tab" data-t="historico">Histórico</button><button class="tab" role="tab" data-t="ajustes">Ajustes</button></div>
   </div>
 </header>
@@ -194,7 +213,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
 
   <section id="t-acerto" style="display:grid;gap:14px" hidden>
     <div class="row"><h2>Acerto do dia</h2><span class="sp"></span><input type="date" id="adia" aria-label="Dia" style="width:auto"></div>
-    <p class="muted" style="margin:0">Entregas marcadas como entregues no dia, separadas por quem carregou. O valor "Para receber dele" é o que ficou com o freteiro: cobrado na entrega em dinheiro, dinheiro junto com a nota e, se ele tem Pix próprio (Ajustes), o Pix que o cliente pagou na hora. Se o cliente pagou no Pix na hora, toque em <b>💵 Dinheiro</b> para trocar para <b>📲 Pix</b>.</p>
+    <p class="muted" style="margin:0">Entregas marcadas como entregues no dia, separadas por quem carregou. O valor "Para receber dele" é o que ficou com o freteiro: cobrado na entrega em dinheiro, dinheiro junto com a nota e, se ele tem Pix próprio (Ajustes), o Pix que o cliente pagou na hora. Se o cliente pagou no Pix na hora, toque em <b>💵 Dinheiro</b> para trocar para <b>📲 Pix</b>; toque de novo para <b>💳 Cartão</b> (pagou no cartão na hora: fica fora do "Para receber dele").</p>
     <div id="acerto" style="display:grid;gap:14px"></div>
   </section>
 
@@ -269,15 +288,19 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
     <h3 class="sgrupo">🚚 Mural</h3>
     <details class="sec" data-sec="msg"><summary><span class="sico">💬</span><span class="stit"><b>Mensagem do WhatsApp</b><small>Texto que vai para o cliente e chaves Pix</small></span></summary>
     <div class="sbody">
-      <p class="muted" style="margin:0">Aparece já escrita quando alguém toca no botão verde. As palavras entre chaves são trocadas sozinhas:
-        <b>{nome}</b> primeiro nome do cliente · <b>{cliente}</b> nome completo · <b>{apresentacao}</b> "Meu nome é Bruno, freteiro da loja." ·
-        <b>{loja}</b> · <b>{valor}</b> frete a cobrar · <b>{pix}</b> chave Pix · <b>{cobrar}</b> onde entra a parte de cobrança (some quando o frete já está pago).</p>
-      <div class="field"><label for="pixkey">Chave Pix da loja (vazio = a linha do Pix não vai)</label><input type="text" id="pixkey" maxlength="80" autocomplete="off" placeholder="CNPJ, telefone, e-mail ou chave aleatória"></div>
-      <div class="field"><span class="lbl">Pix de cada freteiro (vai na mensagem que ELE mandar; vazio = usa o Pix da loja)</span><div id="pixfret" style="display:grid;gap:8px"></div></div>
-      <div class="field"><label for="mtexto">Mensagem para o cliente</label><textarea id="mtexto" rows="8"></textarea></div>
-      <div class="field"><label for="mcobrar">Parte de cobrança (só quando o frete é para acertar na entrega)</label><textarea id="mcobrar" rows="4"></textarea></div>
-      <div class="field"><label for="moutro">Mensagem para outro contato (ex.: filha, vizinho)</label><textarea id="moutro" rows="8"></textarea></div>
-      <div class="field"><span class="lbl">Como o cliente vai ver (exemplo com frete a cobrar)</span><div class="prev" id="mprev"></div><div class="muted" id="mconta"></div></div>
+      <div class="msgprev" id="mprevbox"><div class="mphead"><b>📱 Assim o cliente vai receber</b>
+          <div class="chips mpops"><button type="button" class="chip" data-mpv="cobrar" aria-pressed="true">💰 Frete a pagar</button><button type="button" class="chip" data-mpv="pago" aria-pressed="false">✓ Frete já pago</button><button type="button" class="chip" data-mpv="outro" aria-pressed="false">👥 Para outra pessoa</button></div></div>
+        <div class="wachat"><div class="prev" id="mprev"></div></div>
+        <div class="muted" style="font-size:13px">As partes em <mark>amarelo</mark> mudam sozinhas em cada entrega. <span id="mconta"></span></div></div>
+      <div class="msgpasso"><b class="mpn">1</b><div><b>Chave Pix</b><small>Para o cliente pagar o frete.</small></div></div>
+      <div class="field"><label for="pixkey">Pix da loja</label><input type="text" id="pixkey" maxlength="80" autocomplete="off" placeholder="Ex.: (51) 99999-0000 ou o CNPJ"></div>
+      <div class="field"><span class="lbl">Pix de cada freteiro (se ficar vazio, vai o Pix da loja)</span><div id="pixfret" style="display:grid;gap:8px"></div></div>
+      <div class="msgpasso"><b class="mpn">2</b><div><b>A mensagem</b><small>Escreva do seu jeito. As etiquetas amarelas mudam sozinhas em cada entrega: para pôr uma, toque no botão; para tirar, apague como uma letra.</small></div></div>
+      <div class="field"><label for="ed-mtexto">Mensagem para o cliente</label><div class="tokbar" role="group" aria-label="Pôr no texto"><span>Toque para pôr no texto:</span><button type="button" class="tok" data-tok="nome">👤 Nome do cliente</button><button type="button" class="tok" data-tok="apresentacao">🙋 Quem está mandando</button><button type="button" class="tok" data-tok="loja">🏪 Nome da loja</button><button type="button" class="tok" data-tok="cobrar">💰 Parte do pagamento</button></div><div class="ed" id="ed-mtexto" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Mensagem para o cliente" spellcheck="true"></div><textarea id="mtexto" rows="7" hidden></textarea></div>
+      <div class="msgpasso"><b class="mpn">3</b><div><b>Parte do pagamento</b><small>Só entra quando o cliente ainda vai pagar o frete. Se o frete já foi pago, ela some.</small></div></div>
+      <div class="field"><label for="ed-mcobrar">Texto do pagamento</label><div class="tokbar" role="group" aria-label="Pôr no texto"><span>Toque para pôr no texto:</span><button type="button" class="tok" data-tok="valor">💰 Valor do frete</button><button type="button" class="tok" data-tok="pix">🔑 Chave Pix</button><button type="button" class="tok" data-tok="loja">🏪 Nome da loja</button></div><div class="ed" id="ed-mcobrar" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto do pagamento" spellcheck="true"></div><textarea id="mcobrar" rows="4" hidden></textarea></div>
+      <details class="mmais"><summary>👥 Mensagem quando o contato é outra pessoa (filha, vizinho…)</summary>
+        <div class="field" style="margin-top:8px"><label for="ed-moutro">Mensagem para outra pessoa</label><div class="tokbar" role="group" aria-label="Pôr no texto"><span>Toque para pôr no texto:</span><button type="button" class="tok" data-tok="cliente">👤 Nome do cliente</button><button type="button" class="tok" data-tok="apresentacao">🙋 Quem está mandando</button><button type="button" class="tok" data-tok="loja">🏪 Nome da loja</button><button type="button" class="tok" data-tok="cobrar">💰 Parte do pagamento</button></div><div class="ed" id="ed-moutro" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Mensagem para outra pessoa" spellcheck="true"></div><textarea id="moutro" rows="7" hidden></textarea></div></details>
       <div class="row"><button type="button" class="btn ghost" id="mpadrao">Voltar ao texto padrão</button><span class="sp"></span><button type="button" class="btn pri" id="msalvar">Salvar</button></div>
     </div></details>
     <details class="sec" data-sec="loja"><summary><span class="sico">🏪</span><span class="stit"><b>Loja e entregas</b><small>Nome da loja, condomínio, quem carrega e produtos</small></span></summary>
@@ -324,7 +347,7 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="comum.js?v=20261207b"></script>
+<script src="comum.js?v=20261213a"></script>
 <script>
 (function(){
 const $=s=>document.querySelector(s);
@@ -490,9 +513,11 @@ let pararAcerto=null,diaAcerto=null,dadosAcerto=[];
 const hojeTxt=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 // para onde foi o dinheiro de cada entrega
 function destinoAcerto(e,pixDele){const p=pagamentoDe(e);
+  // acertoPix: true = cliente pagou no Pix na hora; 'cartao' = pagou no cartão na hora (maquininha da loja)
+  if(p==='cartao'||(p==='entrega'&&e.acertoPix==='cartao'))return 'cartao';
   if(p==='entrega')return e.acertoPix?(pixDele?'pixdele':'pix'):'mao';
   if(p==='junto')return 'mao';if(p==='pix'||p==='pago')return 'pix';if(p==='nota')return 'nota';if(p==='vendedor')return 'vendedor';return 'mao'}
-const PAG_TXT={entrega:'Cobrado na entrega',pix:'Pago no Pix (antes)',pago:'Já pago',junto:'Dinheiro junto com a nota',nota:'Frete na nota',vendedor:'Por conta do vendedor'};
+const PAG_TXT={entrega:'Cobrado na entrega',cartao:'💳 Cartão na entrega',pix:'Pago no Pix (antes)',pago:'Já pago',junto:'Dinheiro junto com a nota',nota:'Frete na nota',vendedor:'Por conta do vendedor'};
 function carregarAcerto(){
   const d=$('#adia').value||hojeTxt();$('#adia').value=d;
   if(pararAcerto&&diaAcerto===d){renderAcerto();return}
@@ -519,13 +544,14 @@ function renderAcerto(){
       ${n?'':'<p class="muted" style="margin:0">Marque no mural quem carregou (segurar o cartão → Quem carregou) para entrar na conta do freteiro.</p>'}
       <div class="tblwrap"><table><thead><tr><th>Cliente</th><th>Bairro</th><th>Como pagou</th><th class="n">Valor</th></tr></thead><tbody>
       ${l.map(e=>{const p=pagamentoDe(e);return `<tr${e.acertadoEm?' class="ok"':''}><td>${esc(e.cliente||'Sem nome')}</td><td>${esc(e.bairro||'')}</td>
-        <td>${p==='entrega'?`<button type="button" class="chip" data-apix="${esc(e.id)}" aria-pressed="${!!e.acertoPix}">${e.acertoPix?(pd?'📲 Pix dele':'📲 Pix'):'💵 Dinheiro'}</button>`:esc(PAG_TXT[p]||'')+(p==='vendedor'&&e.fretePor?' ('+esc(e.fretePor)+')':'')}</td>
+        <td>${p==='entrega'?`<button type="button" class="chip" data-apix="${esc(e.id)}" aria-pressed="${!!e.acertoPix}">${e.acertoPix==='cartao'?'💳 Cartão':e.acertoPix?(pd?'📲 Pix dele':'📲 Pix'):'💵 Dinheiro'}</button>`:esc(PAG_TXT[p]||'')+(p==='vendedor'&&e.fretePor?' ('+esc(e.fretePor)+')':'')}</td>
         <td class="n">${real(num(e.frete))}</td></tr>`}).join('')}
       </tbody></table></div>
       <div class="aresumo">
         <div><span>💵 Para receber dele</span><b class="amao">${real(mao)}</b></div>
         ${soma('pixdele')?`<div class="muted"><span>em dinheiro ${real(soma('mao'))} + no Pix dele ${real(soma('pixdele'))}</span></div>`:''}
         ${soma('pix')?`<div><span>📲 Pago no Pix</span><b>${real(soma('pix'))}</b></div>`:''}
+        ${soma('cartao')?`<div><span>💳 No cartão (cai na maquininha)</span><b>${real(soma('cartao'))}</b></div>`:''}
         ${soma('nota')?`<div><span>🧾 Frete na nota</span><b>${real(soma('nota'))}</b></div>`:''}
         ${soma('vendedor')?`<div><span>Por conta do vendedor</span><b>${real(soma('vendedor'))}</b></div>`:''}
         <div class="atot"><span>Total de fretes</span><b>${real(l.reduce((s,e)=>s+num(e.frete),0))}</b></div>
@@ -540,7 +566,7 @@ function renderAcerto(){
 }
 $('#acerto').addEventListener('click',async ev=>{
   const px=ev.target.closest('[data-apix]');
-  if(px){const e=dadosAcerto.find(x=>x.id===px.dataset.apix);if(!e)return;e.acertoPix=!e.acertoPix;renderAcerto();
+  if(px){const e=dadosAcerto.find(x=>x.id===px.dataset.apix);if(!e)return;e.acertoPix=!e.acertoPix?true:e.acertoPix===true?'cartao':false;renderAcerto();
     db.collection('entregas').doc(e.id).update({acertoPix:e.acertoPix}).catch(erro);return}
   const ac=ev.target.closest('[data-acertar],[data-desacertar]');if(!ac)return;
   const n=ac.dataset.acertar||ac.dataset.desacertar,agora=ac.dataset.acertar?Date.now():null;
@@ -816,14 +842,50 @@ function salvarAvisos(msg){
 /* ---------- mensagem do WhatsApp (config/mensagem) ---------- */
 function msgDaTela(){const pixPor={};document.querySelectorAll('#pixfret [data-pixf]').forEach(i=>{if(i.value.trim())pixPor[i.dataset.pixf]=i.value.trim()});
   return {pix:$('#pixkey').value.trim(),pixPor,texto:$('#mtexto').value,textoCobrar:$('#mcobrar').value,textoOutro:$('#moutro').value}}
+let mpVer='cobrar';
+// a prévia fica presa logo abaixo do cabeçalho; enquanto digita ela encolhe para sobrar espaço para o teclado
+const medirHdr=()=>document.documentElement.style.setProperty('--hdr',(document.querySelector('header')?.offsetHeight||0)+'px');
+medirHdr();window.addEventListener('resize',medirHdr);
+document.querySelectorAll('#pixkey,#pixfret,.ed').forEach(x=>{x.addEventListener('focusin',()=>$('#mprevbox').classList.add('digitando'));x.addEventListener('focusout',()=>setTimeout(()=>{const f=document.activeElement;if(!f||!f.closest||!f.closest('#pixkey,#pixfret,.ed'))$('#mprevbox').classList.remove('digitando')},400))});
 function previa(){
-  const m=mensagemDe(msgDaTela()),loja=$('#gloja').value.trim()||geral.loja;
-  const t=montarMsg(m.texto,{nome:'Maria',cliente:'Maria Souza',apresentacao:`Meu nome é Bruno, freteiro da ${loja}.`,loja,valor:real(80),pix:m.pix,cobrar:true,textoCobrar:m.textoCobrar});
-  $('#mprev').textContent=t;const n=[...t].length;
-  $('#mconta').innerHTML=`${n} letras${n>700?' · <b style="color:var(--bad)">Comprida: o cliente pode ter que tocar em "ler mais".</b>':''}`;
+  const m=mensagemDe(msgDaTela()),loja=$('#gloja').value.trim()||geral.loja,A='\u0001',B='\u0002',mk=v=>v?A+v+B:v;
+  const outro=mpVer==='outro',t=montarMsg(outro?m.textoOutro:m.texto,{nome:mk('Maria'),cliente:mk('Maria Souza'),apresentacao:mk(`Meu nome é Bruno, freteiro da ${loja}.`),loja:mk(loja),valor:mk(real(80)),pix:mk(m.pix),cobrar:mpVer!=='pago',textoCobrar:m.textoCobrar});
+  $('#mprev').innerHTML=esc(t).split(A).join('<mark>').split(B).join('</mark>');
+  const n=[...t.replace(/[\u0001\u0002]/g,'')].length;
+  const semCob=!/\{cobrar\}/.test(outro?m.textoOutro:m.texto);
+  $('#mconta').innerHTML=(semCob?'<b style="color:var(--bad)">⚠ A parte do pagamento saiu da mensagem: toque em "💰 Parte do pagamento" para pôr de volta.</b> ':'')+(n>700?`<b style="color:var(--bad)">Ficou comprida (${n} letras): o cliente pode ter que tocar em "ler mais".</b>`:'');
   crescerCaixas();
 }
-function renderMsg(d){const m=mensagemDe(d);msgCfg=m;document.querySelectorAll('#pixfret [data-pixf]').forEach(i=>{i.value=m.pixPor[i.dataset.pixf]||''});renderPixFret();$('#pixkey').value=m.pix;$('#mtexto').value=m.texto;$('#mcobrar').value=m.textoCobrar;$('#moutro').value=m.textoOutro;previa()}
+$('#mprevbox').addEventListener('click',e=>{const b=e.target.closest('[data-mpv]');if(!b)return;mpVer=b.dataset.mpv;
+  document.querySelectorAll('[data-mpv]').forEach(x=>x.setAttribute('aria-pressed',x===b));previa()});
+// EDITOR SEM CHAVES: as partes automáticas viram etiquetas ({nome} → "👤 Nome do cliente"); o texto de verdade fica no <textarea> escondido
+const TOK_ROT={nome:'👤 Nome do cliente',cliente:'👤 Nome do cliente',apresentacao:'🙋 Quem está mandando',loja:'🏪 Nome da loja',valor:'💰 Valor do frete',pix:'🔑 Chave Pix',cobrar:'💰 Aqui entra a parte do pagamento'};
+function pilula(k){const e=document.createElement('span');e.className='pil'+(k==='cobrar'?' pilc':'');e.contentEditable='false';e.dataset.tok=k;e.textContent=TOK_ROT[k]||k;return e}
+function edSet(ed,txt){ed.textContent='';for(const p of String(txt||'').split(/(\{\w+\})/)){const m=p.match(/^\{(\w+)\}$/);
+  if(m&&TOK_ROT[m[1]])ed.appendChild(pilula(m[1]));else if(p)ed.appendChild(document.createTextNode(p))}}
+function edGet(ed){let o='';const w=n=>{for(const c of n.childNodes){if(c.nodeType===3)o+=c.data;else if(c.dataset&&c.dataset.tok)o+='{'+c.dataset.tok+'}';
+  else if(c.nodeName==='BR'){if(c.nextSibling||c.parentNode!==ed)o+='\n'}else{if(/^(DIV|P)$/.test(c.nodeName)&&o&&!o.endsWith('\n'))o+='\n';w(c)}}};w(ed);return o.replace(/ /g,' ')}
+const EDS=[...document.querySelectorAll('#t-ajustes .ed')],ultimo=new Map();
+function edsDoTexto(){EDS.forEach(ed=>edSet(ed,ed.nextElementSibling.value))}
+document.addEventListener('selectionchange',()=>{const sl=getSelection();if(!sl.rangeCount)return;const ed=EDS.find(e=>e.contains(sl.anchorNode));if(ed)ultimo.set(ed,sl.getRangeAt(0).cloneRange())});
+EDS.forEach(ed=>{const ta=ed.nextElementSibling;
+  ed.addEventListener('input',()=>{ta.value=edGet(ed);previa()});
+  ed.addEventListener('beforeinput',e=>{if(e.inputType==='insertParagraph'){e.preventDefault();document.execCommand('insertLineBreak')}});
+  ed.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))})});
+document.querySelectorAll('.tokbar').forEach(bar=>{
+  bar.addEventListener('pointerdown',e=>{if(e.target.closest('[data-tok]'))e.preventDefault()});// não tira o cursor do texto
+  bar.addEventListener('click',e=>{const b=e.target.closest('[data-tok]');if(!b)return;const ed=bar.nextElementSibling,k=b.dataset.tok;ed.focus();
+    let r=ultimo.get(ed);if(!r||!ed.contains(r.startContainer)){r=document.createRange();r.selectNodeContents(ed);r.collapse(false)}
+    r.deleteContents();const pil=pilula(k),depois=k==='cobrar'?document.createElement('br'):document.createTextNode(' ');r.insertNode(depois);r.insertNode(pil);
+    const c=document.createRange();c.setStartAfter(depois);c.collapse(true);const sl=getSelection();sl.removeAllRanges();sl.addRange(c);ultimo.set(ed,c.cloneRange());
+    if(k==='cobrar'&&mpVer==='pago'){mpVer='cobrar';document.querySelectorAll('[data-mpv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mpv==='cobrar'))}
+    ed.dispatchEvent(new Event('input'))})});
+// mexendo na mensagem de outra pessoa, a prévia mostra ela
+$('#ed-moutro').addEventListener('focus',()=>{if(mpVer!=='outro')$('[data-mpv="outro"]').click()});
+['#ed-mtexto','#ed-mcobrar'].forEach(x=>$(x).addEventListener('focus',()=>{if(mpVer==='outro')$('[data-mpv="cobrar"]').click()}));
+$('#ed-mcobrar').addEventListener('focus',()=>{if(mpVer==='pago')$('[data-mpv="cobrar"]').click();setTimeout(()=>{const w=$('#mprevbox .wachat'),mk=[...w.querySelectorAll('mark')].find(x=>x.textContent.includes('R$'));if(mk)w.scrollTop=mk.offsetTop-w.offsetTop-30},50)});
+$('#ed-mtexto').addEventListener('focus',()=>{$('#mprevbox .wachat').scrollTop=0});
+function renderMsg(d){const m=mensagemDe(d);msgCfg=m;document.querySelectorAll('#pixfret [data-pixf]').forEach(i=>{i.value=m.pixPor[i.dataset.pixf]||''});renderPixFret();$('#pixkey').value=m.pix;$('#mtexto').value=m.texto;$('#mcobrar').value=m.textoCobrar;$('#moutro').value=m.textoOutro;edsDoTexto();previa()}
 ['#pixkey','#mtexto','#mcobrar','#moutro','#gloja'].forEach(s=>$(s).addEventListener('input',previa));
 $('#mpadrao').addEventListener('click',()=>{renderMsg({pix:$('#pixkey').value,pixPor:msgDaTela().pixPor});toast('Voltou ao texto padrão. Toque em Salvar para valer no mural.')});
 $('#msalvar').addEventListener('click',()=>{const m=msgDaTela();
