@@ -260,6 +260,9 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   `nomeDoPix`); sem nome o código usa RECEBEDOR e a mensagem não põe 👤. "💬 Mandar o link do Pix no WhatsApp" manda o link da página `pix.html`
   (raiz, serve mural e lojas; `PIX_PAGINA`) com o código depois do # (`*` vira %2A por causa do negrito do WhatsApp): a página confere o CRC,
   mostra valor, botão verde "📋 Copiar código Pix", passo a passo e QR. "💬 Mandar só o código copia e cola" manda só o código.
+  CHAVES PIX NO INÍCIO DO PAINEL NOVO (13/12): o cartão "Chaves Pix (loja e freteiros)" (sempre ✓, tudo opcional) mostra uma linha por chave e abre
+  `listaPix()` (loja + cada nome de "Quem carrega", "+ Pôr chave" / "✏️ Mudar" / "Tirar"); `perguntaPix(alvo,daLista)` é o mesmo passo a passo
+  para a loja (grava `pix` + `pixInfo`) ou para um freteiro (grava `pixPor[nome]` + `pixInfoPor[nome]`).
   ATENÇÃO: o texto padrão de cobrança (`MSG_PADRAO.textoCobrar`) ainda diz "Não aceitamos cartão" (não mudei sem o Bruno pedir).
 - Tema claro/escuro/automático no topo.
 - Ícone e nome na tela de início do celular: "Mural de Fretes", ícone "MF" branco + faixa amarela + 🚚 em fundo azul

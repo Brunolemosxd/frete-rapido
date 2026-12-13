@@ -458,7 +458,7 @@ function passosInicio(){const tg=(avTg&&avTg.ids)||{};
   return [
    {k:'loja',t:'Nome da loja',d:geral.loja?'“'+geral.loja+'”':'Vai na mensagem do WhatsApp',ok:!!(geral.loja&&geral.loja.trim()),ir:()=>perguntaLoja()},
    {k:'tabela',t:'Bairros e valor do frete',d:tabela.length?tabela.length+' bairros cadastrados':'Cadastre os bairros que vocês atendem',ok:tabela.length>0,ir:()=>abrirAjuste('tabela')},
-   {k:'pix',t:'Chave Pix da loja',d:msgCfg.pix?msgCfg.pix:'Para o cliente pagar o frete',ok:!!(msgCfg.pix&&msgCfg.pix.trim()),ir:()=>perguntaPix()},
+   {k:'pix',t:'Chaves Pix (loja e freteiros)',d:'',dl:pixLinhas(),ok:true,ir:()=>listaPix()},
    {k:'equipe',t:'Cadastrar sua equipe',d:pessoas.length?pessoas.filter(p=>p.ativo).length+' pessoas com acesso':'Vendedores, freteiros e gerente',ok:pessoas.length>0,ir:()=>mostrarAba('pessoas')},
    {k:'tg',t:'Avisos no Telegram',d:Object.keys(tg).length?Object.keys(tg).length+' pessoa(s) recebendo':'Receber aviso de entrega nova e problema',ok:Object.keys(tg).length>0,ir:()=>abrirAjuste('tg')}]}
 function renderInicio(){if(!$('#t-inicio')||$('#t-inicio').hidden)return;
@@ -470,7 +470,7 @@ function renderInicio(){if(!$('#t-inicio')||$('#t-inicio').hidden)return;
   const l=passosInicio(),feitos=l.filter(p=>p.ok).length,prox=l.find(p=>!p.ok);
   $('#iprog').innerHTML=feitos===l.length?`<b style="font-size:18px">✅ Tudo pronto!</b><span class="muted">Sua loja está configurada. Toque num item abaixo se quiser mudar algo.</span>`
     :`<b style="font-size:18px">Deixe tudo pronto</b><div class="prog"><i style="width:${Math.round(feitos/l.length*100)}%"></i></div><span class="muted">${feitos} de ${l.length} feitos</span>`;
-  $('#ipassos').innerHTML=l.map((p,i)=>`<button type="button" class="passo ${p.ok?'feito':p===prox?'agora':''}" data-passo="${i}"><span class="n">${p.ok?'✓':i+1}</span><span><b>${esc(p.t)}</b><span>${esc(p.d)}</span></span><span class="go">›</span></button>`).join('')
+  $('#ipassos').innerHTML=l.map((p,i)=>`<button type="button" class="passo ${p.ok?'feito':p===prox?'agora':''}" data-passo="${i}"><span class="n">${p.ok?'✓':i+1}</span><span><b>${esc(p.t)}</b>${p.dl?p.dl.map(x=>`<span style="display:block">${esc(x)}</span>`).join(''):`<span>${esc(p.d)}</span>`}</span><span class="go">›</span></button>`).join('')
     +(prox?`<button type="button" class="grande am" data-passo="${l.indexOf(prox)}">▶ Continuar: ${esc(prox.t.toLowerCase())}</button>`:'');
 }
 $('#ipassos').addEventListener('click',e=>{const b=e.target.closest('[data-passo]');if(b)passosInicio()[+b.dataset.passo].ir()});
@@ -507,24 +507,44 @@ function pixValido(t,v){if(t==='cpf')return cpfOk(v)||'Esse CPF não está certo
 function adivinharPix(txt){const t=String(txt||'');const e=t.match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i);if(e)return {tipo:'email',chave:e[0]};
   const a=t.match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);if(a)return {tipo:'aleat',chave:a[0]};
   const d=soDig(t.split(/[-–·]\s*[A-Za-zÀ-ú]/)[0]);if(d.length===14)return {tipo:'cnpj',chave:d};if(d.length===11)return {tipo:cpfOk(d)?'cpf':'tel',chave:d};if(d.length===10)return {tipo:'tel',chave:d};return {tipo:'',chave:''}}
-async function perguntaPix(){
-  let info=null;try{const d=await db.collection('config').doc('mensagem').get();info=d.exists&&d.data().pixInfo}catch{}
-  if(!info){const g=adivinharPix(msgCfg.pix);const resto=String(msgCfg.pix||'').split(/\s[-–·]\s/).slice(1);
+// todas as chaves são opcionais: loja + cada freteiro de "Quem carrega"
+const pixDe=n=>n?((msgCfg.pixPor||{})[n]||''):(msgCfg.pix||'');
+function pixLinhas(){return [['🏪 Loja',null],...(geral.carregadores||[]).map(n=>['🚚 '+n,n])].map(([r,n])=>r+': '+(pixDe(n)||'sem chave (opcional)'))}
+function listaPix(){
+  const quem=[[null,'🏪 Pix da loja','Vai na mensagem quando o freteiro não tem chave própria.'],...(geral.carregadores||[]).map(n=>[n,'🚚 Pix do '+n,'Vai na mensagem que o '+n+' mandar e no QR Code dele.'])];
+  abrirSheet(`<h2>Chaves Pix</h2><p class="muted" style="margin:0">Todas são <b>opcionais</b>. Freteiro sem chave usa a chave da loja. Sem nenhuma chave, a mensagem vai sem a linha do Pix.</p>
+    <div style="display:grid;gap:10px">${quem.map(([n,t,d],i)=>{const v=pixDe(n);return `<div class="card" style="display:grid;gap:6px;padding:12px">
+      <b style="font-size:17px">${esc(t)}</b><span class="muted" style="font-size:13px">${esc(d)}</span>
+      <span style="font-weight:600">${v?'🔑 '+esc(v):'<i class="muted">Sem chave</i>'}</span>
+      <div class="row"><button type="button" class="btn ${v?'':'pri'}" data-pixed="${i}">${v?'✏️ Mudar':'+ Pôr chave'}</button>${v?`<button type="button" class="btn ghost" data-pixdel="${i}">Tirar</button>`:''}</div></div>`}).join('')}</div>
+    <button type="button" class="btn ghost" data-x>Fechar</button>`,
+  s=>{s.querySelector('[data-x]').onclick=fechar;
+    s.addEventListener('click',async e=>{const ed=e.target.closest('[data-pixed]'),dl=e.target.closest('[data-pixdel]');
+      if(ed){perguntaPix(quem[+ed.dataset.pixed][0],true);return}
+      if(dl){const n=quem[+dl.dataset.pixdel][0];if(!confirm('Tirar esta chave Pix?'))return;
+        const m=msgDaTela();if(n){const pp={...m.pixPor};delete pp[n];m.pixPor=pp}else m.pix='';
+        const extra=n?{pixInfoPor:{...(await infoPor()),[n]:null}}:{pixInfo:null};
+        try{await db.collection('config').doc('mensagem').set({...m,...extra,atualizadoEm:Date.now()},{merge:true});renderMsg(m);renderInicio();listaPix();toast('Chave tirada.')}catch(x){erro(x)}}})})}
+async function infoPor(){try{const d=await db.collection('config').doc('mensagem').get();return (d.exists&&d.data().pixInfoPor)||{}}catch{return {}}}
+async function perguntaPix(alvo,daLista){
+  let info=null;try{const d=await db.collection('config').doc('mensagem').get();const x=d.exists?d.data():{};info=alvo?(x.pixInfoPor||{})[alvo]:x.pixInfo}catch{}
+  const atual=pixDe(alvo);
+  if(!info){const g=adivinharPix(atual);const resto=String(atual||'').split(/\s[-–·]\s/).slice(1);
     info={tipo:g.tipo,chave:g.chave,nome:(resto.find(x=>!BANCOS.some(b=>semAcento(b).toLowerCase()===semAcento(x).toLowerCase()))||'').trim(),banco:(resto.find(x=>BANCOS.some(b=>semAcento(b).toLowerCase()===semAcento(x).toLowerCase()))||'').trim()}}
   const st={tipo:info.tipo||'',chave:info.chave?mascaraPix(info.tipo,info.chave):'',nome:info.nome||'',banco:info.banco||''};
-  abrirSheet(`<h2>Chave Pix</h2>
+  abrirSheet(`<h2>${alvo?'🚚 Pix do '+esc(alvo):'🏪 Pix da loja'}</h2><p class="muted" style="margin:0">Opcional.</p>
     <p class="pergunta">1. Qual é o tipo da chave?</p>
     <div class="roles" id="ptipos" style="grid-template-columns:repeat(3,1fr)">${Object.entries(PIX_TIPOS).map(([k,t])=>`<button type="button" class="role" data-pt="${k}" style="text-align:center;justify-items:center;padding:10px 6px"><em>${t.ic}</em><b style="font-size:14px">${t.n}</b></button>`).join('')}</div>
     <div id="pchavebox" style="display:grid;gap:6px" hidden><p class="pergunta" id="pchaveq">2. Qual é a chave?</p>
       <input type="text" id="pchave" autocomplete="off" style="font-size:20px;padding:14px;letter-spacing:.02em"><span class="muted" id="pchaveaj"></span></div>
     <div style="display:grid;gap:6px"><p class="pergunta">3. Em nome de quem?</p><span class="muted">O nome que aparece para o cliente na hora de pagar.</span>
-      <input type="text" id="pnome" autocomplete="off" placeholder="Ex.: Bruno Lemos" style="font-size:18px;padding:14px" maxlength="60"></div>
+      <input type="text" id="pnome" autocomplete="off" placeholder="${alvo?'Ex.: '+esc(alvo)+' Silva':'Ex.: Bruno Lemos'}" style="font-size:18px;padding:14px" maxlength="60"></div>
     <div style="display:grid;gap:6px"><p class="pergunta">4. Qual banco? <small class="muted" style="font-size:15px;font-weight:500">(se quiser)</small></p>
       <div class="chips" id="pbancos">${BANCOS.map(b=>`<button type="button" class="chip" data-pb="${esc(b)}">${esc(b)}</button>`).join('')}</div>
       <input type="text" id="pbanco" autocomplete="off" placeholder="Outro banco" maxlength="30"></div>
     <div class="ajex"><b>👀 Como o cliente vai ver</b><span id="pprev"></span></div>
     <button type="button" class="grande vd" id="pqok">✓ Salvar chave Pix</button><button type="button" class="btn ghost" data-x>Agora não</button>`,
-  s=>{const q=x=>s.querySelector(x);q('[data-x]').onclick=fechar;
+  s=>{const q=x=>s.querySelector(x);q('[data-x]').onclick=()=>daLista?listaPix():fechar();
     const texto=()=>{const t=PIX_TIPOS[st.tipo];return st.chave?`${st.chave}${t?' ('+t.n+')':''}${st.nome?' · '+st.nome:''}${st.banco?' · '+st.banco:''}`:''};
     const sync=()=>{s.querySelectorAll('[data-pt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pt===st.tipo));
       const t=PIX_TIPOS[st.tipo];q('#pchavebox').hidden=!t;if(t){q('#pchaveq').textContent=`2. Qual é o ${t.n==='Chave aleatória'?'código da chave aleatória':t.n}?`;const i=q('#pchave');i.placeholder=t.ph;i.inputMode=t.num?'numeric':st.tipo==='email'?'email':'text';
@@ -542,8 +562,10 @@ async function perguntaPix(){
       const ok=pixValido(st.tipo,st.chave);if(ok!==true){q('#pchave').classList.add('err');toast(ok);q('#pchave').focus();return}
       if(st.nome.split(' ').filter(Boolean).length<2){q('#pnome').classList.add('err');toast('Coloque o nome e o sobrenome de quem recebe.');q('#pnome').focus();return}
       const b=q('#pqok');b.disabled=true;
-      try{const m={...msgDaTela(),pix:texto()};await db.collection('config').doc('mensagem').set({...m,pixInfo:{tipo:st.tipo,chave:st.chave,nome:st.nome,banco:st.banco},atualizadoEm:Date.now()},{merge:true});
-        renderMsg(m);fechar();renderInicio();toast('Chave Pix salva.')}catch(e){erro(e);b.disabled=false}}})}
+      const inf={tipo:st.tipo,chave:st.chave,nome:st.nome,banco:st.banco};
+      try{const m=msgDaTela();let extra;if(alvo){m.pixPor={...m.pixPor,[alvo]:texto()};extra={pixInfoPor:{...(await infoPor()),[alvo]:inf}}}else{m.pix=texto();extra={pixInfo:inf}}
+        await db.collection('config').doc('mensagem').set({...m,...extra,atualizadoEm:Date.now()},{merge:true});
+        renderMsg(m);renderInicio();daLista?listaPix():fechar();toast('Chave Pix salva.')}catch(e){erro(e);b.disabled=false}}})}
 
 
 /* ---------- folhas ---------- */
