@@ -1361,7 +1361,7 @@ function abrirForm(ed){
       e.target.classList.remove('err');const t=q('#fbox .tot');if(t)t.textContent=real(totalFrete())});
     q('#cajv').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.ajustePor=b.dataset.v;q('#cajv').classList.remove('err');sync()}});
     q('#fcond').addEventListener('click',()=>{st.condominio=!st.condominio;sync()});
-    q('#fpags').addEventListener('click',e=>{const b=e.target.closest('[data-pag]');if(b){st.pag=b.dataset.pag;q('#fpags').classList.remove('err');sync();if(st.pag==='pix')mostrarPixQR(totalFrete(),st.carregadoPor,q('#fone')?.value||st.fone)}});
+    q('#fpags').addEventListener('click',e=>{const b=e.target.closest('[data-pag]');if(b){st.pag=b.dataset.pag;q('#fpags').classList.remove('err');sync()}});
     q('#fpixqr').addEventListener('click',()=>mostrarPixQR(totalFrete(),st.carregadoPor,q('#fone')?.value||st.fone));
     q('#cvend').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){st.fretePor=b.dataset.v;q('#cvend').classList.remove('err');sync()}});
     // sugestões de bairro enquanto digita (sem ligar para acento)
