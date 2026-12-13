@@ -127,6 +127,18 @@ td.n,th.n{text-align:right}
 .tblwrap{overflow-x:auto}
 .hbar{height:6px;border-radius:0 4px 4px 0;background:var(--bar);min-width:2px;margin:4px 0 0 auto}
 textarea{width:100%;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);resize:vertical;line-height:1.4}
+.msgprev{position:sticky;top:var(--hdr,150px);z-index:3;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.mphead{display:grid;gap:6px}.mpops .chip{font-size:13px;padding:6px 10px}
+.wachat{background:#e5ddd5;border-radius:10px;padding:10px;max-height:32vh;overflow:auto}
+.msgprev.digitando .wachat{max-height:22vh}.msgprev.digitando .mpops,.msgprev.digitando>.muted{display:none}
+.wachat .prev{max-width:92%;box-shadow:0 1px 1px rgba(0,0,0,.15);border-radius:0 10px 10px 10px}
+.prev mark,.msgprev mark{background:#ffe066;color:#111;border-radius:4px;padding:0 2px}
+.msgprev ~ .field textarea,.msgprev ~ .field input,.msgprev ~ details textarea{scroll-margin-top:calc(var(--hdr,150px) + 26vh + 20px)}
+.msgpasso{display:flex;gap:10px;align-items:center;margin-top:6px}.msgpasso small{display:block;color:var(--muted);font-size:13px}
+.mpn{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#1a73e8;color:#fff;font-size:16px}
+.tokbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:2px 0 6px}.tokbar>span{font-size:12px;color:var(--muted);width:100%}
+.tok{border:1px solid #e0b400;background:#fff6cc;color:#5a4500;border-radius:999px;padding:6px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.mmais summary{cursor:pointer;font-weight:700;color:var(--accent);padding:6px 0}
 .prev{white-space:pre-wrap;background:#dcf8c6;color:#111;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.4;overflow-wrap:anywhere}
 .aresumo{display:grid;gap:4px;border-top:1px solid var(--line);padding-top:8px}
 .aresumo>div{display:flex;justify-content:space-between;gap:10px;font-size:15px}
@@ -284,16 +296,19 @@ details summary{cursor:pointer;color:var(--accent);font-weight:600;font-size:14p
     <h3 class="sgrupo">🚚 Mural</h3>
     <details class="sec" data-sec="msg"><summary><span class="sico">💬</span><span class="stit"><b>Mensagem do WhatsApp</b><small>Texto que vai para o cliente e chaves Pix</small></span></summary>
     <div class="sbody">
-      <div class="ajex"><b>💡 Exemplo</b><span>Coloque a chave Pix da loja, por exemplo <i>(51) 99999-0000</i>, e toque em Salvar. A mensagem para o cliente já vem pronta.</span></div>
-      <p class="muted" style="margin:0">Aparece já escrita quando alguém toca no botão verde. As palavras entre chaves são trocadas sozinhas:
-        <b>{nome}</b> primeiro nome do cliente · <b>{cliente}</b> nome completo · <b>{apresentacao}</b> "Meu nome é João, freteiro da loja." ·
-        <b>{loja}</b> · <b>{valor}</b> frete a cobrar · <b>{pix}</b> chave Pix · <b>{cobrar}</b> onde entra a parte de cobrança (some quando o frete já está pago).</p>
-      <div class="field"><label for="pixkey">Chave Pix da loja (vazio = a linha do Pix não vai)</label><input type="text" id="pixkey" maxlength="80" autocomplete="off" placeholder="CNPJ, telefone, e-mail ou chave aleatória"></div>
-      <div class="field"><span class="lbl">Pix de cada freteiro (vai na mensagem que ELE mandar; vazio = usa o Pix da loja)</span><div id="pixfret" style="display:grid;gap:8px"></div></div>
-      <div class="field"><label for="mtexto">Mensagem para o cliente</label><textarea id="mtexto" rows="8"></textarea></div>
-      <div class="field"><label for="mcobrar">Parte de cobrança (só quando o frete é para acertar na entrega)</label><textarea id="mcobrar" rows="4"></textarea></div>
-      <div class="field"><label for="moutro">Mensagem para outro contato (ex.: filha, vizinho)</label><textarea id="moutro" rows="8"></textarea></div>
-      <div class="field"><span class="lbl">Como o cliente vai ver (exemplo com frete a cobrar)</span><div class="prev" id="mprev"></div><div class="muted" id="mconta"></div></div>
+      <div class="msgprev" id="mprevbox"><div class="mphead"><b>📱 Assim o cliente vai receber</b>
+          <div class="chips mpops"><button type="button" class="chip" data-mpv="cobrar" aria-pressed="true">💰 Frete a pagar</button><button type="button" class="chip" data-mpv="pago" aria-pressed="false">✓ Frete já pago</button><button type="button" class="chip" data-mpv="outro" aria-pressed="false">👥 Para outra pessoa</button></div></div>
+        <div class="wachat"><div class="prev" id="mprev"></div></div>
+        <div class="muted" style="font-size:13px">As partes em <mark>amarelo</mark> mudam sozinhas em cada entrega. <span id="mconta"></span></div></div>
+      <div class="msgpasso"><b class="mpn">1</b><div><b>Chave Pix</b><small>Para o cliente pagar o frete.</small></div></div>
+      <div class="field"><label for="pixkey">Pix da loja</label><input type="text" id="pixkey" maxlength="80" autocomplete="off" placeholder="Ex.: (51) 99999-0000 ou o CNPJ"></div>
+      <div class="field"><span class="lbl">Pix de cada freteiro (se ficar vazio, vai o Pix da loja)</span><div id="pixfret" style="display:grid;gap:8px"></div></div>
+      <div class="msgpasso"><b class="mpn">2</b><div><b>A mensagem</b><small>Escreva do seu jeito. Os botões põem as partes que mudam em cada entrega.</small></div></div>
+      <div class="field"><label for="mtexto">Mensagem para o cliente</label><div class="tokbar" role="group" aria-label="Pôr no texto"><span>Toque para pôr no texto:</span><button type="button" class="tok" data-tok="nome">👤 Nome do cliente</button><button type="button" class="tok" data-tok="apresentacao">🙋 Quem está mandando</button><button type="button" class="tok" data-tok="loja">🏪 Nome da loja</button><button type="button" class="tok" data-tok="cobrar">💰 Parte do pagamento</button></div><textarea id="mtexto" rows="7"></textarea></div>
+      <div class="msgpasso"><b class="mpn">3</b><div><b>Parte do pagamento</b><small>Só entra quando o cliente ainda vai pagar o frete. Se o frete já foi pago, ela some.</small></div></div>
+      <div class="field"><label for="mcobrar">Texto do pagamento</label><div class="tokbar" role="group" aria-label="Pôr no texto"><span>Toque para pôr no texto:</span><button type="button" class="tok" data-tok="valor">💰 Valor do frete</button><button type="button" class="tok" data-tok="pix">🔑 Chave Pix</button><button type="button" class="tok" data-tok="loja">🏪 Nome da loja</button></div><textarea id="mcobrar" rows="4"></textarea></div>
+      <details class="mmais"><summary>👥 Mensagem quando o contato é outra pessoa (filha, vizinho…)</summary>
+        <div class="field" style="margin-top:8px"><label for="moutro">Mensagem para outra pessoa</label><div class="tokbar" role="group" aria-label="Pôr no texto"><span>Toque para pôr no texto:</span><button type="button" class="tok" data-tok="cliente">👤 Nome do cliente</button><button type="button" class="tok" data-tok="apresentacao">🙋 Quem está mandando</button><button type="button" class="tok" data-tok="loja">🏪 Nome da loja</button><button type="button" class="tok" data-tok="cobrar">💰 Parte do pagamento</button></div><textarea id="moutro" rows="7"></textarea></div></details>
       <div class="row"><button type="button" class="btn ghost" id="mpadrao">Voltar ao texto padrão</button><span class="sp"></span><button type="button" class="btn pri" id="msalvar">Salvar</button></div>
     </div></details>
     <details class="sec" data-sec="normas"><summary><span class="sico">📜</span><span class="stit"><b>Normas da loja</b><small>Regras de entrega que todos veem no botão 📜 Normas do mural</small></span></summary>
@@ -737,6 +752,7 @@ function preencherGeral(){$('#gloja').value=geral.loja;$('#gcond').value=geral.c
 let msgCfg=mensagemDe(null);
 function renderPixFret(){
   const atual={...msgCfg.pixPor};document.querySelectorAll('#pixfret [data-pixf]').forEach(i=>{atual[i.dataset.pixf]=i.value});
+  if(!geral.carregadores.length){$('#pixfret').innerHTML='<span class="muted" style="font-size:13px">Cadastre quem carrega em "Loja e entregas" para pôr o Pix de cada freteiro.</span>';return}
   $('#pixfret').innerHTML=geral.carregadores.map(n=>`<div class="row"><label style="min-width:70px;font-weight:600">🚚 ${esc(n)}</label><input type="text" data-pixf="${esc(n)}" value="${esc(atual[n]||'')}" maxlength="80" autocomplete="off" placeholder="Vazio = Pix da loja" style="flex:1;min-width:0;width:auto"></div>`).join('');
 }
 function renderGeral(){renderPixFret();renderAvisos();
@@ -899,13 +915,33 @@ $('#nsalvar').addEventListener('click',()=>col('config').doc('normas').set({text
 /* ---------- mensagem do WhatsApp (config/mensagem) ---------- */
 function msgDaTela(){const pixPor={};document.querySelectorAll('#pixfret [data-pixf]').forEach(i=>{if(i.value.trim())pixPor[i.dataset.pixf]=i.value.trim()});
   return {pix:$('#pixkey').value.trim(),pixPor,texto:$('#mtexto').value,textoCobrar:$('#mcobrar').value,textoOutro:$('#moutro').value}}
+let mpVer='cobrar';
+// a prévia fica presa logo abaixo do cabeçalho; enquanto digita ela encolhe para sobrar espaço para o teclado
+const medirHdr=()=>document.documentElement.style.setProperty('--hdr',(document.querySelector('header')?.offsetHeight||0)+'px');
+medirHdr();window.addEventListener('resize',medirHdr);
+document.querySelectorAll('#pixkey,#pixfret,#mtexto,#mcobrar,#moutro').forEach(x=>{x.addEventListener('focusin',()=>$('#mprevbox').classList.add('digitando'));x.addEventListener('focusout',()=>setTimeout(()=>{const f=document.activeElement;if(!f||!f.closest||!f.closest('#pixkey,#pixfret,#mtexto,#mcobrar,#moutro'))$('#mprevbox').classList.remove('digitando')},400))});
 function previa(){
-  const m=mensagemDe(msgDaTela()),loja=$('#gloja').value.trim()||geral.loja;
-  const t=montarMsg(m.texto,{nome:'Maria',cliente:'Maria Souza',apresentacao:`Meu nome é João, freteiro da ${loja}.`,loja,valor:real(80),pix:m.pix,cobrar:true,textoCobrar:m.textoCobrar});
-  $('#mprev').textContent=t;const n=[...t].length;
-  $('#mconta').innerHTML=`${n} letras${n>700?' · <b style="color:var(--bad)">Comprida: o cliente pode ter que tocar em "ler mais".</b>':''}`;
+  const m=mensagemDe(msgDaTela()),loja=$('#gloja').value.trim()||geral.loja,A='\u0001',B='\u0002',mk=v=>v?A+v+B:v;
+  const outro=mpVer==='outro',t=montarMsg(outro?m.textoOutro:m.texto,{nome:mk('Maria'),cliente:mk('Maria Souza'),apresentacao:mk(`Meu nome é João, freteiro da ${loja}.`),loja:mk(loja),valor:mk(real(80)),pix:mk(m.pix),cobrar:mpVer!=='pago',textoCobrar:m.textoCobrar});
+  $('#mprev').innerHTML=esc(t).split(A).join('<mark>').split(B).join('</mark>');
+  const n=[...t.replace(/[\u0001\u0002]/g,'')].length;
+  $('#mconta').innerHTML=n>700?`<b style="color:var(--bad)">Ficou comprida (${n} letras): o cliente pode ter que tocar em "ler mais".</b>`:'';
   crescerCaixas();
 }
+$('#mprevbox').addEventListener('click',e=>{const b=e.target.closest('[data-mpv]');if(!b)return;mpVer=b.dataset.mpv;
+  document.querySelectorAll('[data-mpv]').forEach(x=>x.setAttribute('aria-pressed',x===b));previa()});
+// botões que põem {nome}, {valor}... onde está o cursor
+document.querySelectorAll('.tokbar').forEach(bar=>bar.addEventListener('click',e=>{const b=e.target.closest('[data-tok]');if(!b)return;
+  const ta=bar.nextElementSibling,tk='{'+b.dataset.tok+'}',ini=ta.selectionStart??ta.value.length,fim=ta.selectionEnd??ini;
+  const antes=ta.value.slice(0,ini),pre=b.dataset.tok==='cobrar'?(antes&&!antes.endsWith('\n')?'\n':''):(antes&&!/\s$/.test(antes)?' ':'');
+  ta.value=antes+pre+tk+ta.value.slice(fim);const pos=ini+pre.length+tk.length;ta.focus();ta.setSelectionRange(pos,pos);
+  if(b.dataset.tok==='cobrar'&&mpVer==='pago'){mpVer='cobrar';document.querySelectorAll('[data-mpv]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mpv==='cobrar'))}
+  previa()}));
+// mexendo na mensagem de outra pessoa, a prévia mostra ela
+$('#moutro').addEventListener('focus',()=>{if(mpVer!=='outro')$('[data-mpv="outro"]').click()});
+['#mtexto','#mcobrar'].forEach(x=>$(x).addEventListener('focus',()=>{if(mpVer==='outro')$('[data-mpv="cobrar"]').click()}));
+$('#mcobrar').addEventListener('focus',()=>{if(mpVer==='pago')$('[data-mpv="cobrar"]').click();setTimeout(()=>{const w=$('#mprevbox .wachat'),mk=[...w.querySelectorAll('mark')].find(x=>x.textContent.includes('R$'));if(mk)w.scrollTop=mk.offsetTop-w.offsetTop-30},50)});
+$('#mtexto').addEventListener('focus',()=>{$('#mprevbox .wachat').scrollTop=0});
 function renderMsg(d){const m=mensagemDe(d);msgCfg=m;document.querySelectorAll('#pixfret [data-pixf]').forEach(i=>{i.value=m.pixPor[i.dataset.pixf]||''});renderPixFret();$('#pixkey').value=m.pix;$('#mtexto').value=m.texto;$('#mcobrar').value=m.textoCobrar;$('#moutro').value=m.textoOutro;previa()}
 ['#pixkey','#mtexto','#mcobrar','#moutro','#gloja'].forEach(s=>$(s).addEventListener('input',previa));
 $('#mpadrao').addEventListener('click',()=>{renderMsg({pix:$('#pixkey').value,pixPor:msgDaTela().pixPor});toast('Voltou ao texto padrão. Toque em Salvar para valer no mural.')});
