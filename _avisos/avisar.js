@@ -3,9 +3,10 @@
    Só LÊ o mural e manda a notificação para os celulares de quem o Bruno marcou no painel → Ajustes → "Quem recebe cada aviso"
    (canal "📱 Celular"). Cada celular se inscreve no mural (botão "🔔 Notificações") e fica em push/{código}.
    O robô do Google (_agenda/Codigo.gs, Telegram e Agenda) continua separado e não muda.
-   Precisa de 2 segredos no GitHub (Settings → Secrets → Actions):
+   Precisa de 1 segredo no GitHub (Settings → Secrets and variables → Actions):
    - FIREBASE_CONTA: o arquivo .json da "conta de serviço" do Firebase (Configurações do projeto → Contas de serviço → Gerar nova chave privada)
-   - VAPID_PRIVADA: a chave privada das notificações (a pública está aqui e no index.html)
+   As chaves das notificações (VAPID) o robô cria sozinho na 1ª vez: a privada fica em privado/vapid (só o Bruno e o robô leem)
+   e a pública em config/push (o mural lê para ligar as notificações). NÃO apagar esses dois documentos (os celulares teriam que ligar de novo).
    Memória do robô: privado/robopush {ultima, hvistos, reg:{idEntrega:{st,pb,d}}}. */
 
 const crypto = require('crypto');
@@ -14,7 +15,6 @@ const PROJETO = 'frete-rapido-5516e';
 const BASE = 'https://firestore.googleapis.com/v1/projects/' + PROJETO + '/databases/(default)/documents';
 const MURAL = 'https://brunolemosxd.github.io/frete-rapido/';
 const CRIADOR = '__criador';
-const VAPID_PUBLICA = 'BLlWbotlDGsFM3u25tEEWbCIytW1NZH7HFDiCiRbJyGohJrrdyVbfm7D8VtTwZyfz-CWcf_nv89FrfBIS0fzFtM';
 const NOME_TURNO = { manha: 'Manhã', tarde: 'Tarde', qualquer: 'Qualquer turno' };
 // ações do histórico que contam como "✏ Alguém alterou uma entrega" (lançou/entregue/problema têm aviso próprio; abriu WhatsApp etc. não avisa)
 const ALTERACAO = /^(Alterou|Editou|Mudou|Marcou quem|Tirou quem|Pôs|Tirou a|Mexeu|Marcou nota|Liberou|Voltou para pendente|Apagou de vez|Mandou para a lixeira|Tirou da lixeira)/;
@@ -190,13 +190,23 @@ async function mandar(webpush, subs, emails, aviso) {
 }
 
 async function rodar() {
-  if (!process.env.FIREBASE_CONTA || !process.env.VAPID_PRIVADA) {
-    console.log('⚠ Faltam os segredos FIREBASE_CONTA e/ou VAPID_PRIVADA no GitHub (Settings → Secrets and variables → Actions). Nada foi feito.');
+  if (!process.env.FIREBASE_CONTA) {
+    console.log('⚠ Falta o segredo FIREBASE_CONTA no GitHub (Settings → Secrets and variables → Actions). Nada foi feito.');
     return;
   }
   const webpush = require('web-push');
-  webpush.setVapidDetails('mailto:brunolemosxd@gmail.com', VAPID_PUBLICA, process.env.VAPID_PRIVADA.trim());
   await entrar(JSON.parse(process.env.FIREBASE_CONTA));
+  // chaves das notificações: cria na 1ª vez (privada em privado/vapid, pública em config/push para o mural)
+  let vapid = await documento('privado/vapid');
+  if (!vapid || !vapid.publica || !vapid.privada) {
+    const k = webpush.generateVAPIDKeys();
+    vapid = { publica: k.publicKey, privada: k.privateKey, criadaEm: Date.now() };
+    await gravar('privado/vapid', vapid);
+    console.log('Criei as chaves das notificações.');
+  }
+  const pub = await documento('config/push');
+  if (!pub || pub.publica !== vapid.publica) await gravar('config/push', { publica: vapid.publica, em: Date.now() });
+  webpush.setVapidDetails('mailto:brunolemosxd@gmail.com', vapid.publica, vapid.privada);
   const agora = Date.now();
   const est = (await documento('privado/robopush')) || {};
   delete est.id;

@@ -181,10 +181,10 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   novo (link raw do GitHub) e salva; quem recebe = só no painel.
 - 🔔 NOTIFICAÇÕES NO CELULAR (16/12, pedido do Bruno, pelo GitHub Actions; o robô do Google/Telegram continua igual): botão "🔔/🔕 Notificações"
   no topo do mural (todos): `ligarNotif` pede permissão, registra `avisos-sw.js` com escopo `./avisos/` (só mostra a notificação e abre o mural;
-  não guarda páginas; NÃO é o sw.js antigo), inscreve com a chave pública VAPID (`PUSH_CHAVE`) e grava `push/{sha do endpoint}`
+  não guarda páginas; NÃO é o sw.js antigo), inscreve com a chave pública VAPID (lida de `config/push`, criada pelo robô na 1ª vez; privada em `privado/vapid`) e grava `push/{sha do endpoint}`
   {uid,email,nome,endpoint,p256dh,auth,aparelho,em}; localStorage `fr_push`/`fr_push_dia` (regrava 1x por dia). iPhone só com o mural na tela de início.
   Robô `_avisos/avisar.js` (Node, `web-push`) rodado por `.github/workflows/avisos.yml` a cada 5 min (GitHub atrasa 5-20 min; "Run workflow" roda na hora):
-  lê com a conta de serviço (segredo FIREBASE_CONTA) e manda com VAPID (segredo VAPID_PRIVADA). Usa as MESMAS regras do painel
+  lê com a conta de serviço (ÚNICO segredo: FIREBASE_CONTA) e manda com VAPID (privado/vapid; NÃO apagar privado/vapid nem config/push). Usa as MESMAS regras do painel
   (`privado/avisos`: emails por nome, regras nova/entregue/alteracao/problema:*, `__criador`) + canal `canais.celular` (chip "📱 Celular"); quem fez a mudança
   (pelo histórico) e desativados não recebem. Memória em `privado/robopush` {ultima, hvistos, reg}; 1ª vez só guarda (não avisa o antigo).
   Teste do painel grava também `celular:[nomes]`; o robô responde `pushEm/push/pushErro`. Painel mostra quem ligou (#avpush, coleção push).

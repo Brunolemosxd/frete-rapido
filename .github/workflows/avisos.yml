@@ -30,4 +30,3 @@ jobs:
         working-directory: _avisos
         env:
           FIREBASE_CONTA: ${{ secrets.FIREBASE_CONTA }}
-          VAPID_PRIVADA: ${{ secrets.VAPID_PRIVADA }}
