@@ -328,7 +328,8 @@ body{padding-bottom:96px}
     </div></details>
     <details class="sec" data-sec="quem"><summary><span class="sico">👥</span><span class="stit"><b>Quem recebe cada aviso</b><small>Pessoas, Gmail, por onde avisar e o que cada um recebe</small></span></summary>
     <div class="sbody">
-      <div class="field"><span class="lbl">Avisar por</span><div class="chips" id="avcanais"></div></div>
+      <div class="field"><span class="lbl">Avisar por</span><div class="chips" id="avcanais"></div>
+        <div id="avpush" class="muted" style="font-size:14px"></div></div>
       <div class="field"><span class="lbl">Pessoas e Gmail (o Gmail é para a Agenda e para saber quem lançou a nota)</span><div id="avlista" style="display:grid;gap:8px"></div>
         <div class="field avcad"><span class="muted">Toque em alguém do cadastro (Painel → Pessoas) para pôr o Gmail dele(a) sem digitar:</span><div class="chips" id="avcad"></div></div>
         <div class="row"><input type="text" id="avnovo" maxlength="30" placeholder="Outra pessoa (ex.: Ana vendedora)" style="flex:1;min-width:0;width:auto"><button type="button" class="btn" id="avadd">+ Pessoa</button></div></div>
@@ -987,8 +988,8 @@ function renderAvisos(ler=true){
   const quem=[...avPessoas().map(n=>[n,n]),[CRIADOR,'✍ Quem lançou a nota']];
   $('#avregras').innerHTML=avTipos().map(([k,t])=>{const r=avRegras[k]||{pessoas:[],agenda:true,email:false};
     return `<div class="avtipo"><b>${esc(t)}</b><div class="chips">${quem.map(([v,n])=>`<button type="button" class="chip" data-rt="${esc(k)}" data-rp="${esc(v)}" aria-pressed="${(r.pessoas||[]).includes(v)}">${esc(n)}</button>`).join('')}</div></div>`}).join('');
-  renderTeste();renderCadastro();renderTelegram();
-  $('#avcanais').innerHTML=[['telegram','✈ Telegram'],['agenda','📅 Google Agenda']].map(([k,n])=>`<button type="button" class="chip" data-canal="${k}" aria-pressed="${avCanais[k]!==false}">${n}</button>`).join('');
+  renderTeste();renderCadastro();renderTelegram();renderPush();
+  $('#avcanais').innerHTML=[['celular','📱 Celular'],['telegram','✈ Telegram'],['agenda','📅 Google Agenda']].map(([k,n])=>`<button type="button" class="chip" data-canal="${k}" aria-pressed="${avCanais[k]!==false}">${n}</button>`).join('');
   $('#avtgtoken').value=avTgToken;
   $('#avlemb').value=avLemb;
   $('#avturnos').innerHTML=[['manha','Manhã'],['tarde','Tarde'],['qualquer','Qualquer turno']].map(([k,n])=>`<div class="row" style="flex-wrap:wrap"><label style="flex:1 1 100%;font-weight:600">${n}</label><input type="time" data-tu="${k}" data-k="0" value="${esc(avTurnos[k][0])}" style="width:auto"><span>até</span><input type="time" data-tu="${k}" data-k="1" value="${esc(avTurnos[k][1])}" style="width:auto"></div>`).join('');
@@ -1049,7 +1050,14 @@ $('#avcanais').addEventListener('click',e=>{const b=e.target.closest('[data-cana
 let pararTg=null;
 
 // ---- teste: o painel pede em privado/teste; o robô cria o aviso e responde no mesmo documento ----
-let avTeste={},avTesteSel=null,pararTeste=null;
+let avTeste={},avTesteSel=null,pararTeste=null,pararPush=null,avPush=[];
+// 📱 celulares com notificação ligada (coleção push; cada pessoa liga no mural em "🔔 Notificações")
+const pushDe=m=>avPush.filter(p=>p.email===String(m||'').toLowerCase());
+function renderPush(){const el=$('#avpush');if(!el)return;
+  const por={};for(const p of avPush){const n=avPessoas().find(x=>avisos[x]===p.email)||p.nome||p.email;por[n]=(por[n]||0)+1}
+  const l=Object.keys(por);
+  el.innerHTML=`📱 <b>Celular</b> = notificação direto no celular (o robô do GitHub confere a cada 5 a 20 min). Cada pessoa liga no mural, no botão <b>🔔 Notificações</b>.<br>`
+    +(l.length?`Ligado em: <b>${l.map(n=>esc(n)+(por[n]>1?' ('+por[n]+' celulares)':'')).join(', ')}</b>. Para receber, a pessoa precisa ter o Gmail salvo aqui embaixo.`:'Ninguém ligou ainda.')}
 function renderTeste(){
   const com=avPessoas().filter(n=>avisos[n]||(avTg.ids||{})[n]);
   if(!avTesteSel&&com.length)avTesteSel=new Set(com);
@@ -1058,13 +1066,15 @@ function renderTeste(){
   let st='';
   if(t.pedidoEm&&t.feitoEm>=t.pedidoEm)st=t.erro&&!(t.tg||[]).length&&!(t.para||[]).length?`⚠ O robô tentou às ${h(t.feitoEm)}, mas deu erro: ${esc(t.erro)}`:`✓ O robô mandou o teste às ${h(t.feitoEm)}.${(t.tg||[]).length?` ✈ Telegram: ${esc(t.tg.join(', '))}.`:''}${(t.para||[]).length?` 📅 Agenda: ${esc(t.para.join(', '))} (apita em uns 2 e 10 minutos).`:''}${t.erro?` <b style="color:var(--bad)">⚠ ${esc(t.erro)}</b>`:''}`;
   else if(t.pedidoEm)st=Date.now()-t.pedidoEm>7*60000?`⚠ Pedido às ${h(t.pedidoEm)} e o robô ainda não respondeu. Confira se ele está ligado (script.google.com → Execuções).`:`⏳ Pedido às ${h(t.pedidoEm)}. Aguardando o robô (até 5 minutos)…`;
+  if(t.pedidoEm&&(t.celular||[]).length)st+=t.pushEm>=t.pedidoEm?` 📱 Celular: ${(t.push||[]).length?'✓ '+esc(t.push.join(', ')):'ninguém recebeu'}.${t.pushErro?` <b style="color:var(--bad)">${esc(t.pushErro)}</b>`:''}`
+    :Date.now()-t.pedidoEm>25*60000?` ⚠ 📱 O robô do GitHub ainda não respondeu (confira em github.com → frete-rapido → Actions).`:` ⏳ 📱 Celular: aguardando o robô do GitHub (5 a 20 minutos)…`;
   $('#avtstatus').innerHTML=st;
 }
 $('#avtquem').addEventListener('click',e=>{const b=e.target.closest('[data-tq]');if(!b)return;avTesteSel=avTesteSel||new Set();const n=b.dataset.tq;avTesteSel.has(n)?avTesteSel.delete(n):avTesteSel.add(n);b.setAttribute('aria-pressed',avTesteSel.has(n))});
 $('#avtenviar').addEventListener('click',()=>{
-  const sel=[...(avTesteSel||[])],para=sel.map(n=>avisos[n]).filter(Boolean),nomes=sel.filter(n=>(avTg.ids||{})[n]);
-  if(!para.length&&!nomes.length){toast('Escolha pelo menos uma pessoa com Telegram ligado ou Gmail salvo.');return}
-  db.collection('privado').doc('teste').set({pedidoEm:Date.now(),para,nomes,feitoEm:0,erro:''}).then(()=>toast('Teste pedido. Aguarde até 5 minutos.')).catch(erro)});
+  const sel=[...(avTesteSel||[])],para=sel.map(n=>avisos[n]).filter(Boolean),nomes=sel.filter(n=>(avTg.ids||{})[n]),celular=avCanais.celular!==false?sel.filter(n=>avisos[n]&&pushDe(avisos[n]).length):[];
+  if(!para.length&&!nomes.length&&!celular.length){toast('Escolha pelo menos uma pessoa com Telegram ligado ou Gmail salvo.');return}
+  db.collection('privado').doc('teste').set({pedidoEm:Date.now(),para,nomes,celular,feitoEm:0,erro:'',pushEm:0,push:[],pushErro:''}).then(()=>toast('Teste pedido. Aguarde até 5 minutos.')).catch(erro)});
 setInterval(()=>{if(aba==='ajustes'&&avTeste.pedidoEm&&!(avTeste.feitoEm>=avTeste.pedidoEm))renderTeste()},30000);
 
 document.querySelectorAll('[data-avsalvar]').forEach(b=>b.addEventListener('click',()=>salvarAvisos('Avisos salvos. O robô usa na próxima conferida (até 5 min).')));
@@ -1159,12 +1169,13 @@ $('#gentrar').addEventListener('click',()=>entrarComGoogle().catch(e=>toast(e&&e
 $('#lsair').addEventListener('click',()=>auth.signOut());
 $('#usair').addEventListener('click',()=>auth.signOut());
 auth.onAuthStateChanged(u=>{
-  pararP&&pararP();pararP=null;pararT&&pararT();pararT=null;pararUso&&pararUso();pararUso=null;pararM&&pararM();pararM=null;pararValores&&pararValores();pararValores=null;mesOuvido=null;pararAcerto&&pararAcerto();pararAcerto=null;diaAcerto=null;pararHist&&pararHist();pararHist=null;histDia=null;pararTeste&&pararTeste();pararTeste=null;pararF&&pararF();pararF=null;pararTg&&pararTg();pararTg=null;avCarregado=false;fechar();
+  pararP&&pararP();pararP=null;pararT&&pararT();pararT=null;pararUso&&pararUso();pararUso=null;pararM&&pararM();pararM=null;pararValores&&pararValores();pararValores=null;mesOuvido=null;pararAcerto&&pararAcerto();pararAcerto=null;diaAcerto=null;pararHist&&pararHist();pararHist=null;histDia=null;pararTeste&&pararTeste();pararTeste=null;pararPush&&pararPush();pararPush=null;pararF&&pararF();pararF=null;pararTg&&pararTg();pararTg=null;avCarregado=false;fechar();
   if(!u){telaLogin('Entre com a conta Google do administrador.');return}
   if(!ehAdmin(u)){telaLogin(`Só o administrador entra no painel. Você entrou como <b>${esc(u.email)}</b>.`,true);return}
   $('#login').hidden=true;$('#app').hidden=false;mostrarAba(aba);
   pararT=db.collection('config').doc('fretes').onSnapshot(d=>{if(tabelaMexida)return;const l=d.exists&&d.data().lista;tabela=(Array.isArray(l)&&l.length?l:FRETES_PADRAO).map(x=>({...x}));renderTabela();renderInicio()},()=>{});
   pararTeste=db.collection('privado').doc('teste').onSnapshot(d=>{avTeste=d.exists?d.data():{};renderTeste()},()=>{});
+  pararPush&&pararPush();pararPush=db.collection('push').onSnapshot(s=>{avPush=s.docs.map(d=>d.data());renderPush();if(avCarregado)renderTeste()},()=>{});
   pararTg=db.collection('privado').doc('telegram').onSnapshot(d=>{avTg=d.exists?d.data():{};if(avCarregado){renderTelegram();renderTeste()}renderInicio()},()=>{});
   db.collection('privado').doc('avisos').get().then(d=>{avMigrar(d.exists?d.data():{});avCarregado=true;renderAvisos(false)}).catch(()=>renderAvisos());
   db.collection('config').doc('geral').get().then(d=>{geral=geralDe(d.exists?d.data():null);preencherGeral();previa();renderInicio()}).catch(()=>preencherGeral());

@@ -1,0 +1,6 @@
+{
+  "name": "avisos-mural-de-fretes",
+  "private": true,
+  "description": "Robô do GitHub que manda as notificações do Mural de Fretes direto no celular (Web Push).",
+  "dependencies": { "web-push": "3.6.7" }
+}

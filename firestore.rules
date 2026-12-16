@@ -71,6 +71,15 @@ service cloud.firestore {
       allow delete: if admin() || (membro() && resource.data.uid == request.auth.uid);
     }
 
+    // 🔔 Notificações no celular: cada celular grava só a própria inscrição; só o Bruno lê (o robô do GitHub lê como dono do projeto)
+    match /push/{id} {
+      allow read: if admin();
+      allow create, update: if membro() && request.resource.data.uid == request.auth.uid && request.resource.data.email == email()
+        && request.resource.data.keys().hasOnly(['uid', 'email', 'nome', 'endpoint', 'p256dh', 'auth', 'aparelho', 'em'])
+        && (resource == null || resource.data.uid == request.auth.uid);
+      allow delete: if admin() || (logado() && resource.data.uid == request.auth.uid);
+    }
+
     // Pasta "Produtos que vão com outras notas"
     match /notasjuntas/{id} {
       allow read: if membro();

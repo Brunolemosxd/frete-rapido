@@ -179,6 +179,17 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   está marcado na regra e o canal Agenda ligado); as outras pessoas recebem SÓ pelo Telegram.
   Telegram funcionando desde 17/11 (robô @muralfretes_colombo_bot, Bruno ligado e teste chegou). Mudança no Codigo.gs = Bruno cola de
   novo (link raw do GitHub) e salva; quem recebe = só no painel.
+- 🔔 NOTIFICAÇÕES NO CELULAR (16/12, pedido do Bruno, pelo GitHub Actions; o robô do Google/Telegram continua igual): botão "🔔/🔕 Notificações"
+  no topo do mural (todos): `ligarNotif` pede permissão, registra `avisos-sw.js` com escopo `./avisos/` (só mostra a notificação e abre o mural;
+  não guarda páginas; NÃO é o sw.js antigo), inscreve com a chave pública VAPID (`PUSH_CHAVE`) e grava `push/{sha do endpoint}`
+  {uid,email,nome,endpoint,p256dh,auth,aparelho,em}; localStorage `fr_push`/`fr_push_dia` (regrava 1x por dia). iPhone só com o mural na tela de início.
+  Robô `_avisos/avisar.js` (Node, `web-push`) rodado por `.github/workflows/avisos.yml` a cada 5 min (GitHub atrasa 5-20 min; "Run workflow" roda na hora):
+  lê com a conta de serviço (segredo FIREBASE_CONTA) e manda com VAPID (segredo VAPID_PRIVADA). Usa as MESMAS regras do painel
+  (`privado/avisos`: emails por nome, regras nova/entregue/alteracao/problema:*, `__criador`) + canal `canais.celular` (chip "📱 Celular"); quem fez a mudança
+  (pelo histórico) e desativados não recebem. Memória em `privado/robopush` {ultima, hvistos, reg}; 1ª vez só guarda (não avisa o antigo).
+  Teste do painel grava também `celular:[nomes]`; o robô responde `pushEm/push/pushErro`. Painel mostra quem ligou (#avpush, coleção push).
+  Inscrição morta (404/410) é apagada. Regra nova `match /push/{id}`. Teste local: tpush (mural) e mock do fetch (robô); push de verdade não dá aqui.
+  Codigo.gs: corrigido o filtro do aviso "alteração" (desde 13/12 os nomes das ações mudaram; precisa colar de novo para valer).
 - Histórico de alterações (painel → Histórico, só o Bruno): o mural grava em `historico` (função `registrar`, chamada no `salvar`
   e no apagar) {entregaId, cliente, dia, acao, mudancas:[{campo,antes,depois}], por, porEmail, uid, em}. Compara com a cópia do
   servidor (`servidor`, de cada snapshot), ignora vazio = "não". Regras: cria só em nome próprio, ninguém muda/apaga, só admin lê.

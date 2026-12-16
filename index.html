@@ -435,7 +435,7 @@ input.err{border-color:var(--bad)}
   <div class="wrap">
     <div class="top"><h1>Frete <span>Rápido</span></h1><a href="painel-novo.html" id="upainel" class="trocar" hidden>⚙️ Painel de Edição</a></div>
     <div style="display:flex;justify-content:flex-end"><span class="sync" id="sync">Conectando…</span></div>
-    <div class="usr"><span id="unome"></span><button type="button" id="unormas">📜 Normas</button><button type="button" id="uconsultar" hidden>🔎 Consultar</button><button type="button" id="ualerta" hidden>🌦️ Avisos</button><button type="button" id="ulixo" hidden>🗑️ Lixeira</button><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div>
+    <div class="usr"><span id="unome"></span><button type="button" id="unormas">📜 Normas</button><button type="button" id="unotif" hidden>🔔 Notificações</button><button type="button" id="uconsultar" hidden>🔎 Consultar</button><button type="button" id="ualerta" hidden>🌦️ Avisos</button><button type="button" id="ulixo" hidden>🗑️ Lixeira</button><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div>
     <div class="days" id="days" role="tablist" aria-label="Dias"></div>
   </div>
 </header>
@@ -1744,7 +1744,64 @@ $('#gentrar').addEventListener('click',()=>entrarComGoogle().catch(e=>toast(e&&e
 $('#lsair').addEventListener('click',()=>auth.signOut());
 $('#usair').addEventListener('click',()=>auth.signOut());
 let pararUso=null;
-function desligar(){lixo=[];fecharCarteira();$('#ucarteira').hidden=true;pararUso&&pararUso();pararUso=null;pararAlerta&&pararAlerta();pararAlerta=null;ALERTA={};$('#avuso').hidden=true;pararEntregas&&pararEntregas();pararNotas&&pararNotas();pararEntregas=pararNotas=null;notasDe=null;entregas=[];antigas=[];notasJ=[];loaded=false;me=null;fechar()}
+/* ---------- 🔔 NOTIFICAÇÕES NO CELULAR (Web Push, 16/12) ----------
+   Cada pessoa toca em "🔔 Notificações" uma vez; o celular fica inscrito em push/{código}. Quem manda é o robô do GitHub
+   (_avisos/avisar.js, a cada 5 min); o Bruno escolhe no painel quem recebe cada aviso (canal "📱 Celular").
+   O ajudante avisos-sw.js fica no escopo ./avisos/ (não controla o mural, não guarda páginas). */
+const PUSH_CHAVE='BLlWbotlDGsFM3u25tEEWbCIytW1NZH7HFDiCiRbJyGohJrrdyVbfm7D8VtTwZyfz-CWcf_nv89FrfBIS0fzFtM';
+const pushTem=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const pushIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent);
+const pushLigado=()=>{try{return pushTem()&&Notification.permission==='granted'&&!!localStorage.getItem('fr_push')}catch{return false}};
+function botaoNotif(){const b=$('#unotif');b.hidden=false;b.textContent=pushLigado()?'🔔 Notificações':'🔕 Notificações'}
+const b64u=t=>{const b=atob((t+'='.repeat((4-t.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushId(endpoint){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(endpoint));return [...new Uint8Array(h)].slice(0,20).map(x=>x.toString(16).padStart(2,'0')).join('')}
+function pushAparelho(){const u=navigator.userAgent;const m=u.match(/Android[^;)]*;\s*([^;)]+?)(?:\sBuild|\))/);return (m?m[1]:pushIOS()?'iPhone':/Windows/.test(u)?'Computador':'Celular').slice(0,40)}
+async function pushRegistro(){
+  const reg=await navigator.serviceWorker.register('avisos-sw.js',{scope:'./avisos/'});
+  if(!reg.active){const sw=reg.installing||reg.waiting;await new Promise(r=>{if(!sw)return r();sw.addEventListener('statechange',()=>{if(sw.state==='activated')r()});setTimeout(r,8000)})}
+  return reg}
+async function pushGravar(sub){
+  const j=sub.toJSON(),id=await pushId(j.endpoint),u=auth.currentUser;
+  await db.collection('push').doc(id).set({uid:u.uid,email:emailDe(u),nome:me.nome,endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,aparelho:pushAparelho(),em:Date.now()});
+  try{const velho=localStorage.getItem('fr_push');if(velho&&velho!==id)db.collection('push').doc(velho).delete().catch(()=>{});localStorage.setItem('fr_push',id);localStorage.setItem('fr_push_dia',hoje())}catch{}}
+async function ligarNotif(){
+  if(!pushTem()){
+    const ios=pushIOS()&&!navigator.standalone;
+    toast(ios?'No iPhone: toque em Compartilhar → "Adicionar à Tela de Início", abra o mural pelo ícone e toque aqui de novo.':'Este navegador não aceita notificações. Abra o mural no Google Chrome.');return false}
+  let perm=Notification.permission;
+  if(perm!=='granted')perm=await Notification.requestPermission();
+  if(perm!=='granted'){toast('As notificações estão bloqueadas. Toque no cadeado 🔒 ao lado do endereço → Permissões → Notificações → Permitir. Depois toque aqui de novo.');return false}
+  try{const reg=await pushRegistro();let sub=await reg.pushManager.getSubscription();
+    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(PUSH_CHAVE)});
+    await pushGravar(sub);
+    reg.showNotification('🔔 Notificações ligadas',{body:'É assim que os avisos do mural vão aparecer neste celular.',icon:'mf-192.png',tag:'exemplo'}).catch(()=>{});
+    botaoNotif();anotar('Ligou as notificações no celular','🔔 '+pushAparelho(),hoje());return true}
+  catch(e){console.error(e);toast(e?.code==='permission-denied'?'Sem permissão para salvar. Peça para o Bruno publicar as regras novas.':'Não consegui ligar as notificações. Tente de novo.');return false}}
+async function desligarNotif(){
+  try{const reg=await navigator.serviceWorker.getRegistration('./avisos/');const sub=reg&&await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch{}
+  try{const id=localStorage.getItem('fr_push');if(id)await db.collection('push').doc(id).delete().catch(()=>{});localStorage.removeItem('fr_push')}catch{}
+  botaoNotif()}
+// 1 vez por dia: confere se a inscrição do celular continua a mesma (o navegador às vezes troca) e regrava
+async function manterNotif(){
+  try{if(!pushLigado()||localStorage.getItem('fr_push_dia')===hoje())return;
+    const reg=await navigator.serviceWorker.getRegistration('./avisos/');const sub=reg&&await reg.pushManager.getSubscription();
+    if(sub)await pushGravar(sub);else{localStorage.removeItem('fr_push');botaoNotif()}}catch{}}
+function abrirNotif(){
+  const on=pushLigado();
+  abrirSheet(`<h2>🔔 Notificações no celular</h2>
+    ${on?`<p style="margin:0"><b style="color:var(--ok)">✓ Ligadas neste celular.</b> Quando acontecer algo no mural (entrega nova, entregue, problema ou alteração), aparece um aviso aqui, mesmo com o mural fechado.</p>`
+      :`<p style="margin:0">Ligue para receber os avisos do mural <b>direto neste celular</b>, mesmo com o mural fechado: entrega nova, entregue, problema ou alteração.</p>`}
+    <p class="muted" style="margin:0;font-size:14px">Quem escolhe o que cada pessoa recebe é o Bruno, no painel. O aviso pode chegar alguns minutos depois (até uns 20).</p>
+    ${on?`<button type="button" class="btn" data-ex>🔔 Mostrar um exemplo</button><button type="button" class="btn ghost" data-off>🔕 Desligar neste celular</button>`
+      :`<button type="button" class="btn pri" data-on>🔔 Ligar notificações</button>`}
+    <button type="button" class="btn ghost" data-x>Fechar</button>`,sh=>{
+    sh.querySelector('[data-x]').onclick=fechar;
+    sh.querySelector('[data-on]')?.addEventListener('click',async ev=>{ev.target.disabled=true;ev.target.textContent='Ligando…';if(await ligarNotif()){fechar();toast('Pronto! Notificações ligadas neste celular.')}else{ev.target.disabled=false;ev.target.textContent='🔔 Ligar notificações'}});
+    sh.querySelector('[data-ex]')?.addEventListener('click',async()=>{try{const reg=await pushRegistro();await reg.showNotification('🚚 Nova entrega: Maria Pereira — Centro',{body:'📅 Hoje · Manhã\n📦 Geladeira',icon:'mf-192.png',tag:'exemplo'});toast('Olhe a barra de cima do celular.')}catch{toast('Não consegui mostrar o exemplo.')}});
+    sh.querySelector('[data-off]')?.addEventListener('click',async()=>{await desligarNotif();fechar();toast('Notificações desligadas neste celular.')})})}
+$('#unotif').addEventListener('click',abrirNotif);
+
+function desligar(){$('#unotif').hidden=true;lixo=[];fecharCarteira();$('#ucarteira').hidden=true;pararUso&&pararUso();pararUso=null;pararAlerta&&pararAlerta();pararAlerta=null;ALERTA={};$('#avuso').hidden=true;pararEntregas&&pararEntregas();pararNotas&&pararNotas();pararEntregas=pararNotas=null;notasDe=null;entregas=[];antigas=[];notasJ=[];loaded=false;me=null;fechar()}
 auth.onAuthStateChanged(async u=>{
   desligar();
   if(!u){telaLogin('Entre com a sua conta Google para ver o mural.');return}
@@ -1761,6 +1818,7 @@ auth.onAuthStateChanged(async u=>{
   if(!me.admin)P=permsComPadrao(perfil.perms,me.nome,GERAL.carregadores);
   $('#unormas').hidden=!P.verNormas;$('#ucarteira').hidden=!P.carteira;
   $('#uconsultar').hidden=!podeConsultar();$('#ualerta').hidden=!me.admin;$('#ulixo').hidden=!(P.lixeira||P.apagar);
+  botaoNotif();manterNotif();
   pararAlerta=db.collection('config').doc('alerta').onSnapshot(d=>{ALERTA=d.exists?d.data():{};botaoAlerta()},()=>{});
   try{const mo=await db.collection('config').doc('motivos').get();const l=mo.exists&&mo.data().lista;MOTIVOS=Array.isArray(l)&&l.length?l:[...MOTIVOS_BASE]}catch{}
   render();

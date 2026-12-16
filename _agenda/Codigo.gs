@@ -126,7 +126,7 @@ function tratarEntrega(cal, cfg, e, reg) {
 
 // ---------- ✏ alguém alterou (vem do histórico que o mural grava) ----------
 function tratarAlteracao(cal, cfg, h) {
-  if (!/Alterou|Apagou|Voltou para pendente/.test(h.acao || '')) return; // lançou/entregue/problema têm aviso próprio
+  if (!h.entregaId || !/^(Alterou|Editou|Mudou|Marcou quem|Tirou quem|Pôs|Tirou a|Mexeu|Marcou nota|Liberou|Voltou para pendente|Apagou de vez|Mandou para a lixeira|Tirou da lixeira)/.test(h.acao || '')) return; // lançou/entregue/problema têm aviso próprio; abriu WhatsApp etc. não avisa
   const mud = (h.mudancas || []).map(m => '• ' + m.campo + ': ' + m.antes + ' → ' + m.depois).join('\n');
   const texto = (h.por || 'Alguém') + ' — ' + h.acao + '\nCliente: ' + (h.cliente || '') + (h.dia ? '\nEntrega do dia: ' + h.dia.split('-').reverse().join('/') : '') +
     (mud ? '\n\n' + mud : '') + '\n\nAbrir o mural: ' + MURAL;
