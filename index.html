@@ -649,18 +649,22 @@ function obterFoto(max,q){return new Promise(res=>{
    (BarcodeDetector, de graça): a chave de acesso dá só o número da nota; os dados do cliente vêm da IA. */
 const GEMINI_URL='https://generativelanguage.googleapis.com/v1beta/';
 const tit=t=>String(t||'').toLowerCase().replace(/(^|[\s'-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/\b(Da|De|Do|Das|Dos|E)\b/g,m=>m.toLowerCase());
-const NOTA_IA_TEXTO=`Você está lendo a foto de uma nota fiscal ou pedido de venda de uma loja brasileira (DANFE, NF-e, nota de venda ou pedido).
+const NOTA_IA_TEXTO=`Você está lendo a foto de um papel com os dados de uma ENTREGA de uma loja brasileira de Capão da Canoa/RS e região (litoral norte gaúcho).
+Pode ser: (1) uma nota fiscal ou pedido impresso (DANFE, NF-e, nota de venda), ou (2) um PAPEL ANOTADO À MÃO, DE CANETA, pelo vendedor, com nome, telefone,
+endereço, bairro, produto e às vezes o valor do frete. O papel pode estar torto, de lado ou de cabeça para baixo: leia em qualquer direção.
+Na letra de mão, leia com cuidado os números (telefone, número da casa, valor). Se uma palavra estiver ilegível, deixe o campo vazio em vez de chutar.
 Extraia os dados do CLIENTE (destinatário / comprador), NUNCA os da loja (emitente).
 Regras: use só o que está escrito na foto; se não achar um campo, devolva texto vazio; não invente.
 "rua" = só o nome do logradouro, sem o número (ex.: "Rua das Tulipas"). "numero" = só o número da casa. "complemento" = apartamento, bloco, quadra, lote.
 "telefone" = só números com DDD. "itens" = os produtos da nota, com uma descrição curta (ex.: "Geladeira Brastemp 375L") e a quantidade (número inteiro).
-"observacoes" = observações sobre a entrega escritas na nota (ex.: ponto de referência, horário), se houver.`;
+"observacoes" = observações sobre a entrega escritas na nota (ex.: ponto de referência, horário, escada, "ligar antes"), se houver.
+"valor_frete" = o valor do frete/entrega se estiver escrito (ex.: "80 reais" → "80"); senão vazio. Não confunda com o preço dos produtos.`;
 const NOTA_IA_FORMATO={type:'OBJECT',properties:{
   cliente_nome_completo:{type:'STRING'},telefone:{type:'STRING'},rua:{type:'STRING'},numero:{type:'STRING'},complemento:{type:'STRING'},
   bairro:{type:'STRING'},cidade:{type:'STRING'},cep:{type:'STRING'},numero_nota:{type:'STRING'},data_emissao:{type:'STRING'},
   itens:{type:'ARRAY',items:{type:'OBJECT',properties:{descricao:{type:'STRING'},quantidade:{type:'NUMBER'}},required:['descricao','quantidade']}},
-  observacoes:{type:'STRING'}},
-  required:['cliente_nome_completo','telefone','rua','numero','complemento','bairro','cidade','cep','numero_nota','data_emissao','itens','observacoes']};
+  observacoes:{type:'STRING'},valor_frete:{type:'STRING'}},
+  required:['cliente_nome_completo','telefone','rua','numero','complemento','bairro','cidade','cep','numero_nota','data_emissao','itens','observacoes','valor_frete']};
 // 🧾 canhoto da Colombo: tudo de caneta, menos o número da nota (impresso). O que não estiver de caneta = vazio.
 const CANHOTO_CAMPOS=[['nota','Nº da nota','Ex.: 123456'],['emissao','Data da emissão','dd/mm/aaaa'],['ov','O.V.','Ordem de venda'],['filial','Filial','Ex.: 123'],
   ['doc','CPF ou CNPJ','Só números'],['valor','Valor da entrega','R$ 0,00'],['bairro','Bairro da entrega','Ex.: Centro']];
@@ -1668,7 +1672,7 @@ function abrirForm(ed){
     <div class="fgrp fg-nota"><div class="fglbl">📄 Nota e produtos</div>
       <div class="field"><span class="lbl">Foto da nota (opcional)</span><div class="photobtn" id="fotobox"><div class="thumb" id="fthumb"></div><button type="button" class="btn" id="fbtn">📷 Tirar foto</button></div>
         <div class="fextras" id="fextras"></div><button type="button" class="btn addbtn" id="fmaisfoto">+ Outra foto da nota</button>
-        ${me&&me.admin?`<button type="button" class="btn iabtn" id="fia">📷 Ler nota com IA <small>(teste, só você vê)</small></button><div class="iabox" id="fiabox" hidden></div>`:''}</div>
+        ${me&&me.admin?`<button type="button" class="btn iabtn" id="fia">📷 Ler nota ou papel com IA <small>(impresso ou de caneta)</small></button><div class="iabox" id="fiabox" hidden></div>`:''}</div>
       <div class="field"><span class="lbl">Notas ${R} — quantas e onde estão</span><div class="notas2" id="fnotas">
         <div class="cont loja"><span>Na loja</span><div class="step"><button type="button" data-n="notasLoja" data-d="-1" aria-label="Uma nota a menos na loja">−</button><b id="nloja">0</b><button type="button" data-n="notasLoja" data-d="1" aria-label="Uma nota a mais na loja">+</button></div></div>
         <div class="cont dep"><span>No depósito</span><div class="step"><button type="button" data-n="notasDeposito" data-d="-1" aria-label="Uma nota a menos no depósito">−</button><b id="ndep">0</b><button type="button" data-n="notasDeposito" data-d="1" aria-label="Uma nota a mais no depósito">+</button></div></div>
@@ -1824,7 +1828,7 @@ function abrirForm(ed){
       const t0=Date.now(),seg=()=>{const n=Math.round((Date.now()-t0)/1000);box.innerHTML=`⏳ Lendo a nota… ${n} s <small>(normal: 5 a 30 segundos; desiste sozinho em 1 minuto)</small>`};seg();const tic=setInterval(seg,1000);
       try{const r=await lerNotaIA(b);clearInterval(tic);preencherIA(r)}
       catch(e){clearInterval(tic);console.error(e);box.innerHTML='⚠ '+esc(e.msg||'Não consegui ler a nota. Tente de novo, com a foto reta e com luz.')}
-      finally{clearInterval(tic);bt.disabled=false;bt.innerHTML='📷 Ler nota com IA <small>(teste, só você vê)</small>'}});
+      finally{clearInterval(tic);bt.disabled=false;bt.innerHTML='📷 Ler nota ou papel com IA <small>(impresso ou de caneta)</small>'}});
     function preencherIA(r){
       const d=r.dados||{},marcar=sel=>q(sel).classList.add('iafill'),usado=[];
       s.querySelectorAll('.iafill').forEach(x=>x.classList.remove('iafill'));
@@ -1853,7 +1857,7 @@ function abrirForm(ed){
       sync();
       const nota=r.chave?r.chave.nota:String(d.numero_nota||'').trim();
       q('#fiabox').innerHTML=`<b>🤖 A IA preencheu: ${usado.length?esc(usado.join(', ')):'nada (não achou os dados)'}.</b> Os campos em roxo vieram da nota: <b>confira e corrija antes de salvar</b>.
-        <ul>${nota?`<li>Nota nº <b>${esc(nota)}</b>${r.chave?' (lido do código de barras ✓)':''}</li>`:''}${d.data_emissao?`<li>Data da nota: ${esc(d.data_emissao)}</li>`:''}${d.cidade?`<li>Cidade: ${esc(d.cidade)}</li>`:''}
+        <ul>${nota?`<li>Nota nº <b>${esc(nota)}</b>${r.chave?' (lido do código de barras ✓)':''}</li>`:''}${d.data_emissao?`<li>Data da nota: ${esc(d.data_emissao)}</li>`:''}${d.cidade?`<li>Cidade: ${esc(d.cidade)}</li>`:''}${parseFloat(String(d.valor_frete||'').replace(',','.'))>0?`<li>Valor do frete escrito no papel: <b>R$ ${esc(String(d.valor_frete).replace(/[^\d,.]/g,''))}</b> (confira com o frete da tabela)</li>`:''}
         ${baiAviso?`<li style="color:#b00020">${baiAviso}</li>`:''}${itens.length?'<li>Diga se cada produto está na <b>loja</b> ou no <b>depósito</b> e quantas notas tem.</li>':''}<li>Turno, dia e frete: escolha você.</li></ul>`;
       anotar('Leu uma nota com IA','🤖 '+(nome||'nota'),st.data);
     }

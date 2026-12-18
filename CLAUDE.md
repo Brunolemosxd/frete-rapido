@@ -190,7 +190,7 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   Teste do painel grava também `celular:[nomes]`; o robô responde `pushEm/push/pushErro`. Painel mostra quem ligou (#avpush, coleção push).
   Inscrição morta (404/410) é apagada. Regra nova `match /push/{id}`. Teste local: tpush (mural) e mock do fetch (robô); push de verdade não dá aqui.
   Codigo.gs: corrigido o filtro do aviso "alteração" (desde 13/12 os nomes das ações mudaram; precisa colar de novo para valer).
-- 🤖 LER NOTA COM IA (18/12, TESTE, SÓ O BRUNO): no formulário de nova entrega do mural, botão roxo "📷 Ler nota com IA" (#fia, só `me.admin`).
+- 🤖 LER NOTA COM IA (18/12, TESTE, SÓ O BRUNO): no formulário de nova entrega do mural, botão roxo "📷 Ler nota ou papel com IA" (#fia, só `me.admin`; 18/12: lê também o PAPEL ANOTADO DE CANETA pelo vendedor, torto ou de lado; campo `valor_frete` só aparece na caixa para conferir, não muda o frete).
   `obterFoto(1500,.85)` → vira a foto da nota (como o 📷 normal) → `chaveDaNota` (BarcodeDetector, no máximo 4 s: CODE-128/QR da NF-e → chave de 44 números →
   número da nota; dados do cliente NÃO vêm na chave) → `lerNotaIA` manda direto do celular para o Gemini (v1beta generateContent, header
   x-goog-api-key, JSON com `responseSchema` NOTA_IA_FORMATO, temperatura 0, 2.5-flash sem "pensar" (thinkingBudget 0); prazos `buscaPrazo`: lista 12 s, leitura 75 s; contador de segundos na caixa — 18/12 travava para sempre no Xiaomi) → `preencherIA` preenche nome/sobrenome, telefone, rua (sem número),
