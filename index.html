@@ -253,8 +253,9 @@ section.hr h3{color:#6b3fd0;font-size:14px}
 .lxpor{color:var(--bad)}.lxmot{font-size:15px}
 .normvazio{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted)}
 .domaviso.prioaviso{background:#fbe7e7;color:#5c1414;border-color:#c53030}
-.iabtn{background:linear-gradient(90deg,#6b3fd0,#1f5fae);color:#fff;border:0;font-weight:800}
+.iabtn,.canh .btn.iabtn{background:linear-gradient(90deg,#6b3fd0,#1f5fae);color:#fff;border:0;font-weight:800}
 .iabox{margin-top:8px;border-radius:12px;padding:10px 12px;background:#efe7fd;color:#2b1060;border:2px solid #8b5cf6;font-size:15px;line-height:1.4}
+.canh .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.canh .cgrid label{display:grid;gap:3px;font-size:13px;font-weight:700;color:var(--muted)}.canh .cgrid input{font-weight:400}
 .iabox b{color:#2b1060}.iabox ul{margin:4px 0 0;padding-left:18px}
 .iafill{outline:3px solid #8b5cf6!important;outline-offset:1px;background:#f6f1ff!important;color:#1b1030!important}
 .apdica{margin-top:6px;border-radius:12px;padding:10px 12px;background:#dbe8f7;color:#16324f;border:1px solid #9cbce0;font-size:15px;line-height:1.4}
@@ -659,6 +660,31 @@ const NOTA_IA_FORMATO={type:'OBJECT',properties:{
   itens:{type:'ARRAY',items:{type:'OBJECT',properties:{descricao:{type:'STRING'},quantidade:{type:'NUMBER'}},required:['descricao','quantidade']}},
   observacoes:{type:'STRING'}},
   required:['cliente_nome_completo','telefone','rua','numero','complemento','bairro','cidade','cep','numero_nota','data_emissao','itens','observacoes']};
+// 🧾 canhoto da Colombo: tudo de caneta, menos o número da nota (impresso). O que não estiver de caneta = vazio.
+const CANHOTO_CAMPOS=[['nota','Nº da nota','Ex.: 123456'],['emissao','Data da emissão','dd/mm/aaaa'],['ov','O.V.','Ordem de venda'],['filial','Filial','Ex.: 123'],
+  ['doc','CPF ou CNPJ','Só números'],['valor','Valor da entrega','R$ 0,00'],['bairro','Bairro da entrega','Ex.: Centro']];
+const CANHOTO_IA_TEXTO=`Esta é a foto do CANHOTO de uma nota fiscal das Lojas Colombo, já assinado pelo cliente.
+No canhoto, só o NÚMERO DA NOTA vem IMPRESSO. Os outros dados são escritos À MÃO, DE CANETA, pelo pessoal da loja.
+REGRA PRINCIPAL: para todos os campos, MENOS "numero_nota", devolva SOMENTE o que estiver escrito à mão (caneta). Se o campo não estiver escrito à mão, devolva texto vazio. Não use texto impresso para esses campos e não invente nada.
+Campos:
+- "numero_nota": o número da nota fiscal (impresso, normalmente no lado direito, com "Nº" ou "NF-e").
+- "data_emissao": a data escrita à mão no lado DIREITO, EMBAIXO do número da nota. ATENÇÃO: NÃO é a data de recebimento/entrega que o cliente escreve no lado ESQUERDO junto da assinatura. Formato dd/mm/aaaa.
+- "ov": o número da O.V. (ordem de venda), escrito à mão.
+- "cpf_cnpj": o CPF ou CNPJ do cliente escrito à mão (só os números).
+- "filial": o número ou nome da filial escrito à mão.
+- "valor_entrega": o valor da entrega (frete) escrito à mão, em reais, como número (ex.: 70 ou 85.50).
+- "bairro_entrega": o bairro da entrega escrito à mão.`;
+const CANHOTO_IA_FORMATO={type:'OBJECT',properties:{numero_nota:{type:'STRING'},data_emissao:{type:'STRING'},ov:{type:'STRING'},cpf_cnpj:{type:'STRING'},
+  filial:{type:'STRING'},valor_entrega:{type:'STRING'},bairro_entrega:{type:'STRING'}},
+  required:['numero_nota','data_emissao','ov','cpf_cnpj','filial','valor_entrega','bairro_entrega']};
+function fmtDoc(v){const d=soDig(v);if(d.length===11)return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
+  if(d.length===14)return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');return String(v||'').trim()}
+function canhotoDe(d){d=d||{};const t=x=>String(x==null?'':x).trim();
+  let val=t(d.valor_entrega).replace(/[^\d,.]/g,'');if(/,\d{1,2}$/.test(val))val=val.replace(/\./g,'').replace(',','.');else val=val.replace(/,/g,'');
+  const n=parseFloat(val);
+  return {nota:soDig(d.numero_nota)?String(+soDig(d.numero_nota)):'',emissao:t(d.data_emissao),ov:t(d.ov),filial:t(d.filial),doc:fmtDoc(d.cpf_cnpj),
+    valor:n>0?real(n):'',bairro:t(d.bairro_entrega)}}
+const canhotoTxt=c=>c&&typeof c==='object'?CANHOTO_CAMPOS.filter(([k])=>c[k]).map(([k,t])=>t+': '+c[k]).join(' · '):'';
 const erroIA=m=>Object.assign(new Error(m),{msg:m});
 // escolhe o melhor modelo "Flash" que a chave pode usar (o Google troca os nomes de tempos em tempos); guarda no aparelho
 async function modeloGemini(chave){
@@ -679,14 +705,15 @@ async function chaveDaNota(blob){
     for(const c of l){const m=String(c.rawValue||'').replace(/\s/g,'').match(/(?:^|\D)(\d{44})(?:\D|$)/);
       if(m){const k=m[1];return {chave:k,nota:String(+k.slice(25,34)),serie:String(+k.slice(22,25)),mes:k.slice(4,6)+'/20'+k.slice(2,4)}}}}catch{}
   return null}
-async function lerNotaIA(blob){
+async function lerNotaIA(blob){return lerComIA(blob,NOTA_IA_TEXTO,NOTA_IA_FORMATO,true)}
+async function lerComIA(blob,texto,formato,comCodigo){
   let chave='';try{chave=localStorage.getItem('fr_gemini_key')||''}catch{}
-  const codigo=await chaveDaNota(blob);
+  const codigo=comCodigo?await chaveDaNota(blob):null;
   if(!chave)throw erroIA('Falta a chave do Gemini. No Painel de Edição → Ajustes → "🤖 IA da nota", cole a chave e toque em Salvar (fica só neste celular).');
   const b64=await new Promise((ok,nao)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=nao;fr.readAsDataURL(blob)});
   const modelo=await modeloGemini(chave);
-  const corpo={contents:[{parts:[{inline_data:{mime_type:blob.type||'image/jpeg',data:b64}},{text:NOTA_IA_TEXTO}]}],
-    generationConfig:{temperature:0,responseMimeType:'application/json',responseSchema:NOTA_IA_FORMATO}};
+  const corpo={contents:[{parts:[{inline_data:{mime_type:blob.type||'image/jpeg',data:b64}},{text:texto}]}],
+    generationConfig:{temperature:0,responseMimeType:'application/json',responseSchema:formato}};
   let r;
   try{r=await fetch(GEMINI_URL+'models/'+encodeURIComponent(modelo)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':chave},body:JSON.stringify(corpo)})}
   catch{throw erroIA('Sem internet ou o Google não respondeu. Tente de novo.')}
@@ -1129,7 +1156,7 @@ const guardarServidor=lista=>lista.forEach(e=>servidor.set(e.id,JSON.parse(JSON.
 const NOMES_CAMPO={status:'Situação',obs:'Motivo do problema',data:'Dia',turno:'Turno',hora:'Horário',cliente:'Cliente',fone:'Telefone',contatos:'Outros contatos',
   bairro:'Bairro',endereco:'Endereço',complemento:'AP / quadra e lote',condominio:'Condomínio',frete:'Valor do frete',pagamento:'Como paga o frete',fretePor:'Vendedor que paga',
   freteAjuste:'Ajuste no frete',ajustePor:'Quem ajustou',prioridade:'Prioridade',aguardaCaminhao:'Aguardar caminhão',soCaminhao:'Nota vem do caminhão',carregadoPor:'Quem carregou',
-  notasLoja:'Notas na loja',notasDeposito:'Notas no depósito',itens:'Produtos',observacao:'Observação',postits:'Post-its',thumb:'Foto da nota',fotosExtras:'Fotos a mais'};
+  notasLoja:'Notas na loja',notasDeposito:'Notas no depósito',itens:'Produtos',observacao:'Observação',postits:'Post-its',thumb:'Foto da nota',fotosExtras:'Fotos a mais',canhoto:'Canhoto'};
 function valorTxt(k,v){
   if(v===undefined||v===null||v==='')return '—';
   if(k==='status')return (ST[v]||[v])[0];
@@ -1142,6 +1169,7 @@ function valorTxt(k,v){
   if(k==='contatos')return (v||[]).map(c=>(c.nome?c.nome+' ':'')+c.fone).join(', ')||'—';
   if(k==='postits')return (v||[]).length?(v||[]).map(p=>p.texto).join(' | '):'—';
   if(k==='thumb')return 'foto';
+  if(k==='canhoto')return canhotoTxt(v)||'—';
   return String(v)}
 async function registrar(id,acao,antes,depois){
   try{
@@ -1317,6 +1345,7 @@ function abrirDetalhe(id){
     <div><span class="lbl">Pagamento do frete</span><br>${{entrega:'Cobrar na entrega'+(e.frete?' — '+real(e.frete):''),cartao:'💳 Cobrar no cartão de crédito na entrega'+(e.frete?' — '+real(e.frete):''),pix:'Já pago no Pix',junto:'Dinheiro junto com a nota',nota:'<b style="color:var(--bad)">🧾 Frete na nota</b>',vendedor:'Por conta do vendedor '+esc(e.fretePor||''),pago:'Já pago'}[pagamentoDe(e)]}</div>
     ${its.length?`<div><span class="lbl">Produtos</span><ul>${its.map(i=>`<li>${esc(qtdNome(i))}${i.local?' — '+locHTML(i.local):''}</li>`).join('')}</ul></div>`:''}
     ${e.observacao?`<div class="obsnota"><b>📝 Observação:</b> ${esc(e.observacao)}</div>`:''}
+    ${me&&me.admin&&e.canhoto?`<div class="iabox"><b>🧾 Canhoto</b><div class="cgrid" style="display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:4px">${CANHOTO_CAMPOS.filter(([k])=>e.canhoto[k]).map(([k,t])=>`<span>${t}</span><b>${esc(e.canhoto[k])}</b>`).join('')}</div></div>`:''}
     ${e.criadoPorNome?`<div><span class="lbl">Lançada por</span><br>${esc(e.criadoPorNome)}</div>`:''}
     ${(e.postits||[]).length?`<div><span class="lbl">Post-its</span><div class="postits">${e.postits.map((p,i)=>`<div class="postit full"><div class="tx">${esc(p.texto)}<div class="pm">${esc([quando(p.em),p.porNome].filter(Boolean).join(' · '))}</div></div>${P.postit?`<button type="button" data-rm="${i}" aria-label="Tirar post-it">×</button>`:''}</div>`).join('')}</div></div>`:''}
 </div>
@@ -1570,6 +1599,10 @@ function abrirForm(ed){
       <div class="field"><span class="lbl">Foto da nota (opcional)</span><div class="photobtn" id="fotobox"><div class="thumb" id="fthumb"></div><button type="button" class="btn" id="fbtn">📷 Tirar foto</button></div>
         <div class="fextras" id="fextras"></div><button type="button" class="btn addbtn" id="fmaisfoto">+ Outra foto da nota</button>
         ${me&&me.admin?`<button type="button" class="btn iabtn" id="fia">📷 Ler nota com IA <small>(teste, só você vê)</small></button><div class="iabox" id="fiabox" hidden></div>`:''}</div>
+      ${me&&me.admin?`<div class="field canh" id="fcanh"><span class="lbl">🧾 Canhoto da Colombo (só você vê)</span>
+        <button type="button" class="btn iabtn" id="fcia">🧾 Ler canhoto com IA <small>(o que foi escrito de caneta)</small></button>
+        <div class="iabox" id="fciabox" hidden></div>
+        <div class="cgrid">${CANHOTO_CAMPOS.map(([k,t,ph])=>`<label>${t}<input type="text" id="fc_${k}" autocomplete="off" placeholder="${ph}"></label>`).join('')}</div></div>`:''}
       <div class="field"><span class="lbl">Notas ${R} — quantas e onde estão</span><div class="notas2" id="fnotas">
         <div class="cont loja"><span>Na loja</span><div class="step"><button type="button" data-n="notasLoja" data-d="-1" aria-label="Uma nota a menos na loja">−</button><b id="nloja">0</b><button type="button" data-n="notasLoja" data-d="1" aria-label="Uma nota a mais na loja">+</button></div></div>
         <div class="cont dep"><span>No depósito</span><div class="step"><button type="button" data-n="notasDeposito" data-d="-1" aria-label="Uma nota a menos no depósito">−</button><b id="ndep">0</b><button type="button" data-n="notasDeposito" data-d="1" aria-label="Uma nota a mais no depósito">+</button></div></div>
@@ -1758,6 +1791,19 @@ function abrirForm(ed){
         ${baiAviso?`<li style="color:#b00020">${baiAviso}</li>`:''}${itens.length?'<li>Diga se cada produto está na <b>loja</b> ou no <b>depósito</b> e quantas notas tem.</li>':''}<li>Turno, dia e frete: escolha você.</li></ul>`;
       anotar('Leu uma nota com IA','🤖 '+(nome||'nota'),st.data);
     }
+    // 🧾 CANHOTO COM IA (só o Bruno): foto do canhoto assinado → campos de caneta; a foto vai como "outra foto da nota"
+    if(q('#fcanh')){const c=st.canhoto||{};CANHOTO_CAMPOS.forEach(([k])=>{q('#fc_'+k).value=c[k]||''})}
+    q('#fcia')?.addEventListener('click',async()=>{
+      const b=await obterFoto(1500,.85);if(!b)return;
+      extras.push({blob:b,prev:URL.createObjectURL(b)});sync();
+      const box=q('#fciabox'),bt=q('#fcia');box.hidden=false;bt.disabled=true;bt.textContent='🧾 Lendo o canhoto…';box.innerHTML='⏳ Lendo o canhoto… (uns 5 a 20 segundos)';
+      try{const r=await lerComIA(b,CANHOTO_IA_TEXTO,CANHOTO_IA_FORMATO);const d=canhotoDe(r.dados),achados=[];
+        s.querySelectorAll('.cgrid .iafill').forEach(x=>x.classList.remove('iafill'));
+        CANHOTO_CAMPOS.forEach(([k,t])=>{const el=q('#fc_'+k);el.value=d[k]||'';if(d[k]){el.classList.add('iafill');achados.push(t)}});
+        box.innerHTML=`<b>🧾 Lido: ${achados.length?esc(achados.join(', ')):'nada'}.</b> O que não estava escrito de caneta ficou em branco. <b>Confira com a foto antes de salvar.</b> A foto do canhoto foi junto como "outra foto da nota".`;
+        anotar('Leu um canhoto com IA','🧾 '+(d.nota?'Nota '+d.nota:'canhoto'),st.data)}
+      catch(e){console.error(e);box.innerHTML='⚠ '+esc(e.msg||'Não consegui ler o canhoto. Tente de novo, com a foto reta e com luz.')}
+      finally{bt.disabled=false;bt.innerHTML='🧾 Ler canhoto com IA <small>(o que foi escrito de caneta)</small>'}});
     q('#fcancel').addEventListener('click',fechar);
     q('#fsave').addEventListener('click',async()=>{
       if(enviando)return;
@@ -1794,6 +1840,8 @@ function abrirForm(ed){
           pagamento:st.pag,fretePago:st.pag==='pix'||st.pag==='junto'||st.pag==='nota',fretePor:st.pag==='vendedor'?st.fretePor:'',aMaisPor:'',aMaisValor:0,prioridade:st.prioridade,aguardaCaminhao:st.aguardaCaminhao,soCaminhao:st.soCaminhao,notasLoja:st.notasLoja,notasDeposito:st.notasDeposito,variasNotas:st.notasLoja+st.notasDeposito>1,data:st.data,turno:st.turno,hora:st.turno==='apos'?st.hora:'',
           itens:st.itens.map(i=>({nome:i.nome,local:i.local,qtd:i.qtd})),local:ls.size>1?'ambos':ls.has('deposito')?'deposito':'loja',
           thumb:st.thumb||null,fotoData:st.fotoData||null,contatos:contOk,fotosExtras:fotosExtras.length,atualizadoEm:Date.now()};
+        if(q('#fcanh')){const c={};CANHOTO_CAMPOS.forEach(([k])=>{const v=q('#fc_'+k).value.trim();if(v)c[k]=v});
+          if(Object.keys(c).length)dados.canhoto=c;else if(ed&&ed.canhoto)dados.canhoto=null}
         let ok;
         if(ed){ok=await salvar(id,dados)}
         else{dados.status='pendente';dados.obs='';dados.criadoEm=Date.now();dados.criadoPorUid=me.uid;dados.criadoPorNome=me.nome;dados.criadoPorEmail=me.email;
