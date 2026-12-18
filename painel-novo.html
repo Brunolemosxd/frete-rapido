@@ -257,6 +257,7 @@ body{padding-bottom:96px}
       <button type="button" class="atalho" data-ir="nova"><em>➕</em><b>Cadastrar pessoa</b><span>Vendedor, freteiro, gerente…</span></button>
       <button type="button" class="atalho" data-ir="valores"><em>📊</em><b>Valores do mês</b><span>Quanto entrou de frete</span></button>
       <button type="button" class="atalho" data-ir="historico"><em>🕓</em><b>Quem mudou o quê</b><span>Histórico das entregas</span></button>
+      <a class="atalho" href="./#lernota"><em>📷</em><b>Ler nota com IA</b><span>Teste: a foto da nota preenche a entrega</span></a>
     </div>
     <a href="painel.html" class="vermais" style="text-align:center;margin-top:6px">Voltar para o painel antigo</a>
   </section>
@@ -396,6 +397,21 @@ body{padding-bottom:96px}
       <div class="row"><input type="text" id="mnovo" maxlength="60" placeholder="Novo motivo" style="flex:1;min-width:0;width:auto"><button type="button" class="btn pri" id="madd">Cadastrar</button></div>
     </div></details>
     <h3 class="sgrupo">⚙ Sistema</h3>
+    <details class="sec" data-sec="ia"><summary><span class="sico">🤖</span><span class="stit"><b>IA da nota (teste)</b><small>Ler a foto da nota e preencher a entrega</small></span></summary>
+    <div class="sbody">
+      <p class="muted" style="margin:0">Só você vê e usa. No mural, em <b>+ Nova entrega</b>, aparece o botão roxo <b>📷 Ler nota com IA</b>: tira a foto, a IA do Google (Gemini) lê e preenche nome, telefone, endereço, bairro e produtos. Loja/depósito, dia, turno e frete você escolhe. <b>Confira sempre antes de salvar.</b></p>
+      <details><summary>Como pegar a chave grátis (só uma vez)</summary>
+        <ol style="margin:6px 0 0;padding-left:20px">
+          <li>Abra <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener"><b>aistudio.google.com</b></a> e entre com a sua conta Google.</li>
+          <li>Toque em <b>Get API key</b> → <b>Create API key</b>.</li>
+          <li>Copie a chave (começa com <b>AIza…</b>), cole aqui embaixo e toque em <b>Salvar e testar</b>.</li>
+        </ol></details>
+      <input type="password" id="iakey" autocomplete="off" spellcheck="false" placeholder="Cole aqui a chave do Gemini (AIza…)">
+      <div id="iast" class="muted"></div>
+      <p class="muted" style="margin:0;font-size:13px">🔒 A chave fica <b>só neste celular</b> (não vai para o GitHub nem para o Firebase). Use o mesmo navegador em que abre o mural. ⚠ Na faixa grátis o Google pode usar as fotos enviadas para melhorar os produtos dele, e as notas têm dados de clientes: use só para testar.</p>
+      <div class="row"><button type="button" class="btn" id="iaapagar">Apagar chave</button><span class="sp"></span><button type="button" class="btn pri" id="iasalvar">Salvar e testar</button></div>
+      <a class="btn" href="./#lernota" style="text-align:center;text-decoration:none">📷 Ler uma nota agora</a>
+    </div></details>
     <details class="sec" data-sec="uso"><summary><span class="sico">📊</span><span class="stit"><b>Uso do plano grátis</b><small>Quanto do plano do Firebase foi usado hoje</small></span></summary>
     <div class="sbody">
       <div id="usoTxt" class="muted">Carregando…</div>
@@ -462,6 +478,21 @@ function passosInicio(){const tg=(avTg&&avTg.ids)||{};
    {k:'pix',t:'Chaves Pix (loja e equipe)',d:'',dl:pixLinhas(),ok:true,ir:()=>listaPix()},
    {k:'equipe',t:'Cadastrar sua equipe',d:pessoas.length?pessoas.filter(p=>p.ativo).length+' pessoas com acesso':'Vendedores, freteiros e gerente',ok:pessoas.length>0,ir:()=>mostrarAba('pessoas')},
    {k:'tg',t:'Avisos no Telegram',d:Object.keys(tg).length?Object.keys(tg).length+' pessoa(s) recebendo':'Receber aviso de entrega nova e problema',ok:Object.keys(tg).length>0,ir:()=>abrirAjuste('tg')}]}
+// ---- 🤖 IA da nota (teste): chave do Gemini só neste aparelho (localStorage fr_gemini_key; o mural usa) ----
+function iaStatus(t){const el=$('#iast');if(!el)return;let k='';try{k=localStorage.getItem('fr_gemini_key')||''}catch{}
+  el.innerHTML=t||(k?`✓ Chave salva neste celular (termina em …${esc(k.slice(-4))}).${(()=>{try{const m=localStorage.getItem('fr_gemini_modelo');return m?' Modelo: '+esc(m)+'.':''}catch{return ''}})()}`:'Nenhuma chave salva neste celular ainda.')}
+iaStatus();
+$('#iasalvar')?.addEventListener('click',async()=>{
+  const k=$('#iakey').value.trim();if(!k){toast('Cole a chave do Gemini.');return}
+  iaStatus('⏳ Testando a chave…');
+  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}});
+    if(!r.ok){iaStatus(`<b style="color:var(--bad)">⚠ A chave não funcionou (${r.status}). Confira se copiou inteira.</b>`);return}
+    const l=((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''))
+      .filter(n=>/^gemini-[\d.]+-flash(-latest)?$|^gemini-[\d.]+-flash-preview(-[\d-]+)?$/.test(n)&&!/lite|image|tts|audio|live/.test(n));
+    const v=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[])[1])||0;l.sort((a,b)=>(/preview/.test(a)-/preview/.test(b))||v(b)-v(a));
+    localStorage.setItem('fr_gemini_key',k);localStorage.setItem('fr_gemini_modelo',l[0]||'gemini-2.5-flash');$('#iakey').value='';iaStatus();toast('Chave salva neste celular.')}
+  catch{iaStatus('<b style="color:var(--bad)">⚠ Sem internet ou o Google não respondeu. Tente de novo.</b>')}});
+$('#iaapagar')?.addEventListener('click',()=>{try{localStorage.removeItem('fr_gemini_key');localStorage.removeItem('fr_gemini_modelo')}catch{}iaStatus();toast('Chave apagada deste celular.')});
 function renderInicio(){if(!$('#t-inicio')||$('#t-inicio').hidden)return;
   const d=new Date();$('#ihoje').textContent=`Hoje é ${DIAS_TXT[d.getDay()]}, ${d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}`;
   const ent=dadosAcerto.filter(e=>e.status==='entregue'),pend=dadosAcerto.filter(e=>e.status==='pendente').length;
