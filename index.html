@@ -697,15 +697,21 @@ const IA_ESTADO={modelo:''};
 const comPrazo=(p,ms,valor)=>Promise.race([p,new Promise(ok=>setTimeout(()=>ok(valor),ms))]);
 async function buscaPrazo(url,op,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
   try{return await fetch(url,{...op,signal:c.signal})}catch(e){if(c.signal.aborted){const x=new Error('prazo');x.prazo=true;throw x}throw e}finally{clearTimeout(t)}}
+// lista, na hora, os modelos que ESTA chave pode usar (os nomes mudam; chave nova não tem os antigos → 404)
+async function listarModelos(chave){
+  let todos=[],pag='',st=0;
+  for(let i=0;i<5;i++){let r;try{r=await buscaPrazo(GEMINI_URL+'models?pageSize=200'+(pag?'&pageToken='+encodeURIComponent(pag):''),{headers:{'x-goog-api-key':chave}},12000)}catch{st=-1;break}
+    st=r.status;if(!r.ok)break;const j=await r.json().catch(()=>({}));todos=todos.concat(j.models||[]);pag=j.nextPageToken||'';if(!pag)break}
+  const nomes=todos.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''))
+    .filter(n=>/gemini/.test(n)&&!/image|tts|audio|live|embed|vision|robotics|computer|thinking-exp|learnlm|gemma/.test(n));
+  const v=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[])[1])||0;
+  const nota=n=>(/flash/.test(n)?0:2)+(/lite/.test(n)?1:0)+(/preview|exp/.test(n)?0.5:0)+(/latest/.test(n)?0.2:0); // flash estável primeiro
+  nomes.sort((a,b)=>nota(a)-nota(b)||v(b)-v(a));
+  return {nomes,st}}
 async function modeloGemini(chave){
   try{const m=localStorage.getItem('fr_gemini_modelo');if(m)return m}catch{}
-  let nome='gemini-2.5-flash';
-  try{const r=await buscaPrazo(GEMINI_URL+'models?pageSize=200',{headers:{'x-goog-api-key':chave}},12000);
-    if(r.ok){const l=((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent'))
-        .map(m=>m.name.replace('models/','')).filter(n=>/^gemini-[\d.]+-flash(-latest)?$|^gemini-[\d.]+-flash-preview(-[\d-]+)?$/.test(n)&&!/lite|image|tts|audio|live/.test(n));
-      const v=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[])[1])||0;
-      l.sort((a,b)=>(/preview/.test(a)-/preview/.test(b))||v(b)-v(a));if(l[0])nome=l[0]}}catch{}
-  try{localStorage.setItem('fr_gemini_modelo',nome)}catch{}
+  const {nomes}=await listarModelos(chave);const nome=nomes[0]||'gemini-flash-latest';
+  try{if(nomes[0])localStorage.setItem('fr_gemini_modelo',nome)}catch{}
   return nome}
 // código de barras (CODE-128) ou QR da NF-e/NFC-e → chave de acesso de 44 números → número da nota
 async function chaveDaNota(blob){
@@ -724,9 +730,10 @@ async function lerComIA(blob,texto,formato,comCodigo){
   const b64=await new Promise((ok,nao)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=nao;fr.readAsDataURL(blob)});
   const preferido=await modeloGemini(chave);
   // tenta o modelo escolhido; se demorar ou não existir, tenta os mais rápidos (o usado vai para IA_ESTADO, que a tela mostra)
-  const fila=[...new Set([preferido,'gemini-2.5-flash','gemini-flash-latest','gemini-2.5-flash-lite'])];
-  let r,modelo,ultimoErro='';
-  for(let i=0;i<fila.length;i++){modelo=fila[i];IA_ESTADO.modelo=modelo+(i?' (tentativa '+(i+1)+')':'');
+  const fila=[...new Set([preferido,'gemini-flash-latest','gemini-2.5-flash'])];
+  let r,modelo,ultimoErro='',listou=false,lista=null;
+  for(let i=0;i<fila.length;i++){
+    if(i===1&&!listou){listou=true;lista=await listarModelos(chave);const novos=lista.nomes.filter(n=>!fila.includes(n)).slice(0,3);fila.splice(1,0,...novos)}modelo=fila[i];IA_ESTADO.modelo=modelo+(i?' (tentativa '+(i+1)+')':'');
     const gc={temperature:0,responseMimeType:'application/json',responseSchema:formato};
     const v=parseFloat((modelo.match(/gemini-([\d.]+)/)||[])[1])||0;
     if(/^gemini-2\.5-flash/.test(modelo))gc.thinkingConfig={thinkingBudget:0}; // sem "pensar": responde bem mais rápido
@@ -736,13 +743,15 @@ async function lerComIA(blob,texto,formato,comCodigo){
     try{r=await pedir(corpo);
       if(r.status===400&&gc.thinkingConfig){const t=await r.clone().text().catch(()=>'');if(/think/i.test(t)){delete gc.thinkingConfig;r=await pedir(corpo)}}}
     catch(e){if(e&&e.prazo){ultimoErro='prazo';r=null;continue}throw erroIA('Sem internet ou o Google não respondeu. Tente de novo.')}
-    if(r.status===404||r.status===503||r.status===500){ultimoErro='e'+r.status;if(i===0&&r.status===404){try{localStorage.removeItem('fr_gemini_modelo')}catch{}}r=null;continue}
+    if(r.status===404||r.status===503||r.status===500){ultimoErro='e'+r.status;if(i===0){try{localStorage.removeItem('fr_gemini_modelo')}catch{}}r=null;continue}
     break}
-  if(!r)throw erroIA(ultimoErro==='prazo'?'O Google não respondeu a tempo (tentei '+fila.length+' modelos). Confira a internet (Wi-Fi ou 4G) e tente de novo daqui a pouco.':'O Google está com problema agora ('+ultimoErro.slice(1)+'). Tente de novo daqui a pouco.');
+  if(!r){const info=' [tentei: '+fila.join(', ')+(lista?' · lista '+(lista.st===-1?'sem resposta':lista.st)+': '+(lista.nomes.slice(0,6).join(', ')||'vazia'):'')+']';
+    throw erroIA(ultimoErro==='prazo'?'O Google não respondeu a tempo. Confira a internet (Wi-Fi ou 4G) e tente de novo daqui a pouco.'+info:
+      ultimoErro==='e404'?'O Google não achou nenhum modelo de IA para esta chave. Mande um print desta mensagem para o Claude.'+info:'O Google está com problema agora ('+ultimoErro.slice(1)+'). Tente de novo daqui a pouco.'+info)}
   if(modelo!==preferido){try{localStorage.setItem('fr_gemini_modelo',modelo)}catch{}} // da próxima vez já vai no que funcionou
   if(!r.ok){const t=await r.text().catch(()=>'');
     if(r.status===429)throw erroIA('Passou do limite grátis do Gemini (poucas leituras por minuto). Espere 1 minuto e tente de novo.');
-    if(r.status===400&&/API_KEY|api key/i.test(t)||r.status===403)throw erroIA('A chave do Gemini não funcionou. Confira no Painel de Edição → Ajustes → "🤖 IA da nota".');
+    if(r.status===400&&/API_KEY|api key/i.test(t)||r.status===403||r.status===401)throw erroIA('A chave do Gemini não funcionou. Confira no Painel de Edição → Ajustes → "🤖 IA da nota".');
     throw erroIA('O Gemini deu erro ('+r.status+'). Tente de novo.')}
   const j=await r.json();const txt=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
   let dados;try{dados=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim())}catch{throw erroIA('A IA não conseguiu ler esta foto. Tente uma foto mais reta, com luz e sem tremer.')}

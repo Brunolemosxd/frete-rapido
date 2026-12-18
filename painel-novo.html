@@ -486,12 +486,24 @@ iaStatus();
 $('#iasalvar')?.addEventListener('click',async()=>{
   const k=$('#iakey').value.trim();if(!k){toast('Cole a chave do Gemini.');return}
   iaStatus('⏳ Testando a chave…');
-  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':k}});
-    if(!r.ok){iaStatus(`<b style="color:var(--bad)">⚠ A chave não funcionou (${r.status}). Confira se copiou inteira.</b>`);return}
-    const l=((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''))
-      .filter(n=>/^gemini-[\d.]+-flash(-latest)?$|^gemini-[\d.]+-flash-preview(-[\d-]+)?$/.test(n)&&!/lite|image|tts|audio|live/.test(n));
-    const v=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[])[1])||0;l.sort((a,b)=>(/preview/.test(a)-/preview/.test(b))||v(b)-v(a));
-    localStorage.setItem('fr_gemini_key',k);localStorage.setItem('fr_gemini_modelo',l[0]||'gemini-2.5-flash');$('#iakey').value='';iaStatus();toast('Chave salva neste celular.')}
+  const U='https://generativelanguage.googleapis.com/v1beta/';
+  const busca=async(url,op,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...op,signal:c.signal})}finally{clearTimeout(t)}};
+  try{let todos=[],pag='',st=0;
+    for(let i=0;i<5;i++){const r=await busca(U+'models?pageSize=200'+(pag?'&pageToken='+encodeURIComponent(pag):''),{headers:{'x-goog-api-key':k}},15000);st=r.status;
+      if(!r.ok)break;const j=await r.json();todos=todos.concat(j.models||[]);pag=j.nextPageToken||'';if(!pag)break}
+    if(st===400||st===401||st===403){iaStatus(`<b style="color:var(--bad)">⚠ A chave não funcionou (${st}). Confira se copiou inteira.</b>`);return}
+    const l=todos.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''))
+      .filter(n=>/gemini/.test(n)&&!/image|tts|audio|live|embed|vision|robotics|computer|thinking-exp|learnlm|gemma/.test(n));
+    const v=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[])[1])||0,nota=n=>(/flash/.test(n)?0:2)+(/lite/.test(n)?1:0)+(/preview|exp/.test(n)?0.5:0)+(/latest/.test(n)?0.2:0);
+    l.sort((a,b)=>nota(a)-nota(b)||v(b)-v(a));
+    const testar=[...new Set([...l.slice(0,5),'gemini-flash-latest'])];let ok='',erros=[];
+    for(const m of testar){iaStatus('⏳ Testando o modelo '+esc(m)+'…');
+      try{const r=await busca(U+'models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},
+          body:JSON.stringify({contents:[{parts:[{text:'Responda só: ok'}]}],generationConfig:{maxOutputTokens:20}})},25000);
+        if(r.ok){ok=m;break}erros.push(m+' '+r.status);if(r.status===401||r.status===403){break}}
+      catch{erros.push(m+' sem resposta')}}
+    if(!ok){iaStatus(`<b style="color:var(--bad)">⚠ Nenhum modelo respondeu. Mande um print disto para o Claude.</b><br><small>Lista (${st}): ${esc(l.slice(0,8).join(', ')||'vazia')}<br>Testei: ${esc(erros.join(' · '))}</small>`);return}
+    localStorage.setItem('fr_gemini_key',k);localStorage.setItem('fr_gemini_modelo',ok);$('#iakey').value='';iaStatus();toast('Chave salva neste celular. Modelo: '+ok)}
   catch{iaStatus('<b style="color:var(--bad)">⚠ Sem internet ou o Google não respondeu. Tente de novo.</b>')}});
 $('#iaapagar')?.addEventListener('click',()=>{try{localStorage.removeItem('fr_gemini_key');localStorage.removeItem('fr_gemini_modelo')}catch{}iaStatus();toast('Chave apagada deste celular.')});
 function renderInicio(){if(!$('#t-inicio')||$('#t-inicio').hidden)return;
