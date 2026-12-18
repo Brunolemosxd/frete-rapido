@@ -688,10 +688,14 @@ function canhotoDe(d){d=d||{};const t=x=>String(x==null?'':x).trim();
 const canhotoTxt=c=>c&&typeof c==='object'?CANHOTO_CAMPOS.filter(([k])=>c[k]).map(([k,t])=>t+': '+c[k]).join(' · '):'';
 const erroIA=m=>Object.assign(new Error(m),{msg:m});
 // escolhe o melhor modelo "Flash" que a chave pode usar (o Google troca os nomes de tempos em tempos); guarda no aparelho
+// nada da IA pode ficar esperando para sempre (Xiaomi travava em "Lendo a nota…")
+const comPrazo=(p,ms,valor)=>Promise.race([p,new Promise(ok=>setTimeout(()=>ok(valor),ms))]);
+async function buscaPrazo(url,op,ms){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{return await fetch(url,{...op,signal:c.signal})}catch(e){if(c.signal.aborted){const x=new Error('prazo');x.prazo=true;throw x}throw e}finally{clearTimeout(t)}}
 async function modeloGemini(chave){
   try{const m=localStorage.getItem('fr_gemini_modelo');if(m)return m}catch{}
   let nome='gemini-2.5-flash';
-  try{const r=await fetch(GEMINI_URL+'models?pageSize=200',{headers:{'x-goog-api-key':chave}});
+  try{const r=await buscaPrazo(GEMINI_URL+'models?pageSize=200',{headers:{'x-goog-api-key':chave}},12000);
     if(r.ok){const l=((await r.json()).models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent'))
         .map(m=>m.name.replace('models/','')).filter(n=>/^gemini-[\d.]+-flash(-latest)?$|^gemini-[\d.]+-flash-preview(-[\d-]+)?$/.test(n)&&!/lite|image|tts|audio|live/.test(n));
       const v=n=>parseFloat((n.match(/gemini-([\d.]+)/)||[])[1])||0;
@@ -709,15 +713,16 @@ async function chaveDaNota(blob){
 async function lerNotaIA(blob){return lerComIA(blob,NOTA_IA_TEXTO,NOTA_IA_FORMATO,true)}
 async function lerComIA(blob,texto,formato,comCodigo){
   let chave='';try{chave=localStorage.getItem('fr_gemini_key')||''}catch{}
-  const codigo=comCodigo?await chaveDaNota(blob):null;
-  if(!chave)throw erroIA('Falta a chave do Gemini. No Painel de Edição → Ajustes → "🤖 IA da nota", cole a chave e toque em Salvar (fica só neste celular).');
+  if(!chave)throw erroIA('Falta a chave do Gemini neste celular. No Painel de Edição → Ajustes → ⚙ Sistema → "🤖 IA da nota", cole a chave e toque em Salvar e testar.');
+  const codigo=comCodigo?await comPrazo(chaveDaNota(blob),4000,null):null;
   const b64=await new Promise((ok,nao)=>{const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=nao;fr.readAsDataURL(blob)});
   const modelo=await modeloGemini(chave);
   const corpo={contents:[{parts:[{inline_data:{mime_type:blob.type||'image/jpeg',data:b64}},{text:texto}]}],
     generationConfig:{temperature:0,responseMimeType:'application/json',responseSchema:formato}};
+  if(/^gemini-2\.5-flash/.test(modelo))corpo.generationConfig.thinkingConfig={thinkingBudget:0}; // sem "pensar": responde bem mais rápido
   let r;
-  try{r=await fetch(GEMINI_URL+'models/'+encodeURIComponent(modelo)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':chave},body:JSON.stringify(corpo)})}
-  catch{throw erroIA('Sem internet ou o Google não respondeu. Tente de novo.')}
+  try{r=await buscaPrazo(GEMINI_URL+'models/'+encodeURIComponent(modelo)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':chave},body:JSON.stringify(corpo)},75000)}
+  catch(e){throw erroIA(e&&e.prazo?'O Google demorou demais para responder (mais de 1 minuto). Confira a internet e tente de novo.':'Sem internet ou o Google não respondeu. Tente de novo.')}
   if(!r.ok){const t=await r.text().catch(()=>'');
     if(r.status===404){try{localStorage.removeItem('fr_gemini_modelo')}catch{}throw erroIA('O modelo do Gemini mudou de nome. Toque de novo em "Ler nota com IA".')}
     if(r.status===429)throw erroIA('Passou do limite grátis do Gemini (poucas leituras por minuto). Espere 1 minuto e tente de novo.');
@@ -784,12 +789,12 @@ function abrirCanhotos(){if(!me||!me.admin)return;
         anotar(c?'Editou um canhoto':'Guardou um canhoto','🧾 Canhoto'+(d.nota?' nota '+d.nota:''),hoje());toast('Canhoto guardado.');
         if(reg.mes!==mes)mes=reg.mes;await carregar()}
       catch(e){console.error(e);bt.disabled=false;bt.textContent='Salvar canhoto';toast(e?.code==='permission-denied'?'Falta publicar as regras novas no Firebase.':'Não consegui salvar. Tente de novo.')}};
-    if(blob)(async()=>{const box=sh.querySelector('#cbox');box.innerHTML='⏳ Lendo o canhoto… (uns 5 a 20 segundos)';
-      try{const r=await lerComIA(blob,CANHOTO_IA_TEXTO,CANHOTO_IA_FORMATO);const d=canhotoDe(r.dados),achou=[];
+    if(blob)(async()=>{const box=sh.querySelector('#cbox'),t0=Date.now(),seg=()=>{if(!box.isConnected)return clearInterval(tic);box.innerHTML=`⏳ Lendo o canhoto… ${Math.round((Date.now()-t0)/1000)} s <small>(normal: 5 a 30 segundos; desiste sozinho em 1 minuto)</small>`};const tic=setInterval(seg,1000);seg();
+      try{const r=await lerComIA(blob,CANHOTO_IA_TEXTO,CANHOTO_IA_FORMATO);clearInterval(tic);const d=canhotoDe(r.dados),achou=[];
         CANHOTO_CAMPOS.forEach(([k,t])=>{const el=sh.querySelector('#cc_'+k);if(!el)return;el.value=d[k]||'';if(d[k]){el.classList.add('iafill');achou.push(t)}});
         box.innerHTML=`<b>🧾 Lido: ${achou.length?esc(achou.join(', ')):'nada'}.</b> O que não estava escrito de caneta ficou em branco. <b>Confira com a foto antes de salvar.</b>`;
         anotar('Leu um canhoto com IA','🧾 '+(d.nota?'Nota '+d.nota:'canhoto'),hoje())}
-      catch(e){console.error(e);box.innerHTML='⚠ '+esc(e.msg||'Não consegui ler o canhoto. Tente de novo, com a foto reta e com luz.')+' Você pode digitar os dados e salvar mesmo assim.'}})()}
+      catch(e){console.error(e);clearInterval(tic);box.innerHTML='⚠ '+esc(e.msg||'Não consegui ler o canhoto. Tente de novo, com a foto reta e com luz.')+' Você pode digitar os dados e salvar mesmo assim.'}})()}
   carregar()}
 function abrirLerNota(){if(location.hash==='#canhoto'){try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}if(me&&me.admin)abrirCanhotos();return}if(location.hash!=='#lernota')return;try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
   if(!me||!me.admin)return;abrirForm();setTimeout(()=>document.querySelector('#fia')?.click(),300)}
@@ -1816,10 +1821,10 @@ function abrirForm(ed){
       const b=await obterFoto(1500,.85);if(!b)return;
       fotoBlob=b;q('#fotobox').classList.remove('err');if(fotoPrev&&fotoPrev.startsWith('blob:'))URL.revokeObjectURL(fotoPrev);fotoPrev=URL.createObjectURL(b);sync();
       const box=q('#fiabox'),bt=q('#fia');box.hidden=false;bt.disabled=true;bt.textContent='🤖 Lendo a nota…';
-      box.innerHTML='⏳ Lendo a nota… (uns 5 a 20 segundos)';
-      try{const r=await lerNotaIA(b);preencherIA(r)}
-      catch(e){console.error(e);box.innerHTML='⚠ '+esc(e.msg||'Não consegui ler a nota. Tente de novo, com a foto reta e com luz.')}
-      finally{bt.disabled=false;bt.innerHTML='📷 Ler nota com IA <small>(teste, só você vê)</small>'}});
+      const t0=Date.now(),seg=()=>{const n=Math.round((Date.now()-t0)/1000);box.innerHTML=`⏳ Lendo a nota… ${n} s <small>(normal: 5 a 30 segundos; desiste sozinho em 1 minuto)</small>`};seg();const tic=setInterval(seg,1000);
+      try{const r=await lerNotaIA(b);clearInterval(tic);preencherIA(r)}
+      catch(e){clearInterval(tic);console.error(e);box.innerHTML='⚠ '+esc(e.msg||'Não consegui ler a nota. Tente de novo, com a foto reta e com luz.')}
+      finally{clearInterval(tic);bt.disabled=false;bt.innerHTML='📷 Ler nota com IA <small>(teste, só você vê)</small>'}});
     function preencherIA(r){
       const d=r.dados||{},marcar=sel=>q(sel).classList.add('iafill'),usado=[];
       s.querySelectorAll('.iafill').forEach(x=>x.classList.remove('iafill'));

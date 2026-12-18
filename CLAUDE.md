@@ -191,9 +191,9 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   Inscrição morta (404/410) é apagada. Regra nova `match /push/{id}`. Teste local: tpush (mural) e mock do fetch (robô); push de verdade não dá aqui.
   Codigo.gs: corrigido o filtro do aviso "alteração" (desde 13/12 os nomes das ações mudaram; precisa colar de novo para valer).
 - 🤖 LER NOTA COM IA (18/12, TESTE, SÓ O BRUNO): no formulário de nova entrega do mural, botão roxo "📷 Ler nota com IA" (#fia, só `me.admin`).
-  `obterFoto(1500,.85)` → vira a foto da nota (como o 📷 normal) → `chaveDaNota` (BarcodeDetector: CODE-128/QR da NF-e → chave de 44 números →
+  `obterFoto(1500,.85)` → vira a foto da nota (como o 📷 normal) → `chaveDaNota` (BarcodeDetector, no máximo 4 s: CODE-128/QR da NF-e → chave de 44 números →
   número da nota; dados do cliente NÃO vêm na chave) → `lerNotaIA` manda direto do celular para o Gemini (v1beta generateContent, header
-  x-goog-api-key, JSON com `responseSchema` NOTA_IA_FORMATO, temperatura 0) → `preencherIA` preenche nome/sobrenome, telefone, rua (sem número),
+  x-goog-api-key, JSON com `responseSchema` NOTA_IA_FORMATO, temperatura 0, 2.5-flash sem "pensar" (thinkingBudget 0); prazos `buscaPrazo`: lista 12 s, leitura 75 s; contador de segundos na caixa — 18/12 travava para sempre no Xiaomi) → `preencherIA` preenche nome/sobrenome, telefone, rua (sem número),
   número, complemento, bairro (só se bater com UM da tabela; senão fica vermelho para escolher), produtos (local em branco) e observação;
   campos preenchidos ficam roxos (.iafill) + caixa .iabox com nº/data da nota e cidade. Dia, turno, frete, loja/depósito e notas: ele escolhe.
   Chave: painel-novo → Ajustes → ⚙ Sistema → "🤖 IA da nota (teste)" (localStorage `fr_gemini_key`, SÓ no aparelho; nunca no código/Firebase);
