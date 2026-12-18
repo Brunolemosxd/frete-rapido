@@ -498,14 +498,17 @@ $('#iasalvar')?.addEventListener('click',async()=>{
     l.sort((a,b)=>nota(a)-nota(b)||v(b)-v(a));
     const testar=[...new Set([...l.slice(0,5),'gemini-flash-latest'])];let ok='',erros=[];
     for(const m of testar){iaStatus('⏳ Testando o modelo '+esc(m)+'…');
-      try{const r=await busca(U+'models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},
-          body:JSON.stringify({contents:[{parts:[{text:'Responda só: ok'}]}],generationConfig:{maxOutputTokens:20}})},25000);
-        if(r.ok){ok=m;break}erros.push(m+' '+r.status);if(r.status===401||r.status===403){break}}
-      catch{erros.push(m+' sem resposta')}}
+      let modo=-1;
+      for(const [mi,ver] of [[0,'v1beta/'],[2,'v1/']]){
+        try{const r=await busca('https://generativelanguage.googleapis.com/'+ver+'models/'+encodeURIComponent(m)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},
+            body:JSON.stringify({contents:[{role:'user',parts:[{text:'Responda só: ok'}]}]})},25000);
+          if(r.ok){modo=mi;break}let msg='';try{msg=(await r.json()).error.message}catch{}erros.push(m+(mi?' (v1)':'')+' '+r.status+(msg?' '+String(msg).slice(0,90):''));if(r.status===401||r.status===403||r.status===429)break}
+        catch{erros.push(m+' sem resposta');break}}
+      if(modo>=0){ok=m;localStorage.setItem('fr_gemini_modo',String(modo));break}}
     if(!ok){iaStatus(`<b style="color:var(--bad)">⚠ Nenhum modelo respondeu. Mande um print disto para o Claude.</b><br><small>Lista (${st}): ${esc(l.slice(0,8).join(', ')||'vazia')}<br>Testei: ${esc(erros.join(' · '))}</small>`);return}
     localStorage.setItem('fr_gemini_key',k);localStorage.setItem('fr_gemini_modelo',ok);$('#iakey').value='';iaStatus();toast('Chave salva neste celular. Modelo: '+ok)}
   catch{iaStatus('<b style="color:var(--bad)">⚠ Sem internet ou o Google não respondeu. Tente de novo.</b>')}});
-$('#iaapagar')?.addEventListener('click',()=>{try{localStorage.removeItem('fr_gemini_key');localStorage.removeItem('fr_gemini_modelo')}catch{}iaStatus();toast('Chave apagada deste celular.')});
+$('#iaapagar')?.addEventListener('click',()=>{try{localStorage.removeItem('fr_gemini_key');localStorage.removeItem('fr_gemini_modelo');localStorage.removeItem('fr_gemini_modo')}catch{}iaStatus();toast('Chave apagada deste celular.')});
 function renderInicio(){if(!$('#t-inicio')||$('#t-inicio').hidden)return;
   const d=new Date();$('#ihoje').textContent=`Hoje é ${DIAS_TXT[d.getDay()]}, ${d.toLocaleDateString('pt-BR',{day:'numeric',month:'long'})}`;
   const ent=dadosAcerto.filter(e=>e.status==='entregue'),pend=dadosAcerto.filter(e=>e.status==='pendente').length;
