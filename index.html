@@ -253,8 +253,9 @@ section.hr h3{color:#6b3fd0;font-size:14px}
 .lxpor{color:var(--bad)}.lxmot{font-size:15px}
 .normvazio{border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--muted)}
 .domaviso.prioaviso{background:#fbe7e7;color:#5c1414;border-color:#c53030}
-.iabtn,.canh .btn.iabtn{background:linear-gradient(90deg,#6b3fd0,#1f5fae);color:#fff;border:0;font-weight:800}
+.iabtn,.canh .btn.iabtn,#canscr .btn.iabtn{background:linear-gradient(90deg,#6b3fd0,#1f5fae);color:#fff;border:0;font-weight:800}
 .iabox{margin-top:8px;border-radius:12px;padding:10px 12px;background:#efe7fd;color:#2b1060;border:2px solid #8b5cf6;font-size:15px;line-height:1.4}
+.canlst{display:grid;gap:8px;margin-top:10px}.canit{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:4px}.canit .cl{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:14px}.canit .cl span{color:var(--muted)}.canit .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.canit .acts .btn{flex:1;min-width:0;padding:8px}.canfoto{max-width:100%;border-radius:10px;margin-top:6px}.canmes{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
 .canh .cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.canh .cgrid label{display:grid;gap:3px;font-size:13px;font-weight:700;color:var(--muted)}.canh .cgrid input{font-weight:400}
 .iabox b{color:#2b1060}.iabox ul{margin:4px 0 0;padding-left:18px}
 .iafill{outline:3px solid #8b5cf6!important;outline-offset:1px;background:#f6f1ff!important;color:#1b1030!important}
@@ -291,7 +292,7 @@ textarea.postit-in{background:#fff3a6;color:#3d3500;border-color:#e6d36a}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;font-weight:600;font-size:15px}
 .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
-input[type=text],input[type=date],input[type=time],input[type=tel],textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}
+input[type=text],input[type=search],input[type=date],input[type=time],input[type=tel],textarea{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg)}
 .row{display:flex;gap:8px;align-items:center}
 .row>input{flex:1;min-width:0}
 .req{color:var(--bad)}
@@ -440,7 +441,7 @@ input.err{border-color:var(--bad)}
   <div class="wrap">
     <div class="top"><h1>Frete <span>Rápido</span></h1><a href="painel-novo.html" id="upainel" class="trocar" hidden>⚙️ Painel de Edição</a></div>
     <div style="display:flex;justify-content:flex-end"><span class="sync" id="sync">Conectando…</span></div>
-    <div class="usr"><span id="unome"></span><button type="button" id="unormas">📜 Normas</button><button type="button" id="unotif" hidden>🔔 Notificações</button><button type="button" id="uconsultar" hidden>🔎 Consultar</button><button type="button" id="ualerta" hidden>🌦️ Avisos</button><button type="button" id="ulixo" hidden>🗑️ Lixeira</button><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div>
+    <div class="usr"><span id="unome"></span><button type="button" id="unormas">📜 Normas</button><button type="button" id="unotif" hidden>🔔 Notificações</button><button type="button" id="uconsultar" hidden>🔎 Consultar</button><button type="button" id="ualerta" hidden>🌦️ Avisos</button><button type="button" id="ucanhoto" hidden>🧾 Canhotos</button><button type="button" id="ulixo" hidden>🗑️ Lixeira</button><button type="button" data-tema></button><button type="button" id="usair">Sair</button></div>
     <div class="days" id="days" role="tablist" aria-label="Dias"></div>
   </div>
 </header>
@@ -726,7 +727,71 @@ async function lerComIA(blob,texto,formato,comCodigo){
   let dados;try{dados=JSON.parse(txt.replace(/^```(json)?|```$/g,'').trim())}catch{throw erroIA('A IA não conseguiu ler esta foto. Tente uma foto mais reta, com luz e sem tremer.')}
   return {dados,chave:codigo,modelo}}
 // atalho do painel: index.html#lernota abre "Nova entrega" já com a leitura por IA (só o Bruno)
-function abrirLerNota(){if(location.hash!=='#lernota')return;try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
+// 🧾 CANHOTOS (só o Bruno): tela separada da entrega. Lista por mês (canhotos, campo mes) e foto à parte (canhotofotos).
+const CAN_MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const canCopia=c=>CANHOTO_CAMPOS.filter(([k])=>c[k]).map(([k,t])=>t+': '+c[k]).join('\n');
+function abrirCanhotos(){if(!me||!me.admin)return;
+  let mes=hoje().slice(0,7),lista=[],busca='',carregando=true;
+  const mesTxt=m=>CAN_MESES[+m.slice(5)-1]+' de '+m.slice(0,4);
+  const somaMes=m=>{const d=new Date(+m.slice(0,4),+m.slice(5)-1+m2,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};let m2=0;
+  async function carregar(){carregando=true;tela();
+    try{const r=await db.collection('canhotos').where('mes','==',mes).get();lista=r.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.em||0)-(a.em||0))}
+    catch(e){console.error(e);lista=[];toast(e?.code==='permission-denied'?'Falta publicar as regras novas no Firebase.':'Não consegui abrir os canhotos.')}
+    carregando=false;tela()}
+  const ver=()=>{const b=busca.trim().toLowerCase(),bd=soDig(b);return b?lista.filter(c=>CANHOTO_CAMPOS.some(([k])=>{const v=String(c[k]||'').toLowerCase();return v.includes(b)||(bd&&soDig(v).includes(bd))})):lista};
+  function tela(){const sh=document.querySelector('#canscr');const html=`<h2>🧾 Canhotos</h2>
+    <p class="muted" style="margin:0 0 8px">Separado das entregas. Tire a foto do canhoto assinado: a IA lê o número da nota e o que foi escrito de caneta.</p>
+    <button type="button" class="btn iabtn" id="canler" style="width:100%">📷 Ler canhoto com IA</button>
+    <button type="button" class="btn" id="canmao" style="width:100%;margin-top:6px">✍️ Digitar sem foto</button>
+    <div class="canmes"><button type="button" class="btn" data-m="-1">‹</button><b>${mesTxt(mes)}</b><button type="button" class="btn" data-m="1">›</button></div>
+    <div class="field" style="margin:0"><input type="search" id="canbusca" placeholder="🔎 Procurar nº da nota, O.V., CPF…" value="${esc(busca)}"></div>
+    <div class="canlst">${carregando?'<p class="muted">Carregando…</p>':ver().length?ver().map(c=>`<div class="canit" data-id="${esc(c.id)}">
+      <div class="cl">${CANHOTO_CAMPOS.filter(([k])=>c[k]).map(([k,t])=>`<span>${t}</span><b>${esc(c[k])}</b>`).join('')}</div>
+      <small class="muted">Guardado ${esc(c.em?new Date(c.em).toLocaleDateString('pt-BR')+' às '+horaCurta(c.em):'')}</small>
+      <div class="acts">${c.temFoto?'<button type="button" class="btn" data-a="foto">🖼️ Foto</button>':''}<button type="button" class="btn" data-a="copiar">📋 Copiar</button><button type="button" class="btn" data-a="editar">✏️ Editar</button><button type="button" class="btn bad" data-a="apagar">Apagar</button></div>
+      <div data-f></div></div>`).join(''):`<p class="muted">${busca?'Nada encontrado neste mês.':'Nenhum canhoto guardado neste mês.'}</p>`}</div>`;
+    if(sh){sh.innerHTML=html;ligar(sh)}else abrirSheet(`<div id="canscr">${html}</div>`,root=>ligar(root.querySelector('#canscr')))}
+  function ligar(sh){
+    sh.querySelector('#canler').onclick=async()=>{const b=await obterFoto(1500,.85);if(b)formulario(null,b)};
+    sh.querySelector('#canmao').onclick=()=>formulario(null,null);
+    sh.querySelectorAll('[data-m]').forEach(x=>x.onclick=()=>{m2=+x.dataset.m;mes=somaMes(mes);m2=0;carregar()});
+    const bu=sh.querySelector('#canbusca');bu.oninput=()=>{busca=bu.value;const pos=bu.selectionStart;tela();const n=document.querySelector('#canbusca');n.focus();try{n.setSelectionRange(pos,pos)}catch{}};
+    sh.querySelectorAll('.canit [data-a]').forEach(x=>x.onclick=async()=>{const it=x.closest('.canit'),c=lista.find(y=>y.id===it.dataset.id);if(!c)return;
+      if(x.dataset.a==='copiar'){try{await navigator.clipboard.writeText(canCopia(c));toast('Copiado.')}catch{toast('Não consegui copiar.')}}
+      else if(x.dataset.a==='editar')formulario(c,null);
+      else if(x.dataset.a==='foto'){const f=it.querySelector('[data-f]');if(f.innerHTML){f.innerHTML='';return}f.textContent='Abrindo a foto…';
+        try{const d=await db.collection('canhotofotos').doc(c.id).get();f.innerHTML=d.exists&&d.data().foto?`<img class="canfoto" src="${d.data().foto}" alt="Foto do canhoto">`:'Sem foto.'}catch{f.textContent='Não consegui abrir a foto.'}}
+      else if(x.dataset.a==='apagar'){if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Toque de novo para apagar';setTimeout(()=>{if(x.isConnected){delete x.dataset.ok;x.textContent='Apagar'}},4000);return}
+        try{await db.collection('canhotos').doc(c.id).delete();if(c.temFoto)await db.collection('canhotofotos').doc(c.id).delete().catch(()=>{});lista=lista.filter(y=>y!==c);anotar('Apagou um canhoto','🧾 Canhoto'+(c.nota?' nota '+c.nota:''),hoje());tela()}
+        catch{toast('Não consegui apagar.')}}})}
+  function formulario(c,blob){const ant=c||{};let foto=blob,prev=blob?URL.createObjectURL(blob):'';
+    const sh=document.querySelector('#canscr');
+    sh.innerHTML=`<h2>🧾 ${c?'Editar canhoto':'Novo canhoto'}</h2>
+      ${prev?`<img class="canfoto" src="${prev}" alt="Foto do canhoto" style="max-height:220px;object-fit:contain;width:100%">`:''}
+      <div class="iabox" id="cbox" ${blob?'':'hidden'}></div>
+      <div class="canh"><div class="cgrid">${CANHOTO_CAMPOS.map(([k,t,ph])=>`<label>${t}<input type="text" id="cc_${k}" autocomplete="off" placeholder="${ph}" value="${esc(ant[k]||'')}"></label>`).join('')}</div></div>
+      <div class="actions two" style="margin-top:12px"><button type="button" class="btn" id="cvolta">Cancelar</button><button type="button" class="btn ok" id="csalva">Salvar canhoto</button></div>`;
+    sh.querySelector('#cvolta').onclick=()=>tela();
+    sh.querySelector('#csalva').onclick=async()=>{const d={};CANHOTO_CAMPOS.forEach(([k])=>{const v=sh.querySelector('#cc_'+k).value.trim();if(v)d[k]=v});
+      if(!Object.keys(d).length){toast('Preencha pelo menos um campo.');return}
+      const bs=sh.querySelector('#csalva');if(d.nota&&!c&&!bs.dataset.ok&&lista.some(y=>y.nota===d.nota)){bs.dataset.ok=1;bs.textContent='Guardar mesmo assim';toast('Já tem um canhoto da nota '+d.nota+' neste mês.');return}
+      const bt=sh.querySelector('#csalva');bt.disabled=true;bt.textContent='Salvando…';
+      try{const id=c?c.id:'c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+        const reg={...d,mes:c?c.mes:hoje().slice(0,7),em:c?c.em:Date.now(),atualizadoEm:Date.now(),por:me.nome,temFoto:!!(foto||ant.temFoto)};
+        CANHOTO_CAMPOS.forEach(([k])=>{if(!(k in d))reg[k]=null});
+        if(foto)await db.collection('canhotofotos').doc(id).set({foto:await fotoGrande(foto),em:Date.now()});
+        await db.collection('canhotos').doc(id).set(reg);
+        anotar(c?'Editou um canhoto':'Guardou um canhoto','🧾 Canhoto'+(d.nota?' nota '+d.nota:''),hoje());toast('Canhoto guardado.');
+        if(reg.mes!==mes)mes=reg.mes;await carregar()}
+      catch(e){console.error(e);bt.disabled=false;bt.textContent='Salvar canhoto';toast(e?.code==='permission-denied'?'Falta publicar as regras novas no Firebase.':'Não consegui salvar. Tente de novo.')}};
+    if(blob)(async()=>{const box=sh.querySelector('#cbox');box.innerHTML='⏳ Lendo o canhoto… (uns 5 a 20 segundos)';
+      try{const r=await lerComIA(blob,CANHOTO_IA_TEXTO,CANHOTO_IA_FORMATO);const d=canhotoDe(r.dados),achou=[];
+        CANHOTO_CAMPOS.forEach(([k,t])=>{const el=sh.querySelector('#cc_'+k);if(!el)return;el.value=d[k]||'';if(d[k]){el.classList.add('iafill');achou.push(t)}});
+        box.innerHTML=`<b>🧾 Lido: ${achou.length?esc(achou.join(', ')):'nada'}.</b> O que não estava escrito de caneta ficou em branco. <b>Confira com a foto antes de salvar.</b>`;
+        anotar('Leu um canhoto com IA','🧾 '+(d.nota?'Nota '+d.nota:'canhoto'),hoje())}
+      catch(e){console.error(e);box.innerHTML='⚠ '+esc(e.msg||'Não consegui ler o canhoto. Tente de novo, com a foto reta e com luz.')+' Você pode digitar os dados e salvar mesmo assim.'}})()}
+  carregar()}
+function abrirLerNota(){if(location.hash==='#canhoto'){try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}if(me&&me.admin)abrirCanhotos();return}if(location.hash!=='#lernota')return;try{history.replaceState(history.state,'',location.pathname+location.search)}catch{}
   if(!me||!me.admin)return;abrirForm();setTimeout(()=>document.querySelector('#fia')?.click(),300)}
 function pegarFoto(cb){obterFoto(1600,.8).then(b=>{if(b)cb(b)})}
 const condTag=e=>e.condominio?'<span class="tag">🏢 Condomínio</span>':'';
@@ -1345,7 +1410,6 @@ function abrirDetalhe(id){
     <div><span class="lbl">Pagamento do frete</span><br>${{entrega:'Cobrar na entrega'+(e.frete?' — '+real(e.frete):''),cartao:'💳 Cobrar no cartão de crédito na entrega'+(e.frete?' — '+real(e.frete):''),pix:'Já pago no Pix',junto:'Dinheiro junto com a nota',nota:'<b style="color:var(--bad)">🧾 Frete na nota</b>',vendedor:'Por conta do vendedor '+esc(e.fretePor||''),pago:'Já pago'}[pagamentoDe(e)]}</div>
     ${its.length?`<div><span class="lbl">Produtos</span><ul>${its.map(i=>`<li>${esc(qtdNome(i))}${i.local?' — '+locHTML(i.local):''}</li>`).join('')}</ul></div>`:''}
     ${e.observacao?`<div class="obsnota"><b>📝 Observação:</b> ${esc(e.observacao)}</div>`:''}
-    ${me&&me.admin&&e.canhoto?`<div class="iabox"><b>🧾 Canhoto</b><div class="cgrid" style="display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:4px">${CANHOTO_CAMPOS.filter(([k])=>e.canhoto[k]).map(([k,t])=>`<span>${t}</span><b>${esc(e.canhoto[k])}</b>`).join('')}</div></div>`:''}
     ${e.criadoPorNome?`<div><span class="lbl">Lançada por</span><br>${esc(e.criadoPorNome)}</div>`:''}
     ${(e.postits||[]).length?`<div><span class="lbl">Post-its</span><div class="postits">${e.postits.map((p,i)=>`<div class="postit full"><div class="tx">${esc(p.texto)}<div class="pm">${esc([quando(p.em),p.porNome].filter(Boolean).join(' · '))}</div></div>${P.postit?`<button type="button" data-rm="${i}" aria-label="Tirar post-it">×</button>`:''}</div>`).join('')}</div></div>`:''}
 </div>
@@ -1532,6 +1596,7 @@ const blocosNormas=l=>l.map(([ic,t,x])=>`<div class="normbloco"><h3>${ic} ${t}</
 function normasHTML(aba){
   if(aba==='loja')return '<p class="muted" style="margin:0">Regras das entregas feitas pela nossa loja.</p><div class="normok">🤝 Normas combinadas com o gerente <b>Jonas</b>.</div>'+blocosNormas(NORMAS_LOJA);
   return '<p class="muted" style="margin:0">Resumo da política de frete do site colombo.com.br.</p>'+blocosNormas(NORMAS_SITE)}
+$('#ucanhoto').addEventListener('click',abrirCanhotos);
 $('#unormas').addEventListener('click',()=>{let aba='loja';
   const tela=()=>`<h2>📜 Normas de entrega</h2><div class="chips normabas"><button type="button" class="chip" data-na="loja" aria-pressed="${aba==='loja'}">🏪 Nossa loja</button><button type="button" class="chip" data-na="site" aria-pressed="${aba==='site'}">🌐 Site Colombo</button></div>
     ${normasHTML(aba)}<button type="button" class="btn" data-x>Fechar</button>`;
@@ -1599,10 +1664,6 @@ function abrirForm(ed){
       <div class="field"><span class="lbl">Foto da nota (opcional)</span><div class="photobtn" id="fotobox"><div class="thumb" id="fthumb"></div><button type="button" class="btn" id="fbtn">📷 Tirar foto</button></div>
         <div class="fextras" id="fextras"></div><button type="button" class="btn addbtn" id="fmaisfoto">+ Outra foto da nota</button>
         ${me&&me.admin?`<button type="button" class="btn iabtn" id="fia">📷 Ler nota com IA <small>(teste, só você vê)</small></button><div class="iabox" id="fiabox" hidden></div>`:''}</div>
-      ${me&&me.admin?`<div class="field canh" id="fcanh"><span class="lbl">🧾 Canhoto da Colombo (só você vê)</span>
-        <button type="button" class="btn iabtn" id="fcia">🧾 Ler canhoto com IA <small>(o que foi escrito de caneta)</small></button>
-        <div class="iabox" id="fciabox" hidden></div>
-        <div class="cgrid">${CANHOTO_CAMPOS.map(([k,t,ph])=>`<label>${t}<input type="text" id="fc_${k}" autocomplete="off" placeholder="${ph}"></label>`).join('')}</div></div>`:''}
       <div class="field"><span class="lbl">Notas ${R} — quantas e onde estão</span><div class="notas2" id="fnotas">
         <div class="cont loja"><span>Na loja</span><div class="step"><button type="button" data-n="notasLoja" data-d="-1" aria-label="Uma nota a menos na loja">−</button><b id="nloja">0</b><button type="button" data-n="notasLoja" data-d="1" aria-label="Uma nota a mais na loja">+</button></div></div>
         <div class="cont dep"><span>No depósito</span><div class="step"><button type="button" data-n="notasDeposito" data-d="-1" aria-label="Uma nota a menos no depósito">−</button><b id="ndep">0</b><button type="button" data-n="notasDeposito" data-d="1" aria-label="Uma nota a mais no depósito">+</button></div></div>
@@ -1791,19 +1852,6 @@ function abrirForm(ed){
         ${baiAviso?`<li style="color:#b00020">${baiAviso}</li>`:''}${itens.length?'<li>Diga se cada produto está na <b>loja</b> ou no <b>depósito</b> e quantas notas tem.</li>':''}<li>Turno, dia e frete: escolha você.</li></ul>`;
       anotar('Leu uma nota com IA','🤖 '+(nome||'nota'),st.data);
     }
-    // 🧾 CANHOTO COM IA (só o Bruno): foto do canhoto assinado → campos de caneta; a foto vai como "outra foto da nota"
-    if(q('#fcanh')){const c=st.canhoto||{};CANHOTO_CAMPOS.forEach(([k])=>{q('#fc_'+k).value=c[k]||''})}
-    q('#fcia')?.addEventListener('click',async()=>{
-      const b=await obterFoto(1500,.85);if(!b)return;
-      extras.push({blob:b,prev:URL.createObjectURL(b)});sync();
-      const box=q('#fciabox'),bt=q('#fcia');box.hidden=false;bt.disabled=true;bt.textContent='🧾 Lendo o canhoto…';box.innerHTML='⏳ Lendo o canhoto… (uns 5 a 20 segundos)';
-      try{const r=await lerComIA(b,CANHOTO_IA_TEXTO,CANHOTO_IA_FORMATO);const d=canhotoDe(r.dados),achados=[];
-        s.querySelectorAll('.cgrid .iafill').forEach(x=>x.classList.remove('iafill'));
-        CANHOTO_CAMPOS.forEach(([k,t])=>{const el=q('#fc_'+k);el.value=d[k]||'';if(d[k]){el.classList.add('iafill');achados.push(t)}});
-        box.innerHTML=`<b>🧾 Lido: ${achados.length?esc(achados.join(', ')):'nada'}.</b> O que não estava escrito de caneta ficou em branco. <b>Confira com a foto antes de salvar.</b> A foto do canhoto foi junto como "outra foto da nota".`;
-        anotar('Leu um canhoto com IA','🧾 '+(d.nota?'Nota '+d.nota:'canhoto'),st.data)}
-      catch(e){console.error(e);box.innerHTML='⚠ '+esc(e.msg||'Não consegui ler o canhoto. Tente de novo, com a foto reta e com luz.')}
-      finally{bt.disabled=false;bt.innerHTML='🧾 Ler canhoto com IA <small>(o que foi escrito de caneta)</small>'}});
     q('#fcancel').addEventListener('click',fechar);
     q('#fsave').addEventListener('click',async()=>{
       if(enviando)return;
@@ -1840,8 +1888,6 @@ function abrirForm(ed){
           pagamento:st.pag,fretePago:st.pag==='pix'||st.pag==='junto'||st.pag==='nota',fretePor:st.pag==='vendedor'?st.fretePor:'',aMaisPor:'',aMaisValor:0,prioridade:st.prioridade,aguardaCaminhao:st.aguardaCaminhao,soCaminhao:st.soCaminhao,notasLoja:st.notasLoja,notasDeposito:st.notasDeposito,variasNotas:st.notasLoja+st.notasDeposito>1,data:st.data,turno:st.turno,hora:st.turno==='apos'?st.hora:'',
           itens:st.itens.map(i=>({nome:i.nome,local:i.local,qtd:i.qtd})),local:ls.size>1?'ambos':ls.has('deposito')?'deposito':'loja',
           thumb:st.thumb||null,fotoData:st.fotoData||null,contatos:contOk,fotosExtras:fotosExtras.length,atualizadoEm:Date.now()};
-        if(q('#fcanh')){const c={};CANHOTO_CAMPOS.forEach(([k])=>{const v=q('#fc_'+k).value.trim();if(v)c[k]=v});
-          if(Object.keys(c).length)dados.canhoto=c;else if(ed&&ed.canhoto)dados.canhoto=null}
         let ok;
         if(ed){ok=await salvar(id,dados)}
         else{dados.status='pendente';dados.obs='';dados.criadoEm=Date.now();dados.criadoPorUid=me.uid;dados.criadoPorNome=me.nome;dados.criadoPorEmail=me.email;
@@ -1975,7 +2021,7 @@ auth.onAuthStateChanged(async u=>{
   try{const ge=await db.collection('config').doc('geral').get();GERAL=geralDe(ge.exists?ge.data():null)}catch{}
   if(!me.admin)P=permsComPadrao(perfil.perms,me.nome,GERAL.carregadores);
   $('#unormas').hidden=!P.verNormas;$('#ucarteira').hidden=!P.carteira;
-  $('#uconsultar').hidden=!podeConsultar();$('#ualerta').hidden=!me.admin;$('#ulixo').hidden=!(P.lixeira||P.apagar);
+  $('#uconsultar').hidden=!podeConsultar();$('#ualerta').hidden=!me.admin;$('#ucanhoto').hidden=!me.admin;$('#ulixo').hidden=!(P.lixeira||P.apagar);
   botaoNotif();manterNotif();setTimeout(abrirLerNota,600);
   pararAlerta=db.collection('config').doc('alerta').onSnapshot(d=>{ALERTA=d.exists?d.data():{};botaoAlerta()},()=>{});
   try{const mo=await db.collection('config').doc('motivos').get();const l=mo.exists&&mo.data().lista;MOTIVOS=Array.isArray(l)&&l.length?l:[...MOTIVOS_BASE]}catch{}

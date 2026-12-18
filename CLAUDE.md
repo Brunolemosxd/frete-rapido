@@ -200,12 +200,13 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   "Salvar e testar" lista os modelos e guarda o melhor Flash estável em `fr_gemini_modelo` (404 = apaga e escolhe de novo). Atalho no Início do
   painel-novo e `index.html#lernota` abre o formulário já com a câmera. Anota "Leu uma nota com IA" no histórico. Faixa grátis: o Google pode usar
   os dados; para liberar a vendedores/lojas: backend (ex.: Cloudflare Worker) com a chave + limite por usuário + plano pago. Não copiado para lojas/.
-  🧾 LER CANHOTO COM IA (18/12, SÓ O BRUNO): bloco "🧾 Canhoto da Colombo (só você vê)" (#fcanh) logo embaixo, com botão "🧾 Ler canhoto com IA" (#fcia)
-  e 7 campos editáveis (CANHOTO_CAMPOS: nota, emissao, ov, filial, doc (CPF/CNPJ formatado), valor (R$), bairro). Prompt CANHOTO_IA_TEXTO: só o nº da nota é
-  impresso; o resto SÓ se estiver escrito de caneta (senão vazio); data da emissão = a do lado DIREITO embaixo do nº da nota (não a data de entrega
-  do lado esquerdo). `lerComIA(blob,texto,formato)` é a função comum (lerNotaIA usa ela). A foto do canhoto entra como "outra foto da nota" (extras).
-  Grava `canhoto:{...}` na entrega (só campos preenchidos; tudo vazio = null) apenas quando o admin salva; detalhe mostra o bloco só para admin
-  (tem CPF). Não muda frete nem bairro da entrega. Histórico: campo "Canhoto". Sem regra nova.
+  🧾 CANHOTOS (18/12, SÓ O BRUNO, SEPARADO DA ENTREGA a pedido dele: "são duas atividades distintas"): botão "🧾 Canhotos" no topo do mural
+  (#ucanhoto, só admin), atalho no Início do painel-novo e `index.html#canhoto`. Tela própria (`abrirCanhotos`, #canscr): "📷 Ler canhoto com IA",
+  "✍️ Digitar sem foto", lista por mês (‹ ›) com busca, e em cada um 🖼️ Foto / 📋 Copiar / ✏️ Editar / Apagar (toca 2x). Campos CANHOTO_CAMPOS: nota,
+  emissao, ov, filial, doc (CPF/CNPJ formatado), valor (R$), bairro. Prompt CANHOTO_IA_TEXTO: só o nº da nota é impresso; o resto SÓ se estiver de
+  caneta (senão vazio); data da emissão = a do lado DIREITO embaixo do nº da nota (não a data de entrega do lado esquerdo). `lerComIA(blob,texto,formato)`
+  é a função comum (lerNotaIA usa ela). Coleções `canhotos/{id}` {campos…, mes:'AAAA-MM', em, atualizadoEm, por, temFoto} e `canhotofotos/{id}` {foto}
+  (regras: só admin). Mesmo nº de nota no mês pede "Guardar mesmo assim". Não mexe em nenhuma entrega. Histórico: "Guardou/Editou/Apagou um canhoto".
 - Histórico de alterações (painel → Histórico, só o Bruno): o mural grava em `historico` (função `registrar`, chamada no `salvar`
   e no apagar) {entregaId, cliente, dia, acao, mudancas:[{campo,antes,depois}], por, porEmail, uid, em}. Compara com a cópia do
   servidor (`servidor`, de cada snapshot), ignora vazio = "não". Regras: cria só em nome próprio, ninguém muda/apaga, só admin lê.
