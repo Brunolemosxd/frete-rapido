@@ -668,27 +668,33 @@ const NOTA_IA_FORMATO={type:'OBJECT',properties:{
 // 🧾 canhoto da Colombo: tudo de caneta, menos o número da nota (impresso). O que não estiver de caneta = vazio.
 const CANHOTO_CAMPOS=[['nota','Nº da nota','Ex.: 123456'],['emissao','Data da emissão','dd/mm/aaaa'],['ov','O.V.','Ordem de venda'],['filial','Filial','Ex.: 123'],
   ['doc','CPF ou CNPJ','Só números'],['valor','Valor da entrega','R$ 0,00'],['bairro','Bairro da entrega','Ex.: Centro']];
-const CANHOTO_IA_TEXTO=`Esta é a foto do CANHOTO de uma nota fiscal das Lojas Colombo, já assinado pelo cliente.
-No canhoto, só o NÚMERO DA NOTA vem IMPRESSO. Os outros dados são escritos À MÃO, DE CANETA, pelo pessoal da loja.
-REGRA PRINCIPAL: para todos os campos, MENOS "numero_nota", devolva SOMENTE o que estiver escrito à mão (caneta). Se o campo não estiver escrito à mão, devolva texto vazio. Não use texto impresso para esses campos e não invente nada.
-Campos:
-- "numero_nota": o número da nota fiscal (impresso, normalmente no lado direito, com "Nº" ou "NF-e").
-- "data_emissao": a data escrita à mão no lado DIREITO, EMBAIXO do número da nota. ATENÇÃO: NÃO é a data de recebimento/entrega que o cliente escreve no lado ESQUERDO junto da assinatura. Formato dd/mm/aaaa.
-- "ov": o número da O.V. (ordem de venda), escrito à mão.
-- "cpf_cnpj": o CPF ou CNPJ do cliente escrito à mão (só os números).
-- "filial": o número ou nome da filial escrito à mão.
-- "valor_entrega": o valor da entrega (frete) escrito à mão, em reais, como número (ex.: 70 ou 85.50).
-- "bairro_entrega": o bairro da entrega escrito à mão.`;
+const CANHOTO_IA_TEXTO=`Esta é a foto de uma nota fiscal (DANFE) das Lojas Colombo. Leia SOMENTE o CANHOTO: a tira retangular no ALTO da folha,
+acima da linha tracejada, com os textos impressos "RECEBEMOS DE Lojas Colombo...", "DATA DE RECEBIMENTO", "IDENTIFICAÇÃO E ASSINATURA DO RECEBEDOR"
+e, no canto direito, uma caixa com "NFE", "Nº" e "SÉRIE". IGNORE todo o resto da nota (abaixo do tracejado), mesmo que tenha CPF, bairro ou datas impressos.
+No canhoto, só o NÚMERO DA NOTA vem IMPRESSO. Os outros dados o pessoal da loja escreve À MÃO, DE CANETA, sempre no mesmo lugar:
+- "ov": a O.V. (ordem de venda), escrita à mão no CANTO DE CIMA À ESQUERDA do canhoto (em cima/por cima de "RECEBEMOS DE Lojas Colombo").
+- "bairro_entrega": o bairro da entrega, escrito à mão no MEIO DE CIMA do canhoto (perto de "472 OS PRODUTOS CONSTANTES NA NOTA FISCAL").
+- "cpf_cnpj": o CPF ou CNPJ do cliente, escrito à mão no MEIO, na faixa de baixo do canhoto (perto de "IDENTIFICAÇÃO E ASSINATURA DO RECEBEDOR"). Só os números.
+- "filial": o número da filial, escrito à mão NO ALTO da caixa da direita, EM CIMA de "NFE".
+- "numero_nota": o número da nota, IMPRESSO na caixa da direita depois de "Nº" (ex.: "Nº 000033329" → "33329"; sem os zeros da frente).
+- "data_emissao": a data da emissão, escrita à mão na caixa da direita, EMBAIXO do "Nº" e da "SÉRIE". ATENÇÃO: NÃO é a data de recebimento que o cliente escreve no lado ESQUERDO, em "DATA DE RECEBIMENTO". Formato dd/mm/aaaa.
+- "valor_entrega": se houver um valor em reais escrito à mão no canhoto (o frete), como número (ex.: 70 ou 85.50); senão vazio.
+REGRA PRINCIPAL: menos o "numero_nota", devolva SOMENTE o que estiver escrito à mão, de caneta, DENTRO do canhoto. Se não houver nada escrito à mão naquele lugar, devolva texto vazio. Não copie texto impresso e não invente nada.
+A foto pode estar torta ou de lado: ache o canhoto pelos textos impressos.`;
 const CANHOTO_IA_FORMATO={type:'OBJECT',properties:{numero_nota:{type:'STRING'},data_emissao:{type:'STRING'},ov:{type:'STRING'},cpf_cnpj:{type:'STRING'},
   filial:{type:'STRING'},valor_entrega:{type:'STRING'},bairro_entrega:{type:'STRING'}},
   required:['numero_nota','data_emissao','ov','cpf_cnpj','filial','valor_entrega','bairro_entrega']};
 function fmtDoc(v){const d=soDig(v);if(d.length===11)return d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4');
   if(d.length===14)return d.replace(/(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})/,'$1.$2.$3/$4-$5');return String(v||'').trim()}
+// Valor da entrega SÓ DO CANHOTO, pelo bairro (pedido do Bruno 19/12; NÃO é a tabela de fretes do mural)
+const CANHOTO_VALORES=[['Centro',50],['Praia do Barco',80],['Capão Novo',80],['Arroio Teixeira',90],['Curumim',100],['Terra de Areia',150]];
+const semAc=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function valorCanhoto(bairro){const b=semAc(bairro);if(!b)return null;const a=CANHOTO_VALORES.find(([n])=>b===semAc(n)||b.includes(semAc(n)));return a?{nome:a[0],valor:a[1]}:null}
 function canhotoDe(d){d=d||{};const t=x=>String(x==null?'':x).trim();
   let val=t(d.valor_entrega).replace(/[^\d,.]/g,'');if(/,\d{1,2}$/.test(val))val=val.replace(/\./g,'').replace(',','.');else val=val.replace(/,/g,'');
   const n=parseFloat(val);
   return {nota:soDig(d.numero_nota)?String(+soDig(d.numero_nota)):'',emissao:t(d.data_emissao),ov:t(d.ov),filial:t(d.filial),doc:fmtDoc(d.cpf_cnpj),
-    valor:n>0?real(n):'',bairro:t(d.bairro_entrega)}}
+    valor:valorCanhoto(d.bairro_entrega)?real(valorCanhoto(d.bairro_entrega).valor):n>0?real(n):'',bairro:valorCanhoto(d.bairro_entrega)?valorCanhoto(d.bairro_entrega).nome:t(d.bairro_entrega)}}
 const canhotoTxt=c=>c&&typeof c==='object'?CANHOTO_CAMPOS.filter(([k])=>c[k]).map(([k,t])=>t+': '+c[k]).join(' · '):'';
 const erroIA=m=>Object.assign(new Error(m),{msg:m});
 // escolhe o melhor modelo "Flash" que a chave pode usar (o Google troca os nomes de tempos em tempos); guarda no aparelho
@@ -725,12 +731,14 @@ async function chaveDaNota(blob){
 // 🎓 "treino" da IA: a cada leitura vão junto os produtos da loja, os bairros da tabela e as últimas correções do Bruno
 let IA_EXEMPLOS=[]; // privado/iaexemplos {lista:[{campo,ia,certo,em}]} (só o admin lê/grava)
 async function carregarExemplosIA(){try{const d=await db.collection('privado').doc('iaexemplos').get();IA_EXEMPLOS=(d.exists&&Array.isArray(d.data().lista))?d.data().lista:[]}catch{}}
+function pistasCanhoto(){const ex=IA_EXEMPLOS.filter(e=>String(e.campo).startsWith('🧾')).slice(-20),bairros=TABELA.map(x=>x.nome).filter(Boolean);
+  return '\n\nBAIRROS MAIS COMUNS NOS CANHOTOS: '+CANHOTO_VALORES.map(x=>x[0]).join(', ')+'.'+(bairros.length?'\n\nBAIRROS ATENDIDOS (no "bairro_entrega", escreva exatamente um destes quando combinar com o escrito à mão): '+bairros.join('; ')+'.':'')+(ex.length?'\n\nCORREÇÕES QUE O DONO FEZ EM CANHOTOS ANTERIORES (aprenda e não repita o erro):\n'+ex.map(e=>'- '+String(e.campo).replace(/^🧾\s*/,'')+': você leu "'+e.ia+'", o certo era "'+e.certo+'"').join('\n'):'')}
 function pistasNota(){
   const prods=(GERAL.produtos||[]).filter(Boolean),bairros=TABELA.map(x=>x.nome).filter(Boolean);
   let t='';
   if(prods.length)t+='\n\nPRODUTOS QUE A LOJA VENDE (use estes nomes nos "itens" quando o produto for um deles; acrescente marca/modelo só se estiver escrito): '+prods.join(', ')+'.';
   if(bairros.length)t+='\n\nBAIRROS ATENDIDOS (no "bairro", escreva exatamente um destes quando combinar com o escrito): '+bairros.join('; ')+'.';
-  const ex=IA_EXEMPLOS.slice(-20);
+  const ex=IA_EXEMPLOS.filter(e=>!String(e.campo).startsWith('🧾')).slice(-20);
   if(ex.length)t+='\n\nCORREÇÕES QUE O DONO FEZ EM LEITURAS ANTERIORES (aprenda o jeito de escrever da equipe e não repita o erro):\n'+ex.map(e=>'- '+e.campo+': você leu "'+e.ia+'", o certo era "'+e.certo+'"').join('\n');
   return t}
 async function guardarCorrecoesIA(lido,final){
@@ -825,7 +833,7 @@ function abrirCanhotos(){if(!me||!me.admin)return;
       else if(x.dataset.a==='apagar'){if(!x.dataset.ok){x.dataset.ok=1;x.textContent='Toque de novo para apagar';setTimeout(()=>{if(x.isConnected){delete x.dataset.ok;x.textContent='Apagar'}},4000);return}
         try{await db.collection('canhotos').doc(c.id).delete();if(c.temFoto)await db.collection('canhotofotos').doc(c.id).delete().catch(()=>{});lista=lista.filter(y=>y!==c);anotar('Apagou um canhoto','🧾 Canhoto'+(c.nota?' nota '+c.nota:''),hoje());tela()}
         catch{toast('Não consegui apagar.')}}})}
-  function formulario(c,blob){const ant=c||{};let foto=blob,prev=blob?URL.createObjectURL(blob):'';
+  function formulario(c,blob){const ant=c||{};let foto=blob,prev=blob?URL.createObjectURL(blob):'',canLido=null;
     const sh=document.querySelector('#canscr');
     sh.innerHTML=`<h2>🧾 ${c?'Editar canhoto':'Novo canhoto'}</h2>
       ${prev?`<img class="canfoto" src="${prev}" alt="Foto do canhoto" style="max-height:220px;object-fit:contain;width:100%">`:''}
@@ -833,6 +841,9 @@ function abrirCanhotos(){if(!me||!me.admin)return;
       <div class="canh"><div class="cgrid">${CANHOTO_CAMPOS.map(([k,t,ph])=>`<label>${t}<input type="text" id="cc_${k}" autocomplete="off" placeholder="${ph}" value="${esc(ant[k]||'')}"></label>`).join('')}</div></div>
       <div class="actions two" style="margin-top:12px"><button type="button" class="btn" id="cvolta">Cancelar</button><button type="button" class="btn ok" id="csalva">Salvar canhoto</button></div>`;
     sh.querySelector('#cvolta').onclick=()=>tela();
+    {const cb=sh.querySelector('#cc_bairro'),cv=sh.querySelector('#cc_valor');let auto=false;
+      cb._ant=valorCanhoto(cb.value);cb.addEventListener('input',()=>{const ant=cb._ant;if(ant&&cv.value===real(ant.valor))auto=true;const a=valorCanhoto(cb.value);cb._ant=a;if(a&&(!cv.value.trim()||auto)){cv.value=real(a.valor);auto=true}else if(!a&&auto){cv.value='';auto=false}});
+      cv.addEventListener('input',()=>auto=false)}
     sh.querySelector('#csalva').onclick=async()=>{const d={};CANHOTO_CAMPOS.forEach(([k])=>{const v=sh.querySelector('#cc_'+k).value.trim();if(v)d[k]=v});
       if(!Object.keys(d).length){toast('Preencha pelo menos um campo.');return}
       const bs=sh.querySelector('#csalva');if(d.nota&&!c&&!bs.dataset.ok&&lista.some(y=>y.nota===d.nota)){bs.dataset.ok=1;bs.textContent='Guardar mesmo assim';toast('Já tem um canhoto da nota '+d.nota+' neste mês.');return}
@@ -843,11 +854,12 @@ function abrirCanhotos(){if(!me||!me.admin)return;
         if(foto)await db.collection('canhotofotos').doc(id).set({foto:await fotoGrande(foto),em:Date.now()});
         await db.collection('canhotos').doc(id).set(reg);
         anotar(c?'Editou um canhoto':'Guardou um canhoto','🧾 Canhoto'+(d.nota?' nota '+d.nota:''),hoje());toast('Canhoto guardado.');
+        if(canLido&&me.admin){const fim={};CANHOTO_CAMPOS.forEach(([k,t])=>fim['🧾 '+t]=d[k]||'');guardarCorrecoesIA(canLido,fim)}
         if(reg.mes!==mes)mes=reg.mes;await carregar()}
       catch(e){console.error(e);bt.disabled=false;bt.textContent='Salvar canhoto';toast(e?.code==='permission-denied'?'Falta publicar as regras novas no Firebase.':'Não consegui salvar. Tente de novo.')}};
     if(blob)(async()=>{const box=sh.querySelector('#cbox'),t0=Date.now(),seg=()=>{if(!box.isConnected)return clearInterval(tic);box.innerHTML=`⏳ Lendo o canhoto… ${Math.round((Date.now()-t0)/1000)} s <small>(normal: 5 a 30 segundos)${IA_ESTADO.modelo?'<br>Modelo: '+esc(IA_ESTADO.modelo):''}</small>`};const tic=setInterval(seg,1000);seg();
-      try{const r=await lerComIA(blob,CANHOTO_IA_TEXTO,CANHOTO_IA_FORMATO);clearInterval(tic);const d=canhotoDe(r.dados),achou=[];
-        CANHOTO_CAMPOS.forEach(([k,t])=>{const el=sh.querySelector('#cc_'+k);if(!el)return;el.value=d[k]||'';if(d[k]){el.classList.add('iafill');achou.push(t)}});
+      try{const r=await lerComIA(blob,CANHOTO_IA_TEXTO+pistasCanhoto(),CANHOTO_IA_FORMATO);clearInterval(tic);const d=canhotoDe(r.dados),achou=[];canLido={};CANHOTO_CAMPOS.forEach(([k,t])=>canLido['🧾 '+t]=d[k]||'');
+        CANHOTO_CAMPOS.forEach(([k,t])=>{const el=sh.querySelector('#cc_'+k);if(!el)return;el.value=d[k]||'';if(d[k]){el.classList.add('iafill');achou.push(t)}});{const cb=sh.querySelector('#cc_bairro');if(cb)cb._ant=valorCanhoto(cb.value)}
         box.innerHTML=`<b>🧾 Lido: ${achou.length?esc(achou.join(', ')):'nada'}.</b> O que não estava escrito de caneta ficou em branco. <b>Confira com a foto antes de salvar.</b>`;
         anotar('Leu um canhoto com IA','🧾 '+(d.nota?'Nota '+d.nota:'canhoto'),hoje())}
       catch(e){console.error(e);clearInterval(tic);box.innerHTML='⚠ '+esc(e.msg||'Não consegui ler o canhoto. Tente de novo, com a foto reta e com luz.')+' Você pode digitar os dados e salvar mesmo assim.'}})()}

@@ -211,7 +211,13 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   emissao, ov, filial, doc (CPF/CNPJ formatado), valor (R$), bairro. Prompt CANHOTO_IA_TEXTO: só o nº da nota é impresso; o resto SÓ se estiver de
   caneta (senão vazio); data da emissão = a do lado DIREITO embaixo do nº da nota (não a data de entrega do lado esquerdo). `lerComIA(blob,texto,formato)`
   é a função comum (lerNotaIA usa ela). Coleções `canhotos/{id}` {campos…, mes:'AAAA-MM', em, atualizadoEm, por, temFoto} e `canhotofotos/{id}` {foto}
-  (regras: só admin). Mesmo nº de nota no mês pede "Guardar mesmo assim". Não mexe em nenhuma entrega. Histórico: "Guardou/Editou/Apagou um canhoto".
+  (regras: só admin). Mesmo nº de nota no mês pede "Guardar mesmo assim".
+  19/12 (foto do Bruno): CANHOTO_IA_TEXTO diz a POSIÇÃO de cada campo de caneta na tira de cima: 1 O.V. = canto de cima à esquerda (sobre
+  "RECEBEMOS DE"); 2 bairro = meio de cima; 6 CPF = meio, faixa de baixo ("IDENTIFICAÇÃO E ASSINATURA"); 4 filial = alto da caixa da direita, em cima
+  de "NFE"; 5 nº da nota = impresso "Nº 000…"; 3 emissão = caixa da direita, embaixo do Nº/SÉRIE. Ignora o resto da nota (abaixo do tracejado).
+  VALOR DO CANHOTO PELO BAIRRO (`CANHOTO_VALORES`, só do canhoto, NÃO mexe na tabela de fretes): Centro 50, Praia do Barco 80, Capão Novo 80,
+  Arroio Teixeira 90, Curumim 100, Terra de Areia 150 (`valorCanhoto`, sem acento; também ao digitar o bairro). Treino do canhoto: correções vão
+  para o mesmo `privado/iaexemplos` com campo "🧾 <nome>" (`pistasCanhoto`; `pistasNota` ignora essas). Não mexe em nenhuma entrega. Histórico: "Guardou/Editou/Apagou um canhoto".
 - Histórico de alterações (painel → Histórico, só o Bruno): o mural grava em `historico` (função `registrar`, chamada no `salvar`
   e no apagar) {entregaId, cliente, dia, acao, mudancas:[{campo,antes,depois}], por, porEmail, uid, em}. Compara com a cópia do
   servidor (`servidor`, de cada snapshot), ignora vazio = "não". Regras: cria só em nome próprio, ninguém muda/apaga, só admin lê.
