@@ -658,7 +658,14 @@ Regras: use só o que está escrito na foto; se não achar um campo, devolva tex
 "rua" = só o nome do logradouro, sem o número (ex.: "Rua das Tulipas"). "numero" = só o número da casa. "complemento" = apartamento, bloco, quadra, lote.
 "telefone" = só números com DDD. "itens" = os produtos da nota, com uma descrição curta (ex.: "Geladeira Brastemp 375L") e a quantidade (número inteiro).
 "observacoes" = observações sobre a entrega escritas na nota (ex.: ponto de referência, horário, escada, "ligar antes"), se houver.
-"valor_frete" = o valor do frete/entrega se estiver escrito (ex.: "80 reais" → "80"); senão vazio. Não confunda com o preço dos produtos.`;
+"valor_frete" = o valor do frete/entrega se estiver escrito (ex.: "80 reais" → "80"); senão vazio. Não confunda com o preço dos produtos.
+CUPOM / NFC-e DA COLOMBO (papel comprido de maquininha): o cliente é o nome e o CPF embaixo de "CONSUMIDOR IDENTIFICADO". O "VALOR" da venda NÃO é frete.
+No fim do cupom vem um bloco "OBS:" assim: "OV: <número> Vendedor: <número> #### Obs: <dados do cliente escritos pelo vendedor> #### End: <endereço da LOJA>".
+- Os dados do CLIENTE estão no trecho depois de "Obs:" (rua, número, apto, telefone, recados). Tire dali "rua", "numero", "complemento", "telefone" e o bairro (se tiver).
+- "observacoes" = só os recados desse trecho (ex.: "tem elevador mas provavelmente vai pela escada, cliente ciente dos 20 por andar"), sem repetir endereço e telefone.
+- IGNORE SEMPRE as últimas linhas que começam em "End:" com o endereço da loja: "AV. PARAGUASSU, 2252 LOJA 5,6,7... - CENTRO - CAPÃO DA CANOA/RS - 95555000".
+  Esse endereço (Paraguassu 2252, Centro, CEP 95555000) é da LOJA, NUNCA do cliente: não use nem a rua, nem o número, nem o bairro, nem o CEP dele.
+- Ignore também "OV:" e "Vendedor:" (não são do cliente).`;
 const NOTA_IA_FORMATO={type:'OBJECT',properties:{
   cliente_nome_completo:{type:'STRING'},telefone:{type:'STRING'},rua:{type:'STRING'},numero:{type:'STRING'},complemento:{type:'STRING'},
   bairro:{type:'STRING'},cidade:{type:'STRING'},cep:{type:'STRING'},numero_nota:{type:'STRING'},data_emissao:{type:'STRING'},
@@ -1894,7 +1901,11 @@ function abrirForm(ed){
       catch(e){clearInterval(tic);console.error(e);box.innerHTML='⚠ '+esc(e.msg||'Não consegui ler a nota. Tente de novo, com a foto reta e com luz.')}
       finally{clearInterval(tic);bt.disabled=false;bt.innerHTML='📷 Ler nota ou papel com IA <small>(impresso ou de caneta)</small>'}});
     function preencherIA(r){
-      const d=r.dados||{},marcar=sel=>q(sel).classList.add('iafill'),usado=[];iaLido=null;
+      const d={...(r.dados||{})},ehLoja=x=>/paragua[sc]+u/i.test(semAcento(x));
+      // endereço da loja (Av. Paraguassu 2252, Centro) nunca é do cliente (pedido do Bruno 19/12)
+      if(ehLoja(d.rua)){d.rua='';d.numero='';d.complemento='';if(semAcento(String(d.bairro||''))==='centro')d.bairro='';d.cep=''}
+      if(d.observacoes)d.observacoes=String(d.observacoes).replace(/#*\s*end(ereco)?\s*:?[^#]*paragua[^#]*$/i,'').replace(/[\s#]+$/,'');
+      r={...r,dados:d};const marcar=sel=>q(sel).classList.add('iafill'),usado=[];iaLido=null;
       s.querySelectorAll('.iafill').forEach(x=>x.classList.remove('iafill'));
       const nome=String(d.cliente_nome_completo||'').trim().replace(/\s+/g,' ');
       if(nome){const p=nome.split(' ');q('#fcli').value=tit(p[0]);q('#fsob').value=tit(p.slice(1).join(' '));marcar('#fcli');marcar('#fsob');usado.push('nome')}

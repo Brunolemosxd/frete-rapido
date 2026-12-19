@@ -200,6 +200,9 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   "Salvar e testar" lista os modelos e guarda o melhor Flash estável em `fr_gemini_modelo` (404 = apaga e escolhe de novo). Atalho no Início do
   painel-novo e `index.html#lernota` abre o formulário já com a câmera. Anota "Leu uma nota com IA" no histórico. Faixa grátis: o Google pode usar
   os dados; para liberar a vendedores/lojas: backend (ex.: Cloudflare Worker) com a chave + limite por usuário + plano pago. Não copiado para lojas/.
+  CUPOM NFC-e DA COLOMBO (19/12, foto do Bruno): cliente = "CONSUMIDOR IDENTIFICADO"; dados do cliente no "OBS: OV… Vendedor… #### Obs: <cliente> ####
+  End: <loja>"; as últimas linhas "End: AV. PARAGUASSU, 2252 … CENTRO … 95555000" são da LOJA e são SEMPRE ignoradas (prompt + trava no `preencherIA`:
+  rua Paraguassu = apaga rua/número/complemento/bairro Centro; tira o "End: …Paraguassu…" do fim da observação).
   🎓 "TREINO" DA IA (19/12): `lerNotaIA` manda junto `pistasNota()` = produtos de GERAL.produtos, bairros da TABELA e as 20 últimas correções
   (`IA_EXEMPLOS`, doc `privado/iaexemplos` {lista:[{campo,ia,certo,em}]}, máx. 40, carregado em entrar só para o admin). Correção = campo que a IA
   preencheu (`iaLido` = `fotoLida()` logo após `preencherIA`) e o Bruno mudou antes de salvar (`guardarCorrecoesIA`). Painel-novo → 🤖 IA → "🎓 O que a
