@@ -722,7 +722,25 @@ async function chaveDaNota(blob){
     for(const c of l){const m=String(c.rawValue||'').replace(/\s/g,'').match(/(?:^|\D)(\d{44})(?:\D|$)/);
       if(m){const k=m[1];return {chave:k,nota:String(+k.slice(25,34)),serie:String(+k.slice(22,25)),mes:k.slice(4,6)+'/20'+k.slice(2,4)}}}}catch{}
   return null}
-async function lerNotaIA(blob){return lerComIA(blob,NOTA_IA_TEXTO,NOTA_IA_FORMATO,true)}
+// 🎓 "treino" da IA: a cada leitura vão junto os produtos da loja, os bairros da tabela e as últimas correções do Bruno
+let IA_EXEMPLOS=[]; // privado/iaexemplos {lista:[{campo,ia,certo,em}]} (só o admin lê/grava)
+async function carregarExemplosIA(){try{const d=await db.collection('privado').doc('iaexemplos').get();IA_EXEMPLOS=(d.exists&&Array.isArray(d.data().lista))?d.data().lista:[]}catch{}}
+function pistasNota(){
+  const prods=(GERAL.produtos||[]).filter(Boolean),bairros=TABELA.map(x=>x.nome).filter(Boolean);
+  let t='';
+  if(prods.length)t+='\n\nPRODUTOS QUE A LOJA VENDE (use estes nomes nos "itens" quando o produto for um deles; acrescente marca/modelo só se estiver escrito): '+prods.join(', ')+'.';
+  if(bairros.length)t+='\n\nBAIRROS ATENDIDOS (no "bairro", escreva exatamente um destes quando combinar com o escrito): '+bairros.join('; ')+'.';
+  const ex=IA_EXEMPLOS.slice(-20);
+  if(ex.length)t+='\n\nCORREÇÕES QUE O DONO FEZ EM LEITURAS ANTERIORES (aprenda o jeito de escrever da equipe e não repita o erro):\n'+ex.map(e=>'- '+e.campo+': você leu "'+e.ia+'", o certo era "'+e.certo+'"').join('\n');
+  return t}
+async function guardarCorrecoesIA(lido,final){
+  const novas=[];
+  for(const k of Object.keys(lido)){const a=String(lido[k]||'').trim(),b=String(final[k]||'').trim();
+    if(a&&a.toLowerCase()!==b.toLowerCase())novas.push({campo:k,ia:a.slice(0,120),certo:(b||'(vazio)').slice(0,120),em:Date.now()})}
+  if(!novas.length)return;
+  IA_EXEMPLOS=[...IA_EXEMPLOS,...novas].slice(-40);
+  try{await db.collection('privado').doc('iaexemplos').set({lista:IA_EXEMPLOS})}catch(e){console.error(e)}}
+async function lerNotaIA(blob){return lerComIA(blob,NOTA_IA_TEXTO+pistasNota(),NOTA_IA_FORMATO,true)}
 async function lerComIA(blob,texto,formato,comCodigo){
   let chave='';try{chave=localStorage.getItem('fr_gemini_key')||''}catch{}
   IA_ESTADO.modelo='';
@@ -1864,7 +1882,7 @@ function abrirForm(ed){
       catch(e){clearInterval(tic);console.error(e);box.innerHTML='⚠ '+esc(e.msg||'Não consegui ler a nota. Tente de novo, com a foto reta e com luz.')}
       finally{clearInterval(tic);bt.disabled=false;bt.innerHTML='📷 Ler nota ou papel com IA <small>(impresso ou de caneta)</small>'}});
     function preencherIA(r){
-      const d=r.dados||{},marcar=sel=>q(sel).classList.add('iafill'),usado=[];
+      const d=r.dados||{},marcar=sel=>q(sel).classList.add('iafill'),usado=[];iaLido=null;
       s.querySelectorAll('.iafill').forEach(x=>x.classList.remove('iafill'));
       const nome=String(d.cliente_nome_completo||'').trim().replace(/\s+/g,' ');
       if(nome){const p=nome.split(' ');q('#fcli').value=tit(p[0]);q('#fsob').value=tit(p.slice(1).join(' '));marcar('#fcli');marcar('#fsob');usado.push('nome')}
@@ -1889,12 +1907,17 @@ function abrirForm(ed){
       if(itens.length)usado.push(itens.length+' produto'+(itens.length>1?'s':''));
       if(d.observacoes){const o=q('#fobs');o.value=(o.value?o.value+'\n':'')+String(d.observacoes).trim();marcar('#fobs')}
       sync();
+      iaLido=fotoLida();
       const nota=r.chave?r.chave.nota:String(d.numero_nota||'').trim();
       q('#fiabox').innerHTML=`<b>🤖 A IA preencheu: ${usado.length?esc(usado.join(', ')):'nada (não achou os dados)'}.</b> Os campos em roxo vieram da nota: <b>confira e corrija antes de salvar</b>.
         <ul>${nota?`<li>Nota nº <b>${esc(nota)}</b>${r.chave?' (lido do código de barras ✓)':''}</li>`:''}${d.data_emissao?`<li>Data da nota: ${esc(d.data_emissao)}</li>`:''}${d.cidade?`<li>Cidade: ${esc(d.cidade)}</li>`:''}${parseFloat(String(d.valor_frete||'').replace(',','.'))>0?`<li>Valor do frete escrito no papel: <b>R$ ${esc(String(d.valor_frete).replace(/[^\d,.]/g,''))}</b> (confira com o frete da tabela)</li>`:''}
         ${baiAviso?`<li style="color:#b00020">${baiAviso}</li>`:''}${itens.length?'<li>Diga se cada produto está na <b>loja</b> ou no <b>depósito</b> e quantas notas tem.</li>':''}<li>Turno, dia e frete: escolha você.</li></ul>`;
       anotar('Leu uma nota com IA','🤖 '+(nome||'nota'),st.data);
     }
+    // o que estava nos campos logo depois da leitura (para comparar com o que o Bruno salvou)
+    let iaLido=null;
+    const fotoLida=()=>({'nome do cliente':(q('#fcli').value+' '+q('#fsob').value).trim(),telefone:q('#fone').value,rua:q('#fend').value,'número':q('#fnum').value,
+      complemento:q('#fcomp').value,bairro:q('#fbai').value,produtos:st.itens.map(i=>(i.qtd>1?i.qtd+'x ':'')+i.nome).join('; '),'observação':q('#fobs').value});
     q('#fcancel').addEventListener('click',fechar);
     q('#fsave').addEventListener('click',async()=>{
       if(enviando)return;
@@ -1940,6 +1963,7 @@ function abrirForm(ed){
         if(ok)for(let i=0;i<Math.max(fotosExtras.length,qtdExtrasAntes);i++){
           try{await db.collection('fotos').doc(id+'__'+(i+1)).set({foto:fotosExtras[i]||'',em:Date.now()})}catch{toast('A entrega foi salva, mas uma das fotos não. Tente de novo.');break}}
         if(ok&&fotoNova){try{await db.collection('fotos').doc(id).set({foto:fotoNova,em:Date.now()})}catch{toast('A entrega foi salva, mas a foto grande não. Tente pôr a foto de novo.')}}
+        if(ok&&iaLido&&me.admin){const fim=fotoLida();fim.bairro=st.bairro||fim.bairro;guardarCorrecoesIA(iaLido,fim)}
         if(ok){fechar();dia=st.data;render();toast(ed?'Entrega atualizada':'Lançada para '+nomeDia(st.data).toLowerCase())}
       }finally{enviando=false;if(document.body.contains(btn)){btn.disabled=false;btn.textContent=ed?'Salvar':'Lançar no mural'}}
     });
@@ -2076,7 +2100,7 @@ auth.onAuthStateChanged(async u=>{
     loaded=true;$('#sync').textContent='Ao vivo';$('#sync').className='sync on';
     if(!document.querySelector('.scrim'))render();else renderDays();
   },()=>{$('#sync').textContent='Conexão perdida — recarregue';$('#sync').className='sync off';});
-  if(me.admin){limparFotosAntigas().catch(()=>{});limparLixeira().catch(()=>{});
+  if(me.admin){limparFotosAntigas().catch(()=>{});limparLixeira().catch(()=>{});carregarExemplosIA();
     pararUso=ouvirUso(u=>{const t=textoUso(u),el=$('#avuso');el.hidden=t.nivel==='ok';el.className='avuso '+t.nivel;
       el.textContent=t.nivel==='alto'?`⚠ Quase no limite grátis de hoje (${t.p}%). Se passar, o mural para até de madrugada.`:`Atenção: o mural já usou ${t.p}% do limite grátis de hoje.`})}
 });

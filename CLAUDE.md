@@ -200,6 +200,11 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   "Salvar e testar" lista os modelos e guarda o melhor Flash estável em `fr_gemini_modelo` (404 = apaga e escolhe de novo). Atalho no Início do
   painel-novo e `index.html#lernota` abre o formulário já com a câmera. Anota "Leu uma nota com IA" no histórico. Faixa grátis: o Google pode usar
   os dados; para liberar a vendedores/lojas: backend (ex.: Cloudflare Worker) com a chave + limite por usuário + plano pago. Não copiado para lojas/.
+  🎓 "TREINO" DA IA (19/12): `lerNotaIA` manda junto `pistasNota()` = produtos de GERAL.produtos, bairros da TABELA e as 20 últimas correções
+  (`IA_EXEMPLOS`, doc `privado/iaexemplos` {lista:[{campo,ia,certo,em}]}, máx. 40, carregado em entrar só para o admin). Correção = campo que a IA
+  preencheu (`iaLido` = `fotoLida()` logo após `preencherIA`) e o Bruno mudou antes de salvar (`guardarCorrecoesIA`). Painel-novo → 🤖 IA → "🎓 O que a
+  IA já aprendeu" (lista, × por item, "Apagar tudo" com 2 toques). Sem regra nova (privado = admin). Canhoto ainda SEM treino: o Bruno vai mandar foto
+  de exemplo de como preencher (20/12).
   🧾 CANHOTOS (18/12, SÓ O BRUNO, SEPARADO DA ENTREGA a pedido dele: "são duas atividades distintas"): botão "🧾 Canhotos" no topo do mural
   (#ucanhoto, só admin), atalho no Início do painel-novo e `index.html#canhoto`. Tela própria (`abrirCanhotos`, #canscr): "📷 Ler canhoto com IA",
   "✍️ Digitar sem foto", lista por mês (‹ ›) com busca, e em cada um 🖼️ Foto / 📋 Copiar / ✏️ Editar / Apagar (toca 2x). Campos CANHOTO_CAMPOS: nota,
