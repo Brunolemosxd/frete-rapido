@@ -203,6 +203,16 @@ section.hr h3{color:#6b3fd0;font-size:14px}
 
 .face{flex-wrap:wrap}
 /* faixa grande do problema no topo do cartão: precisa ser vista de longe */
+.novafaixa{flex:1 1 100%;display:flex;gap:8px;align-items:center;background:#16a34a;color:#fff;border-radius:10px;padding:7px 12px;font-weight:800;font-size:15px}
+.novafaixa small{font-weight:600;opacity:.9}
+.card.nova{outline:3px solid #16a34a;outline-offset:-1px;animation:novapulse 1.6s ease-in-out 4}
+@keyframes novapulse{50%{outline-color:#86efac}}
+.day .novo{position:absolute;top:2px;right:4px;width:9px;height:9px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 2px var(--bg,#fff)}
+.day{position:relative}
+#novaav{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:60;width:min(94vw,460px);background:#16a34a;color:#fff;border-radius:14px;
+  padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3);font-size:15px}
+#novaav b{display:block}#novaav .t{flex:1;min-width:0}#novaav button{border:0;border-radius:10px;padding:9px 12px;font-weight:800;font-size:14px}
+#novaav .ver{background:#fff;color:#166534}#novaav .x{background:transparent;color:#fff;font-size:20px;padding:4px 8px}
 .probfaixa{flex:1 1 100%;display:flex;gap:8px;align-items:center;background:#c53030;color:#fff;border-radius:10px;padding:8px 12px;
   font-family:var(--display);font-weight:700;font-size:22px;line-height:1.1;text-transform:uppercase;letter-spacing:.02em;overflow-wrap:anywhere}
 .probfaixa .ic{font-size:24px;flex:0 0 auto}
@@ -562,6 +572,13 @@ let TABELA=FRETES_PADRAO.map(x=>({...x}));
 let me=null,P={},VENDEDORES=[],pararEntregas=null,pararNotas=null,notasDe=null;
 let notasJ=[],pastaAberta=false;
 let entregas=[],lixo=[],loaded=false,dia=ds(new Date());
+// 🆕 entrega nova (pedido do Bruno 28/12): faixa verde "NOVA" nas lançadas há pouco por OUTRA pessoa, até abrir o detalhe (só neste celular)
+const NOVA_MS=4*3600e3;let VISTAS={};try{VISTAS=JSON.parse(localStorage.getItem('fr_vistas')||'{}')||{}}catch{}
+function ehNova(e){return !!(e&&e.criadoEm&&e.status==='pendente'&&Date.now()-e.criadoEm<NOVA_MS&&!VISTAS[e.id]&&typeof me!=='undefined'&&me&&
+  !(e.criadoPorUid&&e.criadoPorUid===me.uid)&&!(e.criadoPorEmail&&e.criadoPorEmail===me.email))}
+function marcarVista(id){if(!id||VISTAS[id])return;document.querySelectorAll(`.card.nova[data-id="${CSS.escape(id)}"]`).forEach(c=>{c.classList.remove('nova');c.querySelector('.novafaixa')?.remove()});VISTAS[id]=Date.now();const lim=Date.now()-3*864e5;for(const k in VISTAS)if(VISTAS[k]<lim)delete VISTAS[k];
+  try{localStorage.setItem('fr_vistas',JSON.stringify(VISTAS))}catch{}}
+let idsConhecidos=null;
 let antigas=[];// entregas de datas antigas abertas pelo 🔎 Consultar (o mural só fica ouvindo os últimos 45 dias)
 // entregues ficam minimizadas; as que a pessoa abriu ficam abertas até recarregar a página
 const expandidas=new Set();
@@ -1076,7 +1093,7 @@ function renderDays(){
     const pend=list.filter(e=>e.status==='pendente').length;
     html+=`<button type="button" role="tab" class="day${s===dia?' on':''}" data-d="${s}" aria-selected="${s===dia}">
       <span class="wd">${i===0?'hoje':d.getDate()===1?MESES[d.getMonth()]:WD[d.getDay()]}</span><span class="dn">${d.getDate()}</span>
-      <span class="ct">${list.length?(pend?`<b>${pend}</b>/${list.length}`:'✓ '+list.length):''}</span></button>`;
+      <span class="ct">${list.length?(pend?`<b>${pend}</b>/${list.length}`:'✓ '+list.length):''}</span>${list.some(ehNova)?'<span class="novo" title="Entrega nova"></span>':''}</button>`;
   }
   box.innerHTML=html;
   const on=box.querySelector('.on');if(on&&!renderDays.did){on.scrollIntoView({inline:'center',block:'nearest'});renderDays.did=true}
@@ -1098,9 +1115,11 @@ function cardHTML(e){
   const foneHTML=(f,nome,outro)=>!P.verTelefone&&!P.verWhats?'':`<div class="gfone"><span>${nome?`<span class="gsub">${esc(nome)}:</span> `:''}${P.verTelefone?`<b>${esc(f)}</b>`:''}</span><span class="fbt">${P.verWhats?`<a class="cbtn wa" href="${waLink(f,e,outro)}" target="_blank" rel="noopener" aria-label="Chamar no WhatsApp">${WA_ICO}</a>`:''}${P.verTelefone?`<button type="button" class="cbtn" data-copiar="${esc(soDig(f))}">📋 Copiar</button>`:''}</span></div>`;
   // cada produto numa linha, com o lugar (loja/depósito) bem à vista
   const itens=itensDe(e).map(i=>`<div class="gitem"><span>${esc(qtdNome(i))}</span>${locHTML(i.local)}</div>`).join('');
-  return `<div class="card st-${e.status}${pr?' prio':''}${hr?' hr':''}" data-id="${esc(e.id)}">
+  const nv=ehNova(e);
+  return `<div class="card st-${e.status}${pr?' prio':''}${hr?' hr':''}${nv?' nova':''}" data-id="${esc(e.id)}">
     <div class="under"><span class="l">✓ Entregue</span><span class="r">Problema ✕</span></div>
     <div class="face">
+      ${nv?`<div class="novafaixa">🆕 ENTREGA NOVA <small>· lançada ${esc(lancadaTxt(e))}${nm?' por '+esc(String(nm).split(' ')[0]):''}</small></div>`:''}
       ${e.status==='problema'?`<div class="probfaixa"><span class="ic" aria-hidden="true">⚠</span><span>${esc(e.obs||'Problema na entrega')}</span></div>`:''}
       ${alertaFaixas(e)}
       <div class="tcol"><div class="thumb" ${src?`style="background-image:url('${esc(src)}')"`:''}>${src?'':P.verFoto?'sem foto':'📄'}${P.verFoto&&e.fotosExtras?`<span class="mais">+${e.fotosExtras}</span>`:''}</div>${e.aguardaCaminhao&&e.status!=='entregue'?'<span class="cam">🚛 Aguardar caminhão<b>Não entregar</b></span>':''}${e.soCaminhao&&e.status!=='entregue'?'<span class="cam so">🚛 Nota vem do caminhão<b>Não entregar</b></span>':''}${pagamentoDe(e)==='nota'?'<span class="fnota">🧾 Frete na nota</span>':''}${setaHTML(e)}${carr(e)?`<span class="carr">🚚 ${esc(carr(e))}${e.carregadoEm?`<small>${esc(horaCurta(e.carregadoEm))}</small>`:''}</span>`:''}</div>
@@ -1469,7 +1488,18 @@ function confirmarApagar(id){
     if(ev.target.closest('[data-ok]')){fechar();try{await db.collection('entregas').doc(id).delete();const e2=entregas.find(x=>x.id===id)||lixo.find(x=>x.id===id);registrar(id,'Apagou de vez',null,e2||{});for(const k of [id,...Array.from({length:+e2?.fotosExtras||0},(_,i)=>id+'__'+(i+1))])db.collection('fotos').doc(k).delete().catch(()=>{});toast('Entrega apagada')}catch(e){e?.code==='permission-denied'?semPermissao():toast('Não consegui apagar.')}}
   }));
 }
-function abrirDetalhe(id){
+function avisarNova(novas){
+  const e=novas[novas.length-1];let el=$('#novaav');if(!el){el=document.createElement('div');el.id='novaav';el.setAttribute('role','status');document.body.appendChild(el)}
+  const d=e.data===hoje()?'hoje':e.data===addDays(hoje(),1)?'amanhã':e.data.split('-').reverse().slice(0,2).join('/');
+  el.innerHTML=`<span style="font-size:26px">🆕</span><span class="t"><b>${novas.length>1?novas.length+' entregas novas':'Entrega nova'} (${esc(d)})</b>${esc(e.cliente||'')}${e.bairro?' · '+esc(e.bairro):''}${e.criadoPorNome?' — por '+esc(String(e.criadoPorNome).split(' ')[0]):''}</span>
+    <button type="button" class="ver">Ver</button><button type="button" class="x" aria-label="Fechar">✕</button>`;
+  el.hidden=false;clearTimeout(avisarNova.t);avisarNova.t=setTimeout(()=>el.hidden=true,20000);
+  el.querySelector('.x').onclick=()=>el.hidden=true;
+  el.querySelector('.ver').onclick=()=>{el.hidden=true;if(document.querySelector('.scrim'))return;dia=e.data;render();
+    const c=document.querySelector(`.card[data-id="${CSS.escape(e.id)}"]`);if(c)c.scrollIntoView({block:'center',behavior:'smooth'})};
+  try{navigator.vibrate&&navigator.vibrate(120)}catch{}
+}
+function abrirDetalhe(id){marcarVista(id);
   const e=entregas.find(x=>x.id===id);if(!e)return;const src=P.verFoto?fotoSrc(e):'',its=itensDe(e),V=P.verValores;
   abrirSheet(`<button type="button" class="voltar" data-x>← Voltar para o mural</button>
     <h2>${esc(e.cliente||'Entrega')}</h2>
@@ -2120,6 +2150,7 @@ auth.onAuthStateChanged(async u=>{
   pararEntregas=db.collection('entregas').where('data','>=',addDays(hoje(),-45)).onSnapshot(snap=>{
     contarSnap(snap);const todas=snap.docs.map(d=>({id:d.id,status:'pendente',...d.data()})).filter(e=>e.data);guardarServidor(todas);
     lixo=todas.filter(e=>e.lixeira);entregas=todas.filter(e=>!e.lixeira).concat(antigas);botaoLixo();
+    {const novas=idsConhecidos?entregas.filter(e=>!idsConhecidos.has(e.id)&&ehNova(e)):[];idsConhecidos=new Set(todas.map(e=>e.id));if(novas.length)avisarNova(novas)}
     loaded=true;$('#sync').textContent='Ao vivo';$('#sync').className='sync on';
     if(!document.querySelector('.scrim'))render();else renderDays();
   },()=>{$('#sync').textContent='Conexão perdida — recarregue';$('#sync').className='sync off';});
