@@ -98,7 +98,7 @@ Explicar sempre em linguagem simples, passo a passo, e sempre mandar os links de
   "💰 Cobrar R$ X" (todos veem), "R$ X pago no Pix", "junto com a nota", "frete na nota", "por conta do vendedor Fulano".
   Embaixo: "Tabela R$ 70 + R$ 10 de Ana" (ajuste em amarelo), condomínio ou valor combinado. Sem "Ver valores": só a forma
   de pagamento, sem valor (e sem ajuste). Valor/ajuste/pagamento saíram das etiquetas do meio nesses cartões.
-- 🆕 ENTREGA NOVA (28/12, pedido do Bruno): cartão lançado há menos de 4 h por OUTRA pessoa (`ehNova`: pendente, criadoPorUid/Email ≠ eu) ganha
+- 🆕 ENTREGA NOVA (28/12, pedido do Bruno): cartão lançado há no MÁXIMO 20 MIN (28/12, `NOVA_MS`; a faixa some sozinha, conferido a cada 30 s) por OUTRA pessoa (`ehNova`: pendente, criadoPorUid/Email ≠ eu) ganha
   faixa verde "🆕 ENTREGA NOVA · lançada às HH:MM por Nome" + contorno verde piscando; bolinha verde no dia que tem nova. Some quando a pessoa
   abre o detalhe (`marcarVista`, localStorage `fr_vistas`, só neste celular, limpa após 3 dias). Chegou nova com o mural aberto (snapshot,
   `idsConhecidos`) = aviso verde no alto (#novaav, `avisarNova`, 20 s, vibra) com "Ver" (vai ao dia e rola até o cartão). Sem regra nova.

@@ -573,7 +573,9 @@ let me=null,P={},VENDEDORES=[],pararEntregas=null,pararNotas=null,notasDe=null;
 let notasJ=[],pastaAberta=false;
 let entregas=[],lixo=[],loaded=false,dia=ds(new Date());
 // 🆕 entrega nova (pedido do Bruno 28/12): faixa verde "NOVA" nas lançadas há pouco por OUTRA pessoa, até abrir o detalhe (só neste celular)
-const NOVA_MS=4*3600e3;let VISTAS={};try{VISTAS=JSON.parse(localStorage.getItem('fr_vistas')||'{}')||{}}catch{}
+const NOVA_MS=20*60e3; // 20 min (pedido do Bruno 28/12)
+setInterval(()=>{let mudou=false;document.querySelectorAll('.card.nova').forEach(c=>{if(!ehNova(entregas.find(x=>x.id===c.dataset.id))){c.classList.remove('nova');c.querySelector('.novafaixa')?.remove();mudou=true}});
+  if(mudou||document.querySelector('.day .novo'))renderDays()},30000);let VISTAS={};try{VISTAS=JSON.parse(localStorage.getItem('fr_vistas')||'{}')||{}}catch{}
 function ehNova(e){return !!(e&&e.criadoEm&&e.status==='pendente'&&Date.now()-e.criadoEm<NOVA_MS&&!VISTAS[e.id]&&typeof me!=='undefined'&&me&&
   !(e.criadoPorUid&&e.criadoPorUid===me.uid)&&!(e.criadoPorEmail&&e.criadoPorEmail===me.email))}
 function marcarVista(id){if(!id||VISTAS[id])return;document.querySelectorAll(`.card.nova[data-id="${CSS.escape(id)}"]`).forEach(c=>{c.classList.remove('nova');c.querySelector('.novafaixa')?.remove()});VISTAS[id]=Date.now();const lim=Date.now()-3*864e5;for(const k in VISTAS)if(VISTAS[k]<lim)delete VISTAS[k];
